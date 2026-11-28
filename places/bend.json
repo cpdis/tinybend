@@ -5,7 +5,10 @@
     "lat": 44.05959,
     "lon": -121.3192,
     "kind": "landmark",
-    "osm": "way/142063140"
+    "osm": "way/142063140",
+    "approved": {
+      "summer": "2026-11-28"
+    }
   },
   {
     "id": "downtown",
@@ -13,7 +16,10 @@
     "lat": 44.05876,
     "lon": -121.31494,
     "kind": "landmark",
-    "osm": "way/303416937"
+    "osm": "way/303416937",
+    "approved": {
+      "summer": "2026-11-28"
+    }
   },
   {
     "id": "old-mill-stacks",
@@ -21,7 +27,10 @@
     "lat": 44.04638,
     "lon": -121.31513,
     "kind": "landmark",
-    "osm": "node/8858988203"
+    "osm": "node/8858988203",
+    "approved": {
+      "summer": "2026-11-28"
+    }
   },
   {
     "id": "old-mill-amphitheater",
@@ -29,7 +38,10 @@
     "lat": 44.04644,
     "lon": -121.31805,
     "kind": "landmark",
-    "osm": "way/438346291"
+    "osm": "way/438346291",
+    "approved": {
+      "summer": "2026-11-28"
+    }
   },
   {
     "id": "whitewater-park",
@@ -37,7 +49,10 @@
     "lat": 44.05009,
     "lon": -121.32127,
     "kind": "landmark",
-    "osm": "node/3921516152"
+    "osm": "node/3921516152",
+    "approved": {
+      "summer": "2026-11-28"
+    }
   },
   {
     "id": "riverbend-park",
@@ -45,7 +60,10 @@
     "lat": 44.04188,
     "lon": -121.32497,
     "kind": "landmark",
-    "osm": "relation/3681256"
+    "osm": "relation/3681256",
+    "approved": {
+      "summer": "2026-11-28"
+    }
   },
   {
     "id": "pilot-butte",
@@ -61,7 +79,10 @@
     "lat": 44.07113,
     "lon": -121.34771,
     "kind": "landmark",
-    "osm": "relation/6727470"
+    "osm": "relation/6727470",
+    "approved": {
+      "summer": "2026-11-28"
+    }
   },
   {
     "id": "osu-cascades",
@@ -93,7 +114,10 @@
     "lat": 44.05663,
     "lon": -121.3319,
     "kind": "landmark",
-    "osm": "node/5363133587"
+    "osm": "node/5363133587",
+    "approved": {
+      "summer": "2026-11-28"
+    }
   },
   {
     "id": "west-village",
@@ -101,7 +125,10 @@
     "lat": 44.00286,
     "lon": -121.67818,
     "kind": "landmark",
-    "osm": "way/209711990"
+    "osm": "way/209711990",
+    "approved": {
+      "summer": "2026-11-28"
+    }
   },
   {
     "id": "sunrise-lodge",
@@ -117,7 +144,10 @@
     "lat": 43.99044,
     "lon": -121.68686,
     "kind": "landmark",
-    "osm": "way/278760556"
+    "osm": "way/278760556",
+    "approved": {
+      "summer": "2026-11-28"
+    }
   },
   {
     "id": "shevlin-park",
