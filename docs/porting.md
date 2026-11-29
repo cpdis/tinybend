@@ -18,7 +18,6 @@ row says what to change. Delete a row when its PR lands.
 | `scripts/og/og.html` | tinyperth.com and its tile host | Bend's domain (open) | site |
 | `docs/agent-native.md` | Perth's agent API notes | Rewrite for Bend's site | site |
 | `modal_app/train.py` | One caption | A second, own-token caption for the winter LoRA | winter step 3 |
-| `modal_app/plan.py` | `ORIGIN = (-5335, -1041)`, rings from Perth's corner | A ring origin per box on the 2,048 px grid (PLAN.md, review decision 10) | 2 |
 | `modal_app/map_run.py` | `AREA_COST` charged whole for edge areas; `SEED` now empty | Prorate by shot coverage, or raise Modal limits (PLAN.md, Cost) | 2 |
 | `modal_app/sample.py` | Summer `CAPTION` and `/vol/train/v1` hard-coded; pinned fill from the render | Caption and training folder per LoRA; winter fill from pinned neighbours (review decision 2) | winter step 4 |
 | `look/flatten-water.js` | No winter colour table; skips water within 3 cells of shore | A winter table (open river, frozen ponds) and a narrower shore band for canals | winter step 5 |

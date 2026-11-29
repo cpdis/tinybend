@@ -240,7 +240,7 @@ Gemini 4 Neon reviewed this plan and the setup. Its fixes to numbers and facts a
 7. **Gap chart snowline in Live mode**, plus the W123 DEM tiles (Area, Gap). Site phase.
 8. **Heights for water and life layers** from the render's depth pass, with USGS 3DEP (10 m bare earth) where depth is missing, not GLO-30. The shot grid stays on GLO-30. Site phase and water steps.
 9. **Melt edge dithered** in whole pixels, not a soft fade (Live snow and weather).
-10. **A ring origin per box** in `modal_app/plan.py`, so Bachelor grows from one seed. Before the summer draw.
+10. **A ring origin per box** in `modal_app/plan.py`, so Bachelor grows from one seed. Done 2026-11-29: seeds at Mirror Pond and West Village; 37 city and 19 Bachelor areas.
 
 ## Risks
 
