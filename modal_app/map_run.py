@@ -54,6 +54,8 @@ def draw_map(lora: str, waves: int, limit: int, version: str, renders: str, afte
     def shots_in(folder: str) -> set[tuple[int, int]]:
         return {(int(m[1]), int(m[2])) for m in (re.fullmatch(r"c(-?\d+)_r(-?\d+)\.png", p.name) for p in Path(f"/vol/renders/{folder}").iterdir()) if m}
 
+    # A new Volume has no areas folder yet, and the run record below is written before any area.
+    Path("/vol/areas").mkdir(parents=True, exist_ok=True)
     order_path = Path(f"/vol/areas/map-{version}.order.json")
     if order_path.exists():
         order = json.loads(order_path.read_text())
