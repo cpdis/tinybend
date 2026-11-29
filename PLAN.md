@@ -80,6 +80,8 @@ Done 2026-11-29. All 526 shots rendered on the Mac (0 bad, 0 clamped, 0 coarse, 
 
 Open for the pilot: 7 dense dark Bachelor forest frames stay near-photographic on B, and the green sentence counts dark conifer as almost no green, so H doesn't help them. If the pilot LoRA draws Bachelor forest as photo, it needs a forest sentence of its own.
 
+**Summer pilot, done 2026-11-29.** `klein-v1-s0`: FLUX.2 klein base 4B, rank 32, 2,000 steps on the 299 pairs, 26.5 minutes on an H100, $1.80. Samples every 250 steps on the 7 held-out frames (`writeup/images/pilot/`). Steps 1000 to 1500 draw clean flat crowns, tan dry ground and blue-violet shadows; 1750 and 2000 slide back toward the photo in forest. Gemini 4 Neon (7 calls, about $0.22) ranked step 1250 best on 5 of 7 frames (mean 6.71 of 10; `writeup/images/pilot/gemini-verdict.md`), and Colin picked **step 1250**. It is copied whole to `/loras/klein-v1-s0-1250/klein-v1-s0-1250.safetensors`, because `sample.py` loads `/loras/<name>/<name>.safetensors` (for `klein-v1-s0` that is step 2000). Draw summer with `--lora klein-v1-s0-1250`. Dense Bachelor forest came out stylised on the Shevlin test place, so no forest sentence is needed yet.
+
 ## Winter
 
 Google's tiles are photographed in one season, almost certainly summer, so winter can't be rendered. It has to be painted. Four ways were weighed:

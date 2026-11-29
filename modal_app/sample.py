@@ -1,7 +1,7 @@
 """Draws one continuous area of the map with a trained LoRA and the joint sampler.
 
-    modal run -m modal_app.sample --name cbd --lora klein-v1-s0 --x -3200 --y -1000 --size 6400
-    modal run -m modal_app.sample --name east --lora klein-v1-s0 --x 39 --y -1041 --size 3328 --pin cbd
+    modal run -m modal_app.sample --name cbd --lora klein-v1-s0-1250 --x -3200 --y -1000 --size 6400
+    modal run -m modal_app.sample --name east --lora klein-v1-s0-1250 --x 39 --y -1041 --size 3328 --pin cbd
 
 x, y and size are in map pixels. The area's picture goes to /areas/<name>.png on the Volume,
 next to the render it was drawn from and a small file with its position. With --pin, the part
