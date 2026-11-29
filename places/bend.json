@@ -71,7 +71,10 @@
     "lat": 44.06058,
     "lon": -121.28326,
     "kind": "landmark",
-    "osm": "node/357313470"
+    "osm": "node/357313470",
+    "approved": {
+      "summer": "2026-11-29"
+    }
   },
   {
     "id": "awbrey-butte",
@@ -90,7 +93,10 @@
     "lat": 44.04427,
     "lon": -121.33772,
     "kind": "landmark",
-    "osm": "way/442788427"
+    "osm": "way/442788427",
+    "approved": {
+      "summer": "2026-11-29"
+    }
   },
   {
     "id": "pine-nursery-park",
@@ -98,7 +104,11 @@
     "lat": 44.0911,
     "lon": -121.26617,
     "kind": "landmark",
-    "osm": "way/276799899"
+    "osm": "way/276799899",
+    "approved": {
+      "summer": "2026-11-29",
+      "note": "Quarters only: the whole-frame drawing turns the dry lower field into green pitches (rejected in set-v1-rejected.json)."
+    }
   },
   {
     "id": "phils-trailhead",
@@ -106,7 +116,10 @@
     "lat": 44.04338,
     "lon": -121.38599,
     "kind": "landmark",
-    "osm": "node/746680458"
+    "osm": "node/746680458",
+    "approved": {
+      "summer": "2026-11-29"
+    }
   },
   {
     "id": "roundabout-art",
@@ -136,7 +149,10 @@
     "lat": 43.99216,
     "lon": -121.6613,
     "kind": "landmark",
-    "osm": "way/209711989"
+    "osm": "way/209711989",
+    "approved": {
+      "summer": "2026-11-29"
+    }
   },
   {
     "id": "pine-marten-lodge",

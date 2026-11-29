@@ -40,12 +40,19 @@ for (const folder of ["target", "control", "samples"]) mkdirSync(join(out, folde
 
 // Training pairs: every frame of the set that passed the checks, at map scale.
 // A quarter was drawn at 2x, so its drawing is shrunk back to 512 px here.
-const rejected = new Set(places("set-v1-rejected.json").rejected);
+// set-v1-rejected.json lists the frames left out (still failing the check after the H redraw)
+// and the frames whose B drawing is kept although an H redraw exists (H came out worse by eye).
+const { rejected: rejectedIds, keepTeacher = [] } = places("set-v1-rejected.json");
+const rejected = new Set(rejectedIds);
+const keep = new Set(keepTeacher);
+// A landmark trains only once Colin has approved its pairs for this season (CLAUDE.md, "Landmarks").
+const approved = new Set(places("bend.json").filter((p) => p.kind === "landmark" && p.approved?.summer).map((p) => p.id));
 let count = 0;
 for (const frame of places("set-v1.json")) {
   if (rejected.has(frame.id)) continue;
+  if (frame.source === "landmark" && !approved.has(frame.kind)) continue;
   await (await control(join(renders, `${frame.id}.png`), frame.size)).toFile(join(out, "control", `${frame.id}.png`));
-  await sharp(drawingFor(pairs, frame.id)).resize(frame.size, frame.size, { kernel: "lanczos3" }).png().toFile(join(out, "target", `${frame.id}.png`));
+  await sharp(keep.has(frame.id) ? join(pairs, `${frame.id}.${TEACHER_VARIANT}.jpeg`) : drawingFor(pairs, frame.id)).resize(frame.size, frame.size, { kernel: "lanczos3" }).png().toFile(join(out, "target", `${frame.id}.png`));
   writeFileSync(join(out, "target", `${frame.id}.txt`), CAPTION);
   count++;
 }
