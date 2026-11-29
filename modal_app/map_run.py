@@ -1,8 +1,8 @@
 """Draws the whole map, area by area, on up to ten GPUs at once.
 
-    modal run --detach -m modal_app.map_run::run --lora klein-v1-s0 --usage-limit 200 --spend-limit 200 --budget 5 --waves 1 --limit 1
-    modal run --detach -m modal_app.map_run::run --lora klein-v1-s0 --usage-limit 200 --spend-limit 200
-    modal run --detach -m modal_app.map_run::run --lora klein-v1-s0 --usage-limit 200 --spend-limit 200 --version v2 --renders greater --after v1
+    modal run --detach -m modal_app.map_run::run --lora klein-v1-s0-1250 --usage-limit 200 --spend-limit 200 --budget 5 --waves 1 --limit 1
+    modal run --detach -m modal_app.map_run::run --lora klein-v1-s0-1250 --usage-limit 200 --spend-limit 200
+    modal run --detach -m modal_app.map_run::run --lora klein-v1-s0-1250 --usage-limit 200 --spend-limit 200 --version v2 --renders greater --after v1
 
 The job lists the areas, then works in waves. A wave is a set of areas that do not overlap
 each other, so they can be drawn at the same time. Each is pinned to every finished area it

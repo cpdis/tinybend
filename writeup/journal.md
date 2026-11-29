@@ -104,3 +104,28 @@ Each entry covers the date, the plan step, what was tried, what failed and why, 
 - **Images.** `writeup/images/render/overview.webp` (the whole render), `writeup/images/training-set/` (landmark and test-place sheets), `writeup/images/teacher/landmarks-v1.webp` (render, whole drawing and four quarters for each landmark), `check-failures-v1.webp` (the 27 failures, render beside drawing), `fix-h-v1.webp` (render, B and H for the 41 redraws).
 
 **In plain words.** We photographed the whole map from Google's 3D model, then chose about 300 small squares of it to teach from: a spread of ordinary ground, places we knew would be hard, and the landmarks. Gemini redrew each square as pixel art, about 13 cents a drawing. A simple code check compares each drawing to its photo and flags the ones that went wrong. The main thing that went wrong was colour. Gemini kept turning Bend's dry, grey-green scrub into lush green lawn, so we added one sentence to each prompt, measured from the photo, saying how much green there really is and that dry ground stays dry. That fixed most of them. The few that never came right are simply left out, because a model learns whatever its examples show, mistakes included.
+
+## 2026-11-29: the summer pilot LoRA
+
+- **Step.** Phase 3: train a first summer model on the 299 teacher pairs, and pick the checkpoint that draws the map.
+- **Terms.**
+  - **Base model.** FLUX.2 klein 4B, an open image model from Black Forest Labs with 4 billion parameters. It can redraw an image it is given ("control image") from a short caption.
+  - **Rank.** How big the LoRA is. Rank 32 adds about 92 MB to the base model, against its several gigabytes.
+  - **Step.** One small update of the LoRA from one training pair. 2,000 steps shows each of the 299 pairs about 7 times.
+  - **Checkpoint.** A saved copy of the LoRA partway through training, here every 250 steps. Later is not always better: a model can start copying the quirks of its examples instead of the style.
+  - **Overfitting.** When a model fits its examples so closely that it gets worse on new ground. Here it shows as the drawings drifting back toward photo texture.
+  - **Caption token.** A made-up phrase, `<isometric bend pixel art>`, that the LoRA learns to attach the style to.
+- **Run.** `modal_app/train.py` with ai-toolkit (pinned commit), on one H100 GPU on Modal: rank 32, learning rate 0.0001, 2,000 steps, batch 1, 512 and 1,024 px. About 3.1 steps a second while training; 26.5 minutes in all, including loading the model and drawing the 7 held-out frames at every checkpoint. Cost $1.80. Before starting, Modal's two limits were checked against this month's Perth spending: about $76 of room under the $700 spend limit.
+- **What the checkpoints show.** Step 0 is the base model: the photo with boosted colour. By 250 the drawn style appears, soft. At 500 and 750 it firms up, but some sagebrush still goes green and shadows are grey. From 1,000 to 1,500 it draws clean outlined crowns, tan dry ground and hard blue-violet shadows, and follows each render's layout closely. At 1,750 and 2,000 the forest slides back toward photo texture and crowns lose their outlines: the model has started fitting fine detail in its examples rather than the style.
+- **The worries from Phase 2.** Dense forest was left out of the training set where the teacher kept it photographic. The test place at Shevlin Park, dense forest the model never saw, comes out as stylised crowns at 1,000 to 1,500, so nothing more is needed yet. Dry ground stays tan, and golf greens stay green. No test place looks memorised.
+- **A second opinion.** Gemini 4 Neon, at its highest thinking level, was shown one sheet per held-out frame (render plus all nine checkpoints) and the same seven criteria, with no reference images and no word of Claude's pick. It ranked step 1,250 best on 5 of 7 frames, mean 6.71 of 10. It preferred 1,000 on the cinder cone (stray shrub dots on bare slope at 1,250) and 2,000 on the eastside subdivision, where there is little forest for the late drift to spoil. Cost about $0.22.
+
+  | Step | 0 | 250 | 500 | 750 | 1,000 | **1,250** | 1,500 | 1,750 | 2,000 |
+  | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+  | Gemini's mean score | 3.14 | 4.71 | 5.57 | 5.71 | 6.00 | **6.71** | 5.86 | 4.00 | 4.71 |
+
+- **Pick.** Colin chose step 1,250. It is copied whole to `/loras/klein-v1-s0-1250/` on the Volume, because the drawing code loads `/loras/<name>/<name>.safetensors`, which for `klein-v1-s0` is the step-2,000 file.
+- **Cost.** $1.80 on Modal and about $0.22 on Gemini (`runs/ledger.tsv`).
+- **Images.** `writeup/images/pilot/klein-v1-s0.webp` (7 held-out frames × render and all checkpoints), `klein-v1-s0-frames/` (one larger sheet per frame), `klein-v1-s0-options.webp` (render, 1,000, 1,250, 1,500 and 2,000 side by side), `gemini-verdict.md`.
+
+**In plain words.** We taught a small add-on for an open image model to draw like our 299 example drawings. Training took under half an hour on a rented GPU and cost less than two dollars. Every so often we saved a copy and asked it to draw seven places it had never seen. Early copies hadn't learnt the style yet; the last copies had learnt it too hard and started drifting back toward the photos. The copy from the middle, step 1,250, drew best, and Google's Gemini, asked separately, picked the same one.
