@@ -1,0 +1,38 @@
+{
+  "note": "Colin, 2026-11-29: frames left out of summer training, and frames that keep B although an H redraw exists.",
+  "reasons": {
+    "gen-g19-q_-158_68": "dense dark forest: B stays photographic; the green sentence measures it as almost no green, so H wasn't tried",
+    "gen-g19-q_-160_45": "dense dark forest: B stays photographic; the green sentence measures it as almost no green, so H wasn't tried",
+    "gen-g19-q_-164_73": "dense dark forest: B stays photographic; the green sentence measures it as almost no green, so H wasn't tried",
+    "gen-g2-q_-156_64": "dense dark forest: B stays photographic; the green sentence measures it as almost no green, so H wasn't tried",
+    "gen-g2-q_-156_83": "dense dark forest: B stays photographic; the green sentence measures it as almost no green, so H wasn't tried",
+    "gen-g29-q_-153_70": "dense dark forest: B stays photographic; the green sentence measures it as almost no green, so H wasn't tried",
+    "gen-g29-q_-157_76": "dense dark forest: B stays photographic; the green sentence measures it as almost no green, so H wasn't tried",
+    "gen-g14-q_-18_-15": "fails check.js on both B and H",
+    "gen-g15-q_-9_-24": "fails check.js on both B and H",
+    "gen-g22-q_39_26": "fails check.js on both B and H",
+    "gen-g5-q_-171_58": "fails check.js on both B and H",
+    "gen-g5-q_-174_57": "fails check.js on both B and H",
+    "hard-golf-q_11_26": "fails check.js on both B and H",
+    "lm-pine-nursery-park": "whole frame turns the dry lower field into green pitches on B and H; its quarters train"
+  },
+  "rejected": [
+    "gen-g19-q_-158_68",
+    "gen-g19-q_-160_45",
+    "gen-g19-q_-164_73",
+    "gen-g2-q_-156_64",
+    "gen-g2-q_-156_83",
+    "gen-g29-q_-153_70",
+    "gen-g29-q_-157_76",
+    "gen-g14-q_-18_-15",
+    "gen-g15-q_-9_-24",
+    "gen-g22-q_39_26",
+    "gen-g5-q_-171_58",
+    "gen-g5-q_-174_57",
+    "hard-golf-q_11_26",
+    "lm-pine-nursery-park"
+  ],
+  "keepTeacher": [
+    "hard-sagebrush-q_16_-27"
+  ]
+}
