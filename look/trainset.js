@@ -3,13 +3,19 @@
 // Also cuts the held-out frames that every training run is sampled on.
 //
 //   node look/trainset.js look/out/sets/v1 look/out/pairs/v1 look/out/train/v1
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 import { groundProjector } from "../render/dem.js";
 import { cropWindow } from "../render/crop.js";
-import { TEACHER_VARIANT } from "./prompts.js";
+import { FIX_VARIANT, TEACHER_VARIANT } from "./prompts.js";
+
+/** A frame's teacher drawing: the fix variant's redraw when there is one, else the teacher variant's. */
+const drawingFor = (pairs, id) => {
+  const fixed = join(pairs, `${id}.${FIX_VARIANT}.jpeg`);
+  return existsSync(fixed) ? fixed : join(pairs, `${id}.${TEACHER_VARIANT}.jpeg`);
+};
 
 const sharp = createRequire(new URL("../render/", import.meta.url))("sharp");
 const here = dirname(fileURLToPath(import.meta.url));
@@ -34,20 +40,27 @@ for (const folder of ["target", "control", "samples"]) mkdirSync(join(out, folde
 
 // Training pairs: every frame of the set that passed the checks, at map scale.
 // A quarter was drawn at 2x, so its drawing is shrunk back to 512 px here.
-const rejected = new Set(places("set-v1-rejected.json").rejected);
+// set-v1-rejected.json lists the frames left out (still failing the check after the H redraw)
+// and the frames whose B drawing is kept although an H redraw exists (H came out worse by eye).
+const { rejected: rejectedIds, keepTeacher = [] } = places("set-v1-rejected.json");
+const rejected = new Set(rejectedIds);
+const keep = new Set(keepTeacher);
+// A landmark trains only once Colin has approved its pairs for this season (CLAUDE.md, "Landmarks").
+const approved = new Set(places("bend.json").filter((p) => p.kind === "landmark" && p.approved?.summer).map((p) => p.id));
 let count = 0;
 for (const frame of places("set-v1.json")) {
   if (rejected.has(frame.id)) continue;
+  if (frame.source === "landmark" && !approved.has(frame.kind)) continue;
   await (await control(join(renders, `${frame.id}.png`), frame.size)).toFile(join(out, "control", `${frame.id}.png`));
-  await sharp(join(pairs, `${frame.id}.${TEACHER_VARIANT}.jpeg`)).resize(frame.size, frame.size, { kernel: "lanczos3" }).png().toFile(join(out, "target", `${frame.id}.png`));
+  await sharp(keep.has(frame.id) ? join(pairs, `${frame.id}.${TEACHER_VARIANT}.jpeg`) : drawingFor(pairs, frame.id)).resize(frame.size, frame.size, { kernel: "lanczos3" }).png().toFile(join(out, "target", `${frame.id}.png`));
   writeFileSync(join(out, "target", `${frame.id}.txt`), CAPTION);
   count++;
 }
 
-// Held-out samples: the four test places, which no training frame touches, and two landmarks
+// Held-out samples: the five test places, which no training frame touches, and two landmarks
 // for comparison with ground the model has seen. Each run draws these at every checkpoint.
 const all = places("bend.json");
-const samples = [...all.filter((p) => p.kind === "test"), ...all.filter((p) => ["optus-stadium", "narrows"].includes(p.id))];
+const samples = [...all.filter((p) => p.kind === "test"), ...all.filter((p) => ["mirror-pond", "west-village"].includes(p.id))];
 for (const p of samples) {
   const c = groundAt(p.lat, p.lon);
   const png = await cropWindow("render/out/bend", { x: Math.round(c.x - SAMPLE / 2), y: Math.round(c.y - SAMPLE / 2), size: SAMPLE });

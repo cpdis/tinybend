@@ -1,5 +1,5 @@
 // Builds a training set's render frames from the three frame lists: general, hard and landmark.
-// Every 512 px frame is enlarged 2x for the teacher. Each frame gets a sidecar, so the water
+// Every 512 px frame is enlarged 2x for the teacher, and a 1,024 px landmark frame is drawn as it is. Each frame gets a sidecar, so the water
 // sentence and the checks work on it as they did in Phase 1.
 //
 //   node places/build-set.js render/out/bend look/out/sets/v1
@@ -9,13 +9,13 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 import { CAMERA } from "../render/camera.js";
-import { cropWindow } from "../render/crop.js";
+import { cropWindow, emptyShare } from "../render/crop.js";
 import { testPlacesTouched } from "./test-places.js";
 
 const sharp = createRequire(new URL("../render/", import.meta.url))("sharp");
 const here = dirname(fileURLToPath(import.meta.url));
 const TEACHER = 1024; // The size the teacher draws at.
-const DARK = 40; // Mean brightness (0 to 255) below which a frame is deep ocean.
+const EMPTY = 0.05; // Share of pixels with no geometry (depth 0) above which a frame is left out.
 const read = (name) => JSON.parse(readFileSync(join(here, name), "utf8"));
 
 const [renders, out] = process.argv.slice(2);
@@ -38,7 +38,7 @@ for (const f of read("landmark-frames.json")) {
 }
 
 const counts = {};
-let dark = 0;
+let empty = 0;
 const manifest = [];
 for (const { id, window, source, kind } of frames.values()) {
   if (testPlacesTouched(window).length) throw new Error(`${id} touches a test place`);
@@ -47,9 +47,13 @@ for (const { id, window, source, kind } of frames.values()) {
     console.log(`${id}: outside the rendered area, skipped`);
     continue;
   }
-  // Deep ocean renders almost black. The teacher invents stripes on it, so it stays out of training.
-  if ((await sharp(png).greyscale().stats()).channels[0].mean < DARK) {
-    dark++;
+  // Perth left out frames darker than a brightness of 40 as deep ocean. Bend has no ocean, and
+  // dark colour is mostly deep shadow in fir forest or on lava, so the test is the depth pass:
+  // only frames where the render has no geometry (the teacher invents things there) are left out.
+  const share = await emptyShare(renders, window);
+  if (share > EMPTY) {
+    console.log(`${id}: ${(100 * share).toFixed(1)}% no geometry, skipped`);
+    empty++;
     continue;
   }
   await sharp(png).resize(TEACHER, TEACHER, { kernel: "lanczos3" }).png().toFile(join(out, `${id}.png`));
@@ -58,4 +62,4 @@ for (const { id, window, source, kind } of frames.values()) {
   counts[source] = (counts[source] ?? 0) + 1;
 }
 writeFileSync(join(here, "set-v1.json"), `${JSON.stringify(manifest)}\n`);
-console.log(`${manifest.length} frames:`, JSON.stringify(counts), `(${dark} deep-ocean frames left out)`);
+console.log(`${manifest.length} frames:`, JSON.stringify(counts), `(${empty} frames with missing geometry left out)`);
