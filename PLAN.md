@@ -74,6 +74,12 @@ Done 2026-11-28: six variants plus a seventh (G) on four frames, $14.16 in all. 
 
 What the Bend variants have to get right: ponderosa canopy and its shadows, juniper and sagebrush high desert (grey-green, sparse), black basalt and red-brown cinder, the Deschutes with its whitewater park and Mirror Pond, canals, golf courses, roundabouts, ski runs and summer snowfields.
 
+## Phase 2: full summer render and teacher set
+
+Done 2026-11-29. All 526 shots rendered on the Mac (0 bad, 0 clamped, 0 coarse, under $1) and backed up whole to `/renders/bend`. Set v1 is 313 frames at 512 px, enlarged 2x for the teacher: 149 general (DINOv2 groups on a T4, under $0.20), 89 hard (OSM) and 75 landmark (15 landmarks × whole frame plus 4 quarters). Frames are left out only where the depth pass shows no geometry; Perth's brightness rule threw out dark Bachelor forest. Teacher run: 399 Gemini drawings, $54.30 (cap $55). B drew 286 of 313 cleanly; B painted grey sagebrush and dry grass green on most of the rest, so the failures were redrawn with **H**, B plus the measured green sentence (`look/check.js sentence`), which fixed 13 of 20. Colin approved all 15 landmarks for summer (Pine Nursery quarters only). 14 frames stay out (`places/set-v1-rejected.json`), leaving **299 training pairs** and 7 held-out samples.
+
+Open for the pilot: 7 dense dark Bachelor forest frames stay near-photographic on B, and the green sentence counts dark conifer as almost no green, so H doesn't help them. If the pilot LoRA draws Bachelor forest as photo, it needs a forest sentence of its own.
+
 ## Winter
 
 Google's tiles are photographed in one season, almost certainly summer, so winter can't be rendered. It has to be painted. Four ways were weighed:
