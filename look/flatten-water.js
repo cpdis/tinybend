@@ -28,12 +28,10 @@ const KEEP = 2; // Cells around a boat or jetty that stay as drawn, so its outli
 const FEATHER = 12; // Pixels over which the flat tone fades into the drawing.
 const SMOOTH = 40; // Blur on the render, in pixels, before its brightness sets the water's tone.
 const STEP = 8; // Brightness levels per tone: smaller gives more, narrower bands of colour.
-// Far offshore the render has no photo of the sea. It shows near-black, or Google's flat
-// blue-violet filler. The model copies both as hard-edged slabs, so both count as "deep sea"
-// and take the tone of the darkest photographed water.
-const DEEP = 40; // Render brightness below this is deep sea.
-const FILLER = [78, 98, 157]; // The render's filler colour.
-const NEAR = 12; // Levels per channel a cell may differ from FILLER and still be filler.
+// Perth's version also had a "deep sea" rule: offshore the render shows near-black or Google's
+// blue-violet filler, and every such cell was repainted whole. Bend has no sea. Its dark water
+// is the Deschutes in canyon shadow, where that rule would paint over rocks and rafts, so it
+// was taken out.
 const MIN_CELLS = 40; // A tone needs this many cells of evidence before it is used.
 
 const args = process.argv.slice(2);
@@ -115,29 +113,20 @@ for (let br = 0; br < rows; br += BLOCK) {
 }
 const nearObject = grow(object, KEEP);
 
-// Deep-sea cells, from each cell's mean render colour. All of a deep cell is repainted: the
-// slab edges would otherwise count as objects and stay.
-const colour = await sharp(renderPath).removeAlpha().resize(cols, rows, { kernel: "linear", fit: "fill" }).raw().toBuffer();
-const deep = open.map((o, i) => {
-  const [red, green, blue] = [colour[i * 3], colour[i * 3 + 1], colour[i * 3 + 2]];
-  const filler = Math.abs(red - FILLER[0]) < NEAR && Math.abs(green - FILLER[1]) < NEAR && Math.abs(blue - FILLER[2]) < NEAR;
-  return o && (filler || (red + green + blue) / 3 < DEEP) ? 1 : 0;
-});
-const flat = open.map((o, i) => (o && (deep[i] || !nearObject[i]) ? 1 : 0));
+const flat = open.map((o, i) => (o && !nearObject[i] ? 1 : 0));
 
 // 5. The water's tone follows the render, not the model. The render's water changes smoothly
 // with depth and never in window-sized patches. So blur the render, round its brightness to
 // steps, and learn from this area's own drawing which colour the model gives each brightness.
 const { data: smooth, info: smoothInfo } = await sharp(render, { raw: { width, height, channels: 1 } }).blur(SMOOTH).raw().toBuffer({ resolveWithObject: true });
-const cellOf = (i) => at(Math.min(cols - 1, Math.floor((i % width) / CELL)), Math.min(rows - 1, Math.floor(i / width / CELL)));
-const level = (i) => (deep[cellOf(i)] ? DEEP : Math.max(DEEP, Math.round(smooth[i * smoothInfo.channels] / STEP) * STEP));
+const level = (i) => Math.round(smooth[i * smoothInfo.channels] / STEP) * STEP;
 // Rounded render brightness to the drawing's summed colour there, and the count of cells.
 const saved = [learnPath, tonesPath].find((path) => path && existsSync(path));
 const sums = new Map(saved ? JSON.parse(readFileSync(saved, "utf8")) : []);
 const learns = !tonesPath; // With --tones the colours are fixed: this picture adds nothing.
 for (let r = 0; r < rows; r++) {
   for (let c = 0; c < cols; c++) {
-    if (!learns || !flat[at(c, r)] || deep[at(c, r)]) continue;
+    if (!learns || !flat[at(c, r)]) continue;
     const i = (r * CELL + 4) * width + c * CELL + 4;
     const entry = sums.get(level(i)) ?? [0, 0, 0, 0];
     for (let k = 0; k < 3; k++) entry[k] += drawing[i * 3 + k];

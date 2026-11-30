@@ -2,10 +2,13 @@
 // step (water repaint, tile pyramid) works sheet by sheet.
 //
 //   node look/sheets.js <areas-folder> <order.json> <out-folder> [col,row ...]
-//   SHOTS=render/out/perth,render/out/greater-even node look/sheets.js ...
+//   SHOTS=render/out/bend,render/out/bend-patch node look/sheets.js ...
 //
-// SHOTS lists the folders of shots, first match wins. The default is the first map's render.
-// SKIP lists shots to leave out, such as c-5_r33, for a shot Google filled with no-data colour.
+// SHOTS lists the folders of shots, first match wins. The default is the full render,
+// render/out/bend. SKIP lists shots to leave out, such as c-5_r33.
+//
+// Bend's two boxes are about 50,000 px apart. The sheet grid spans both, and a sheet with no
+// shot in it, such as one in the gap, is not cut.
 //
 // The areas folder holds each area's <name>.png, <name>.json and, for a pinned area,
 // <name>.own.png, as the sampler wrote them. order.json lists the areas in the order they were
@@ -25,10 +28,11 @@ import { fileURLToPath } from "node:url";
 
 const sharp = createRequire(new URL("../render/", import.meta.url))("sharp");
 
-const SHEET = 8192;
-const MARGIN = 256;
+// SHEET_PX and MARGIN_PX are only for tests/test_tiles.mjs, which cuts small sheets.
+const SHEET = Number(process.env.SHEET_PX) || 8192;
+const MARGIN = Number(process.env.MARGIN_PX) || 256;
 const SHOT = 2048; // Shot c{col}_r{row} covers map x from col * SHOT. Same as modal_app/plan.py.
-const SHOTS = process.env.SHOTS ? process.env.SHOTS.split(",") : [fileURLToPath(new URL("../render/out/perth/", import.meta.url))];
+const SHOTS = process.env.SHOTS ? process.env.SHOTS.split(",") : [fileURLToPath(new URL("../render/out/bend/", import.meta.url))];
 const SKIP = new Set((process.env.SKIP || "").split(",").filter(Boolean));
 /** The file of shot c{c}_r{r}, from the first folder that has it, or null. */
 const shotFile = (c, r) => (SKIP.has(`c${c}_r${r}`) ? null : SHOTS.map((folder) => join(folder, `c${c}_r${r}.png`)).find(existsSync) ?? null);
@@ -70,7 +74,13 @@ for (let row = 0; row < rows; row++) {
         marks.push({ input: { create: { width: part.width, height: part.height, channels: 3, background: "#fff" } }, ...at });
       }
     }
-    if (!renders.length) continue; // Past the map's edge: no sheet.
+    // Past the map's edge, or with shots only in its margin: no sheet. A margin-only sheet would
+    // hold no tile, and on Bend's split map there would be a ring of them round each box.
+    const inner = { x: box.x + MARGIN, y: box.y + MARGIN, size: SHEET };
+    const hasShot = (c, r) => shotFile(c, r) && overlap(inner, c * SHOT, r * SHOT, SHOT);
+    let any = false;
+    for (let r = Math.floor(inner.y / SHOT); r * SHOT < inner.y + SHEET && !any; r++) for (let c = Math.floor(inner.x / SHOT); c * SHOT < inner.x + SHEET && !any; c++) any = Boolean(hasShot(c, r));
+    if (!any) continue;
     sheets.push([col, row]);
     if (only.length && !only.includes(`${col},${row}`)) continue;
 

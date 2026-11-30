@@ -5,6 +5,7 @@
 //   node look/check.js check render/out/phase1 look/out/i-run1 [more folders]   prints one row per drawing
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { createRequire } from "node:module";
 
 // sharp is installed once, with the renderer.
@@ -146,7 +147,9 @@ const frames = (dir) =>
     .filter((f) => f.endsWith(".water.json"))
     .map((f) => f.replace(".water.json", ""));
 
-const [mode, renders, ...folders] = process.argv.slice(2);
+// Run as a script, not when look/tile-check.js imports judge().
+const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
+const [mode, renders, ...folders] = isMain ? process.argv.slice(2) : [];
 
 if (mode === "sentence") {
   for (const frame of frames(renders)) {
@@ -163,29 +166,38 @@ if (mode === "sentence") {
   }
 }
 
+/**
+ * Judges one drawing against its render. Each may be a file path or an encoded image Buffer.
+ * Returns the measures and the list of faults; an empty list passes.
+ */
+export async function judge(renderInput, drawingInput) {
+  const renderPixels = await pixels(renderInput);
+  const render = greenMask(renderPixels);
+  const dry = dryMask(renderPixels);
+  const drawing = greenMask(await pixels(drawingInput));
+  const renderGreen = render.filter(Boolean).length / render.length;
+  const drawingGreen = drawing.filter(Boolean).length / render.length;
+  const kept = render.filter((on, i) => on && drawing[i]).length / Math.max(render.filter(Boolean).length, 1);
+  // Dry ground painted as lawn: the share of the frame that is tan or brown in the render and
+  // green in the drawing. Grey-green bush drawn as green is fine, and doesn't count.
+  const gained = drawing.filter((on, i) => on && dry[i]).length / render.length;
+  const match = await layoutMatch(renderInput, drawingInput);
+  const outline = await outlineFaults(renderInput, drawingInput);
+  const faults = [];
+  if (renderGreen >= MIN_GREEN && kept < KEPT_FLOOR) faults.push("lost green");
+  if (gained > GAINED_LIMIT) faults.push("gained green");
+  if (match < MATCH_FLOOR) faults.push("different scene");
+  if (outline.invented + outline.erased + outline.mismatch >= CELL_LIMIT) faults.push("outlines differ");
+  return { renderGreen, drawingGreen, kept, gained, match, outline, faults };
+}
+
 if (mode === "check") {
   console.log("drawing\trender green\tdrawing green\tkept\tgained\tlayout\tinvented\terased\tmismatch\tverdict");
   for (const folder of folders) {
     for (const file of readdirSync(folder).filter((f) => /\.(jpeg|png)$/.test(f) && !f.includes("2k."))) {
       const frame = file.split(".")[0];
-      const renderPixels = await pixels(join(renders, `${frame}.png`));
-      const render = greenMask(renderPixels);
-      const dry = dryMask(renderPixels);
-      const drawing = greenMask(await pixels(join(folder, file)));
-      const renderGreen = render.filter(Boolean).length;
-      const kept = render.filter((on, i) => on && drawing[i]).length / Math.max(renderGreen, 1);
-      // Dry ground painted as lawn: the share of the frame that is tan or brown in the render and
-      // green in the drawing. Grey-green bush drawn as green is fine, and doesn't count.
-      const gained = drawing.filter((on, i) => on && dry[i]).length / render.length;
-      const share = (n) => (n / render.length).toFixed(2);
-      const match = await layoutMatch(join(renders, `${frame}.png`), join(folder, file));
-      const faults = [];
-      if (renderGreen / render.length >= MIN_GREEN && kept < KEPT_FLOOR) faults.push("lost green");
-      if (gained > GAINED_LIMIT) faults.push("gained green");
-      if (match < MATCH_FLOOR) faults.push("different scene");
-      const outline = await outlineFaults(join(renders, `${frame}.png`), join(folder, file));
-      if (outline.invented + outline.erased + outline.mismatch >= CELL_LIMIT) faults.push("outlines differ");
-      console.log(`${join(folder, file)}\t${share(renderGreen)}\t${share(drawing.filter(Boolean).length)}\t${kept.toFixed(2)}\t${gained.toFixed(2)}\t${match.toFixed(2)}\t${outline.invented}\t${outline.erased}\t${outline.mismatch}\t${faults.join(", ") || "ok"}`);
+      const j = await judge(join(renders, `${frame}.png`), join(folder, file));
+      console.log(`${join(folder, file)}\t${j.renderGreen.toFixed(2)}\t${j.drawingGreen.toFixed(2)}\t${j.kept.toFixed(2)}\t${j.gained.toFixed(2)}\t${j.match.toFixed(2)}\t${j.outline.invented}\t${j.outline.erased}\t${j.outline.mismatch}\t${j.faults.join(", ") || "ok"}`);
     }
   }
 }
