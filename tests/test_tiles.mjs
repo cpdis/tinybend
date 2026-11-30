@@ -7,10 +7,12 @@ import { execFileSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 
 const sharp = createRequire(new URL("../render/", import.meta.url))("sharp");
-const root = new URL("..", import.meta.url).pathname;
+// fileURLToPath, not .pathname: the Mac checkout's path has a space, which .pathname keeps as %20.
+const root = fileURLToPath(new URL("..", import.meta.url));
 const dir = mkdtempSync(join(tmpdir(), "tiles-"));
 const [shots, areas, sheets, tiles, check] = ["shots", "areas", "sheets", "tiles", "check"].map((d) => join(dir, d));
 for (const d of [shots, areas]) mkdirSync(d);
