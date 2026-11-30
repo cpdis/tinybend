@@ -82,6 +82,8 @@ Open for the pilot: 7 dense dark Bachelor forest frames stay near-photographic o
 
 **Summer pilot, done 2026-11-29.** `klein-v1-s0`: FLUX.2 klein base 4B, rank 32, 2,000 steps on the 299 pairs, 26.5 minutes on an H100, $1.80. Samples every 250 steps on the 7 held-out frames (`writeup/images/pilot/`). Steps 1000 to 1500 draw clean flat crowns, tan dry ground and blue-violet shadows; 1750 and 2000 slide back toward the photo in forest. Gemini 4 Neon (7 calls, about $0.22) ranked step 1250 best on 5 of 7 frames (mean 6.71 of 10; `writeup/images/pilot/gemini-verdict.md`), and Colin picked **step 1250**. It is copied whole to `/loras/klein-v1-s0-1250/klein-v1-s0-1250.safetensors`, because `sample.py` loads `/loras/<name>/<name>.safetensors` (for `klein-v1-s0` that is step 2000). Draw summer with `--lora klein-v1-s0-1250`. Dense Bachelor forest came out stylised on the Shevlin test place, so no forest sentence is needed yet.
 
+**Summer map v1, drawn 2026-11-29.** 56 areas (37 city from a seed at Mirror Pond, 19 Bachelor from a seed at West Village), 0 failed, $77.20 on Modal H100s in about 4 hours over 9 waves of up to 10. Joins against pinned neighbours 0.0 to 6.4 brightness levels (guard 8): town mostly under 2, Bachelor 2.3 to 4.1, the highest three on the east edge where the join window runs past the last shot. Colin accepted Bachelor's warmer, greener palette. Overview: `writeup/images/draw/summer-v1-overview.webp`. Run 1 stopped under the old $700 spend limit; Colin raised it to $1,000 for run 2. Next: water repaint, tiles, tile check. Winter waits for December's billing cycle (Colin, 2026-11-29).
+
 ## Winter
 
 Google's tiles are photographed in one season, almost certainly summer, so winter can't be rendered. It has to be painted. Four ways were weighed:
@@ -240,7 +242,7 @@ Gemini 4 Neon reviewed this plan and the setup. Its fixes to numbers and facts a
 7. **Gap chart snowline in Live mode**, plus the W123 DEM tiles (Area, Gap). Site phase.
 8. **Heights for water and life layers** from the render's depth pass, with USGS 3DEP (10 m bare earth) where depth is missing, not GLO-30. The shot grid stays on GLO-30. Site phase and water steps.
 9. **Melt edge dithered** in whole pixels, not a soft fade (Live snow and weather).
-10. **A ring origin per box** in `modal_app/plan.py`, so Bachelor grows from one seed. Before the summer draw.
+10. **A ring origin per box** in `modal_app/plan.py`, so Bachelor grows from one seed. Done 2026-11-29: seeds at Mirror Pond and West Village; 37 city and 19 Bachelor areas.
 
 ## Risks
 
