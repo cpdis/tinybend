@@ -129,3 +129,23 @@ Each entry covers the date, the plan step, what was tried, what failed and why, 
 - **Images.** `writeup/images/pilot/klein-v1-s0.webp` (7 held-out frames × render and all checkpoints), `klein-v1-s0-frames/` (one larger sheet per frame), `klein-v1-s0-options.webp` (render, 1,000, 1,250, 1,500 and 2,000 side by side), `gemini-verdict.md`.
 
 **In plain words.** We taught a small add-on for an open image model to draw like our 299 example drawings. Training took under half an hour on a rented GPU and cost less than two dollars. Every so often we saved a copy and asked it to draw seven places it had never seen. Early copies hadn't learnt the style yet; the last copies had learnt it too hard and started drifting back toward the photos. The copy from the middle, step 1,250, drew best, and Google's Gemini, asked separately, picked the same one.
+
+## 2026-11-29: drawing the summer map
+
+- **Step.** Phase 4: draw every shot of Bend and Bachelor with the summer LoRA, so the whole map is one continuous drawing.
+- **Terms.**
+  - **Area.** A 9,472 px square of the map (about 2.8 km), drawn in one job on one GPU. Areas overlap their neighbours by 1,024 px.
+  - **Joint sampler.** The drawing code inside an area: it draws overlapping 1,024 px windows and blends them as it goes, so there are no seams inside an area.
+  - **Pinning.** When an area overlaps one already drawn, the overlap is fixed to the finished pixels and the new area draws outward from it, so the two meet without a seam.
+  - **Seed and rings.** Each part of the map starts from one area drawn with no neighbours (the seed) and grows outward in rings, so every later area has something to pin to.
+  - **Wave.** A set of areas that don't overlap each other, drawn at the same time on up to 10 GPUs.
+  - **Join step.** The difference in brightness, in levels out of 255, between an area and the finished neighbours it is pinned to. Under 3 is invisible; the run stops itself above 8.
+- **A Perth leftover.** Perth's plan laid every area out from one corner of the city. Bachelor is about 50 km of map pixels away, so it would have grown from an edge, with no seed of its own. The plan now gives each box its own seed, Mirror Pond in town and West Village on Bachelor, and both are drawn in the first wave: 37 town areas and 19 on Bachelor.
+- **Test.** The two seeds first ($4.12, about 27 minutes each). Mirror Pond, the footbridge, the Old Mill stacks and the amphitheatre all read; West Village is the look we set out for. Bachelor came out warmer and greener than the render (orange pumice, bright forest), consistent across the area, and Colin kept it. The first two starts failed in seconds at $0, because Bend's Volume had no folder for finished areas yet.
+- **The full draw.** 54 more areas in 9 waves, about 4 hours. Modal's safety guard reads this month's bill and stops before a wave that could pass the account's limits: the first run stopped after 20 areas, as planned, under the $700 spend limit that Perth's work had nearly used; Colin raised it and the second run finished the other 34. 0 areas failed.
+- **Joins.** All 54 pinned areas joined at 0.0 to 6.4 levels. Town mostly under 2; Bachelor 2.3 to 4.1, because its forest is busier. The three highest are small areas on the east edge, where more than half the join strip lies past the last shot; that part is cut away when the map is made into tiles.
+- **What shows.** One continuous drawing at overview scale: no area edges, river, buttes, golf courses and the street grid all clear. Dense Bachelor forest, the worry from the teacher set, is drawn as flat outlined crowns. Google's photo patchwork still shows faintly as tan and green blocks in the east, and a few vacant lots come out orange.
+- **Cost.** $77.20 on Modal for 56 areas ($4.12 + $33.68 + $39.40), plus $0.08 for the overview job (`runs/ledger.tsv`). The plan's estimate was $65 to $70.
+- **Images.** `writeup/images/draw/seeds-v1.webp` and close-ups of Mirror Pond, downtown, Old Mill and West Village; `summer-v1-overview.webp` (the whole map, town and Bachelor side by side); three join crops, the worst east-edge joins and a Bachelor forest join.
+
+**In plain words.** The map is too big to draw in one go, so it is drawn as 56 overlapping squares. Each new square is told exactly what its finished neighbours look like where they overlap, and draws outward from there, so the joins disappear. Ten graphics cards worked at once, in rounds, for about four hours, for $77. The result is one drawing of all of Bend and Bachelor's lower slopes, ready to be cut into the small tiles a web map loads.
