@@ -3,6 +3,10 @@
 // Test places can't be picked: places/candidates.js leaves out every frame that touches one.
 //
 //   node places/hard.js places/quarter-candidates.json places/hard-frames.json
+//   node places/hard.js places/quarter-candidates.json places/winter-hard-frames.json --winter
+//
+// --winter picks the kinds snow changes most (PLAN.md, "Hard places", winter's set), eight each,
+// for the winter teacher set. The summer kinds go into it too, from hard-frames.json.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -41,6 +45,18 @@ const KINDS = {
   rapids: 'nwr["waterway"~"rapids|waterfall|weir|dam"]',
 };
 
+// Winter's added kinds: where the clear-ground and frozen-water rules bite, and roofs and lawns.
+const WINTER_KINDS = {
+  arterial: 'way["highway"~"^(trunk|primary|secondary)$"]',
+  carpark: 'nwr["amenity"="parking"]["parking"!~"underground|multi-storey|rooftop"]',
+  pond: 'nwr["natural"="water"]["water"~"^(pond|lake|reservoir|basin)$"]',
+  river: 'nwr["natural"="water"]["water"="river"]',
+  bigroofs: 'nwr["landuse"~"^(retail|commercial|industrial)$"]',
+  houses: 'nwr["landuse"="residential"]',
+  lawn: 'nwr["leisure"~"^(park|pitch)$"]',
+};
+const WINTER = process.argv.includes("--winter");
+
 // Public Overpass servers are often busy, so try each in turn, a few times.
 const SERVERS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"];
 
@@ -68,13 +84,15 @@ function seeded(seed) {
   return () => (state = (state * 1103515245 + 12345) % 2147483648) / 2147483648;
 }
 
-const [candidatesFile, out] = process.argv.slice(2);
+const [candidatesFile, out] = process.argv.slice(2).filter((a) => !a.startsWith("--"));
+const kinds = WINTER ? WINTER_KINDS : KINDS;
+const perKind = WINTER ? 8 : PER_KIND;
 const candidates = new Map(JSON.parse(readFileSync(candidatesFile, "utf8")).map((c) => [`${c.x},${c.y}`, c]));
 const cache = existsSync(CACHE) ? JSON.parse(readFileSync(CACHE, "utf8")) : {};
 const frames = [];
 const used = new Set();
 
-for (const [kind, filter] of Object.entries(KINDS)) {
+for (const [kind, filter] of Object.entries(kinds)) {
   if (!cache[kind]) {
     cache[kind] = await fetchKind(filter);
     writeFileSync(CACHE, JSON.stringify(cache));
@@ -94,7 +112,7 @@ for (const [kind, filter] of Object.entries(KINDS)) {
     .sort((a, b) => b.score - a.score);
   const picked = [];
   for (const { key } of ranked) {
-    if (picked.length >= PER_KIND) break;
+    if (picked.length >= perKind) break;
     const c = candidates.get(key);
     if (used.has(key) || picked.some((p) => Math.hypot(p.x - c.x, p.y - c.y) < APART)) continue;
     picked.push(c);
