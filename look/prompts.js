@@ -165,6 +165,9 @@ export const GUIDE_NOTE = `Two images are attached. The first is a rough, blurry
 // The variant Colin picked from the Phase 1 sheet for summer teacher calls (2026-11-28): B,
 // Perth's look with hard high-desert light. Keep modal_app/common.py in step.
 export const TEACHER_VARIANT = "b";
+// The variant Colin picked from the winter look sheet for winter teacher calls (2026-12-01):
+// wb, bluebird cold, with saturated cyan-blue shadows on snow.
+export const WINTER_TEACHER_VARIANT = "wb";
 // Frames B failed the check on are redrawn with H; a training pair uses H's drawing where there is one.
 export const FIX_VARIANT = "h";
 

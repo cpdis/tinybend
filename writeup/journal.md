@@ -169,3 +169,33 @@ Each entry covers the date, the plan step, what was tried, what failed and why, 
 - **Images.** `writeup/images/tiles/water-before-after-1..3.webp` (Mirror Pond, the river south of downtown, the river toward the Old Mill), `tiles-overview.webp` (zoom 5, town and Bachelor side by side), `flagged.webp` and `flagged.tsv` (the 60 worst flagged tiles, render left, tile right), `summary.json`.
 
 **In plain words.** A web map shows a picture far too big to download, by cutting it into thousands of small squares at several sizes and loading only the ones on screen. We evened out the river and ponds, cut Bend into 11,861 squares, had a script check that none were missing and that each still matched the place it shows, and uploaded them. It all ran on a laptop for nothing. The summer map is ready for a website.
+
+## 2026-12-01: the winter look
+
+- **Step.** Winter, step 1: choose how winter is drawn, before any winter training.
+- **Terms.**
+  - **Repaint.** Winter is not drawn from Google's render. The teacher gets the finished summer drawing and paints snow onto it, keeping every outline, so summer and winter line up pixel for pixel when the viewer switches season.
+  - **Clear-ground sentence.** A second generated sentence per quarter, beside the water sentence. It says how deep the snow is (from the ground's height: a few inches in town, more than a metre on Bachelor) and which ground stays clear: ploughed main roads and car parks from OpenStreetMap, and rock too steep to hold snow from the terrain model. It names no place.
+  - **Open and frozen water.** Rivers and streams stay open; lakes and ponds freeze. OpenStreetMap's tags decide, with two lists in `cities/bend.json` to override them.
+- **Frames.** The same four windows as the summer look: downtown and Mirror Pond, pine forest, the rimrock canyon, Bachelor's summit. `look/map-shots.js` cut each one out of the published summer map, so the teacher repainted exactly the pixels the winter model will later repaint.
+- **What went wrong first.** The list of water that would freeze included Mirror Pond: OpenStreetMap tags it a reservoir, not part of the river. It is a dammed stretch of the Deschutes and stays open in winter, so its id went into `openStillWater`. After the fix, downtown's two upper quarters say the water "flows and stays open".
+- **Variants.** Five ways to light the same snow:
+  - **wa:** summer's hard sun, with cool white snow and blue-violet shadows. This is the control.
+  - **wb:** a cloudless, very cold day, with saturated cyan-blue shadows.
+  - **wc:** overcast, with no cast shadows.
+  - **wd:** a low, warm sun, with cream light and violet shade.
+  - **we:** wa with deeper, rounded snow.
+
+  Each variant changes only its light paragraph. No image other than the summer drawing goes into any call.
+- **Numbers.** 80 drawings (4 frames × 4 quarters × 5 variants, at 2K), 0 failed, $10.87. Flat share falls from the summer drawing to every winter variant (downtown 0.47 to about 0.25, forest 0.45 to 0.24–0.30, rimrock 0.54 to 0.34–0.37, Bachelor 0.81 to 0.56–0.69). The snow adds fine texture: twig masses, tyre tracks, snow caps. The variants differ by at most 0.06 except wd on Bachelor, so the pick was by eye, as in summer.
+- **Faults seen.**
+  - wc froze Mirror Pond white, against its prompt.
+  - wd added a small village, with houses, roads and trees, to Bachelor's bare summit.
+  - we painted part of the river white.
+  - wa drew one forest quarter's pines as bare grey twigs.
+  - Every variant shows tone steps where the Bachelor summit's quarters meet. This is the drift between quarters seen in summer.
+- **Pick.** Colin chose **wb, bluebird cold** (`WINTER_TEACHER_VARIANT` in `look/prompts.js`). It looks the least like summer. The river and pond stay open, and the forest stays clean. Its cyan is strongest on the summit.
+- **Where it ran.** Colin's Mac, with the Gemini key of the project's own Google Cloud project. Drawings are backed up on the Modal Volume at `/pairs/winter-look-quarters` and `/pairs/winter-look`.
+- **Images.** `writeup/images/winter-look/<frame>.webp`. Each row shows the summer drawing, then wa to we.
+
+**In plain words.** To make a winter map that lines up exactly with the summer one, we don't draw winter from scratch: we take the finished summer drawing and paint snow on it. First we needed to decide what that snow looks like. Google's image model repainted four test pieces of the map in five kinds of winter light, from overcast grey to a warm low sun. Colin picked the crisp, very cold blue day. Along the way we caught one error in the map data: Mirror Pond was tagged as a lake that would freeze. It is part of the river and stays open, so we fixed it before any training.
