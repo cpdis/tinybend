@@ -154,10 +154,21 @@ export const WINTER_VARIANTS = [
 
 Snow load: snow lies thick and rounded. Every roof and wall top carries a rounded cap 2 to 3 pixels deep that softens its edge without moving it. Every cleared road and car park has a bank of piled snow 2 to 4 pixels wide along each edge, one tone darker than open snow on its road side. Kerbs, low fences and small shrubs show only as a short dark line or dot through the snow.`,
   },
+  {
+    id: "wf",
+    season: "winter",
+    name: "wb, with standing forest and a shadow that isn't water",
+    note: "Added after the winter teacher run (2026-12-01): wb buried dense Bachelor forest under deep snow (19 frames) and drew its cyan shadow as invented pools (5 frames). wf is wb with a deeper blue shadow and one paragraph on conifers. Used only to redraw the frames wb failed on.",
+    styling: `Light: a cloudless, very cold day. Keep the image's sun direction and shadow shapes. Shift every colour one step cooler. Lit snow is bright white, close to #f8fbff, shaded snow a clear pale blue, close to #b8d4f0. ${WINTER_SHADOW("deep cold blue, close to #4a5a98, never a water colour")} Never add water, pools or ice where the image has none.
+
+Forest under snow: every conifer crown in the image stays standing, at its own size and in its own place, as a dark green clump with its outline, one tone darker than in the image. Snow lies only in small flat patches on the upper side of each crown and on the ground between crowns. However deep the snow, never turn a stand of conifers into open snow, bare twigs or a few scattered clumps.`,
+  },
 ];
 
 // The winter variant Colin picked from the winter look sheet (2026-12-01): wb, bluebird cold.
 export const WINTER_TEACHER_VARIANT = "wb";
+// Frames wb failed on are redrawn with wf; a winter pair uses wf's drawing where there is one.
+export const WINTER_FIX_VARIANT = "wf";
 
 // Every variant, both seasons. draw.js picks a season with --season.
 export const ALL_VARIANTS = [...VARIANTS, ...WINTER_VARIANTS];
