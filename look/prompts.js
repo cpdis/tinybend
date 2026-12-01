@@ -156,6 +156,9 @@ Snow load: snow lies thick and rounded. Every roof and wall top carries a rounde
   },
 ];
 
+// The winter variant Colin picked from the winter look sheet (2026-12-01): wb, bluebird cold.
+export const WINTER_TEACHER_VARIANT = "wb";
+
 // Every variant, both seasons. draw.js picks a season with --season.
 export const ALL_VARIANTS = [...VARIANTS, ...WINTER_VARIANTS];
 
