@@ -240,7 +240,7 @@ Each entry covers the date, the plan step, what was tried, what failed and why, 
   - 4 had wrong water or moved shapes.
   
   The outline check flagged 39, but most town flags were only the snow turning light and dark areas around.
-- **Fix.** Variant **wf**: wb with a deeper blue shadow that doesn't read as water, plus a paragraph that keeps every conifer standing at its size. The deep-snow sentence now says trees, buildings and rock "still stand at full size". 28 redrawn, $3.81: 20 fixed, 2 borderline, 6 still wrong. Colin left the 6 out (`places/set-winter-v1-rejected.json`), leaving **213 pairs**, and approved 14 of 15 landmarks for winter (Pine Marten's lodge was redrawn).
+- **Fix.** Variant **wf**: wb with a deeper blue shadow that doesn't read as water, plus a paragraph that keeps every conifer standing at its size. The deep-snow sentence now says trees, buildings and rock "still stand at full size". 28 redrawn, $3.81: 20 fixed, 2 borderline, 6 still wrong. Colin left the 6 out (`places/set-winter-v1-rejected.json`), leaving **212 pairs**, and approved 13 of 15 landmarks for winter. Pine Marten's lodge was redrawn, and OSU Cascades still showed pale pools.
 - **Cost.** $33.55 for 247 drawings, under the $40 cap.
 - **Images.** In `writeup/images/winter-teacher/`:
   - `inputs.webp`: 24 sample inputs.
@@ -250,4 +250,4 @@ Each entry covers the date, the plan step, what was tried, what failed and why, 
   - `fix-wf.webp`: each faulty frame as summer, wb and wf.
   - `failures.tsv`: the faults and what wf did.
 
-**In plain words.** To teach a model to paint snow, we need examples: a summer picture next to the same picture after a snowstorm. Google's image model made 219 of them from our finished summer map. Town looked right the first time. On the mountain, told that deep snow buries small things, it buried whole forests, so we rewrote that one sentence and redrew the bad ones. That fixed most of them, and we left the last six out. The winter model now has 213 good examples.
+**In plain words.** To teach a model to paint snow, we need examples: a summer picture next to the same picture after a snowstorm. Google's image model made 219 of them from our finished summer map. Town looked right the first time. On the mountain, told that deep snow buries small things, it buried whole forests, so we rewrote that one sentence and redrew the bad ones. That fixed most of them, and we left the last six out. The winter model now has 212 good examples.
