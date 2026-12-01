@@ -1,0 +1,819 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tiny Bend</title>
+<meta name="description" content="Bend, Oregon, and Mt. Bachelor, drawn pixel by pixel by a small image model, in summer and in winter.">
+<link rel="canonical" href="https://tinybend.city/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tiny Bend">
+<meta property="og:title" content="Tiny Bend">
+<meta property="og:description" content="Bend and Mt. Bachelor, drawn pixel by pixel.">
+<meta property="og:url" content="https://tinybend.city/">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#e7dec8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#161925" media="(prefers-color-scheme: dark)">
+<!-- The tiles and the fonts both come from the tile host. Open its connection first. -->
+<link rel="preconnect" href="https://tiles.tinybend.city" crossorigin>
+<link rel="preload" href="https://tiles.tinybend.city/fonts/v1/parkly/Parkly-Soft.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="https://tiles.tinybend.city/fonts/v1/cartridge/Cartridge-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<script src="tileplan.js"></script>
+<script>
+// The tiles folder is what look/pyramid.js wrote, published to R2. ?tiles=<url> points the page
+// at another one: an earlier version on our tile host, or a local folder while a new version is
+// checked. Any other address is ignored, so a link to this site only ever shows our own map.
+const TILES = "https://tiles.tinybend.city/v1";
+// That folder's tiles.json, copied here so the first tile doesn't wait for it. A published
+// version never changes, so neither does this. A new version needs both lines changed.
+const LAYOUT = { tile: 512, maxZoom: 9, format: "webp", x: -112229, y: -21792, width: 147456, height: 81920 };
+function tilesBase(asked) {
+  if (!asked) return TILES;
+  try {
+    const url = new URL(asked, location.href);
+    const local = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
+    const ours = url.origin === new URL(TILES).origin || url.origin === location.origin;
+    if ((ours || local) && !url.search && !url.hash) return url.href.replace(/\/+$/, "");
+  } catch {}
+  return TILES;
+}
+const base = tilesBase(new URLSearchParams(location.search).get("tiles"));
+
+// The view a visit opens on: downtown, Mirror Pond and the Old Mill, in map pixels (0.293 m each).
+const HOME = { x: -700, y: 1000, width: 15000, height: 9000 };
+// Mt. Bachelor's base area, for the rail's Fly to Bachelor.
+const BACHELOR = { x: -89500, y: 31800, width: 16000, height: 10000 };
+
+// Start on the opening view's tiles now, while the viewer's script is still on its way.
+const opening = (() => {
+  const hash = location.hash.slice(1).split(",").map(Number);
+  const linked = hash.length === 3 && hash.every(Number.isFinite);
+  const fly = !linked && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (base === TILES) {
+    const T = window.tinybendTiles, w = innerWidth, h = innerHeight, side = LAYOUT.tile * 2 ** LAYOUT.maxZoom;
+    const view = linked
+      ? { x: hash[0] - LAYOUT.x, y: hash[1] - LAYOUT.y, scale: (w * hash[2]) / side }
+      : { x: HOME.x - LAYOUT.x, y: HOME.y - LAYOUT.y, scale: Math.min(w / HOME.width, h / HOME.height) };
+    T.early(LAYOUT, base, { ...view, width: w, height: h }, fly ? T.wholeLevel(LAYOUT, w, h) : undefined, fly);
+  }
+  return { linked, fly };
+})();
+</script>
+<script>
+  // Season and theme before anything paints. The season comes from ?season=, else the last one
+  // picked here, else summer (the only drawn season so far). Light and dark follow the device;
+  // ?theme= or the moon button override it for this visit only.
+  (() => {
+    const q = new URLSearchParams(location.search), root = document.documentElement;
+    let season = q.get("season");
+    if (season !== "summer" && season !== "winter") { try { season = localStorage.getItem("tb-season"); } catch {} }
+    root.dataset.season = season === "winter" ? "winter" : "summer";
+    const asked = q.get("theme");
+    const dark = asked === "dark" || asked === "light" ? asked === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    root.dataset.theme = dark ? "dark" : "light";
+    // The first paint takes the theme as it is; fades start with the first toggle.
+    root.style.setProperty("--fade", "0ms");
+  })();
+</script>
+<style>
+  /* Parkly (titles) and Cartridge (everything else) are SimpleBits fonts licensed to Colin for web
+     use. They are served from the tile host, not from this repository, because the repository is
+     public and the licence does not allow the files to be passed on. */
+  @font-face { font-family: "Parkly Soft"; font-display: swap; src: url(https://tiles.tinybend.city/fonts/v1/parkly/Parkly-Soft.woff2) format("woff2"); }
+  @font-face { font-family: "Parkly Condensed Soft"; font-display: swap; src: url(https://tiles.tinybend.city/fonts/v1/parkly/Parkly-CondensedSoft.woff2) format("woff2"); }
+  @font-face { font-family: "Cartridge"; font-weight: 400; font-display: swap; src: url(https://tiles.tinybend.city/fonts/v1/cartridge/Cartridge-Regular.woff2) format("woff2"); }
+  @font-face { font-family: "Cartridge"; font-weight: 600; font-display: swap; src: url(https://tiles.tinybend.city/fonts/v1/cartridge/Cartridge-Semibold.woff2) format("woff2"); }
+  @font-face { font-family: "Cartridge"; font-weight: 700; font-display: swap; src: url(https://tiles.tinybend.city/fonts/v1/cartridge/Cartridge-Bold.woff2) format("woff2"); }
+
+  /* Four themes: season (summer, winter) by mode (light, dark). Every colour and the few lengths
+     that change between them are registered properties, so a toggle fades the page from one theme
+     to the next instead of snapping. The pixel skyline in the title card reads the same tokens. */
+  @property --paper { syntax: "<color>"; inherits: true; initial-value: #e7dec8; }
+  @property --card { syntax: "<color>"; inherits: true; initial-value: #fbf6ea; }
+  @property --card-2 { syntax: "<color>"; inherits: true; initial-value: #f1e8d6; }
+  @property --ink { syntax: "<color>"; inherits: true; initial-value: #2b2420; }
+  @property --muted { syntax: "<color>"; inherits: true; initial-value: #6f6357; }
+  @property --edge { syntax: "<color>"; inherits: true; initial-value: #2b2420; }
+  @property --shadow { syntax: "<color>"; inherits: true; initial-value: #2b2420; }
+  @property --accent { syntax: "<color>"; inherits: true; initial-value: #b8562b; }
+  @property --accent-ink { syntax: "<color>"; inherits: true; initial-value: #fff5e8; }
+  @property --leaf { syntax: "<color>"; inherits: true; initial-value: #5e7a5a; }
+  @property --water { syntax: "<color>"; inherits: true; initial-value: #2f7b87; }
+  @property --spark { syntax: "<color>"; inherits: true; initial-value: #e2b33c; }
+  @property --hover { syntax: "<color>"; inherits: true; initial-value: #f0e4c8; }
+  @property --line { syntax: "<color>"; inherits: true; initial-value: #d9ccb2; }
+  @property --snowcap { syntax: "<color>"; inherits: true; initial-value: #ffffff; }
+  @property --sky-top { syntax: "<color>"; inherits: true; initial-value: #5f9fd6; }
+  @property --sky-low { syntax: "<color>"; inherits: true; initial-value: #eadbb8; }
+  @property --rock { syntax: "<color>"; inherits: true; initial-value: #8b7b8c; }
+  @property --rock-shade { syntax: "<color>"; inherits: true; initial-value: #645877; }
+  @property --snow { syntax: "<color>"; inherits: true; initial-value: #f7f4ec; }
+  @property --snow-shade { syntax: "<color>"; inherits: true; initial-value: #c8c3d8; }
+  @property --tree { syntax: "<color>"; inherits: true; initial-value: #3f5a3a; }
+  @property --orb { syntax: "<color>"; inherits: true; initial-value: #fff0bd; }
+  @property --star { syntax: "<color>"; inherits: true; initial-value: #ffffff; }
+  @property --snowline { syntax: "<number>"; inherits: true; initial-value: 0.18; }
+  @property --stars { syntax: "<number>"; inherits: true; initial-value: 0; }
+  @property --capk { syntax: "<number>"; inherits: true; initial-value: 0; }
+  @property --sx { syntax: "<length>"; inherits: true; initial-value: 3px; }
+  @property --sy { syntax: "<length>"; inherits: true; initial-value: 3px; }
+  @property --r { syntax: "<length>"; inherits: true; initial-value: 3px; }
+
+  /* Summer, light: noon in the high desert. Pumice and dust, basalt ink, ponderosa-bark orange,
+     juniper, Deschutes teal and rabbitbrush yellow. Hard sun, hard square shadows. */
+  :root {
+    --paper: #e7dec8; --card: #fbf6ea; --card-2: #f1e8d6; --ink: #2b2420; --muted: #6f6357;
+    --edge: #2b2420; --shadow: #2b2420; --accent: #b8562b; --accent-ink: #fff5e8; --leaf: #5e7a5a;
+    --water: #2f7b87; --spark: #e2b33c; --hover: #f0e4c8; --line: #d9ccb2; --snowcap: #ffffff;
+    --sky-top: #5f9fd6; --sky-low: #eadbb8; --rock: #8b7b8c; --rock-shade: #645877; --snow: #f7f4ec;
+    --snow-shade: #c8c3d8; --tree: #3f5a3a; --orb: #fff0bd; --star: #ffffff;
+    --snowline: 0.18; --stars: 0; --capk: 0; --sx: 3px; --sy: 3px; --r: 3px;
+    --display: "Parkly Soft", "Cartridge", system-ui, sans-serif;
+    --display-narrow: "Parkly Condensed Soft", "Parkly Soft", "Cartridge", system-ui, sans-serif;
+    --ui: "Cartridge", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    color-scheme: light;
+  }
+  /* Summer, dark: a clear desert night. Basalt indigo, campfire orange, sage and starlight. */
+  :root[data-theme="dark"] {
+    --paper: #161925; --card: #212435; --card-2: #2b2f44; --ink: #f1e6d2; --muted: #a59d90;
+    --edge: #07080e; --shadow: #000000; --accent: #e8823f; --accent-ink: #1b1009; --leaf: #93b08a;
+    --water: #6bb7c2; --spark: #f0c452; --hover: #33384f; --line: #3a3f55; --snowcap: #dfe6f2;
+    --sky-top: #0b0e22; --sky-low: #5b3f63; --rock: #23223a; --rock-shade: #17162a; --snow: #9a9cc0;
+    --snow-shade: #6c6f94; --tree: #12161f; --orb: #f3ecd2; --star: #fff7dc;
+    --snowline: 0.18; --stars: 1; --capk: 0; --sx: 0px; --sy: 3px; --r: 3px;
+    color-scheme: dark;
+  }
+  /* Winter, light: a bluebird day after the storm. Snow-glare white, slate ink, ski-patrol red,
+     fir green, glacier blue and a low gold sun. Rounder corners, and snow on every card. */
+  :root[data-season="winter"] {
+    --paper: #d9e4ec; --card: #f8fbfd; --card-2: #e8eff5; --ink: #18283a; --muted: #5a6e82;
+    --edge: #18283a; --shadow: #29435f; --accent: #c7362e; --accent-ink: #fff6f4; --leaf: #2e5b4b;
+    --water: #3c7db8; --spark: #f2b53a; --hover: #e2ebf3; --line: #c6d4e0; --snowcap: #ffffff;
+    --sky-top: #2f7fd0; --sky-low: #cfe5f6; --rock: #6f7f96; --rock-shade: #4f5d78; --snow: #ffffff;
+    --snow-shade: #bfd3e8; --tree: #23443a; --orb: #fff7d6; --star: #ffffff;
+    --snowline: 1; --stars: 0; --capk: 1; --sx: 2px; --sy: 3px; --r: 6px;
+    color-scheme: light;
+  }
+  /* Winter, dark: night skiing. Deep navy, snow-light ink, alpenglow rose, lodge amber, moonlit snow. */
+  :root[data-season="winter"][data-theme="dark"] {
+    --paper: #0c1320; --card: #162133; --card-2: #1f2d45; --ink: #e6eef6; --muted: #8ea2b8;
+    --edge: #04070d; --shadow: #000000; --accent: #ee7c6b; --accent-ink: #1a0b09; --leaf: #7fc7b0;
+    --water: #78b4e6; --spark: #f5b955; --hover: #263753; --line: #2a3a55; --snowcap: #c9d8ea;
+    --sky-top: #050a18; --sky-low: #24365e; --rock: #26324a; --rock-shade: #1a2338; --snow: #b9cbe3;
+    --snow-shade: #8299bb; --tree: #0b1420; --orb: #eef3ff; --star: #eaf2ff;
+    --snowline: 1; --stars: 1; --capk: 1; --sx: 0px; --sy: 3px; --r: 6px;
+    color-scheme: dark;
+  }
+  /* The fade. --fade is set by the toggles: 4 s for a season, 2.6 s for light and dark (Colin, 2026-12-01). */
+  :root {
+    transition-property: --paper, --card, --card-2, --ink, --muted, --edge, --shadow, --accent, --accent-ink,
+      --leaf, --water, --spark, --hover, --line, --snowcap, --sky-top, --sky-low, --rock, --rock-shade,
+      --snow, --snow-shade, --tree, --orb, --star, --snowline, --stars, --capk, --sx, --sy, --r;
+    transition-duration: var(--fade, 4000ms);
+    transition-timing-function: cubic-bezier(0.45, 0, 0.25, 1);
+  }
+  @media (prefers-reduced-motion: reduce) { :root { transition-duration: 0ms; } }
+
+  html, body, #map { margin: 0; height: 100%; background: var(--paper); }
+  html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
+  html, body { overscroll-behavior: none; }
+  button, a, .place { touch-action: manipulation; }
+  .btn, .seg button, .place { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  body { font: 14px/1.4 var(--ui); color: var(--ink); overflow: hidden; }
+  a { color: var(--water); }
+  button { font: inherit; color: inherit; }
+  [hidden] { display: none !important; }
+  /* Night dims the drawing a little. It stays the same drawing in either mode. */
+  #map .openseadragon-canvas { transition: filter var(--fade, 4000ms); }
+  :root[data-theme="dark"] #map .openseadragon-canvas { filter: brightness(0.78) saturate(0.9); }
+
+  /* The chunky card every control sits on. In winter, pixel snow piles up on its top edge. */
+  .card, .btn {
+    position: relative; background: var(--card); color: var(--ink); border: 2px solid var(--edge);
+    border-radius: var(--r); box-shadow: var(--sx) var(--sy) 0 var(--shadow);
+  }
+  .card::before, .btn::before {
+    content: ""; position: absolute; left: -3px; right: -3px; bottom: 100%; margin-bottom: -2px;
+    height: calc(var(--capk) * var(--cap, 8px)); background: var(--snowcap); pointer-events: none;
+    -webkit-mask: var(--cap-mask) bottom left / 26px 8px repeat-x; mask: var(--cap-mask) bottom left / 26px 8px repeat-x;
+  }
+  :root { --cap-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='8' shape-rendering='crispEdges'%3E%3Cpath d='M0 5h26v3H0zM1 4h9v1H1zM2 3h7v1H2zM3 2h4v1H3zM12 4h5v1h-5zM13 3h3v1h-3zM19 4h6v1h-6zM20 3h5v1h-5zM21 2h3v1h-3zM22 1h1v1h-1z'/%3E%3C/svg%3E"); }
+  .btn::before { --cap: 6px; }
+  .search::before, .places .strip::before { display: none; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 34px; padding: 0 10px;
+    font: 700 14px/1 var(--ui); cursor: pointer; white-space: nowrap;
+  }
+  .btn:active { transform: translate(2px, 2px); box-shadow: none; }
+  .btn:focus-visible, .seg button:focus-visible, .place:focus-visible, .search input:focus-visible { outline: 2px solid var(--spark); outline-offset: 2px; }
+  .btn.accent { background: var(--accent); color: var(--accent-ink); }
+  .btn svg, .seg svg { width: 16px; height: 16px; flex: none; shape-rendering: crispEdges; }
+  .btn.square { width: 34px; padding: 0; }
+
+  /* Title card, top left: the Cascades as seen from town, drawn live from the theme's tokens. */
+  .title {
+    position: fixed; z-index: 3; top: calc(12px + env(safe-area-inset-top)); left: calc(12px + env(safe-area-inset-left));
+    width: 262px;
+  }
+  .title .sky { display: block; width: 100%; height: auto; aspect-ratio: 128 / 30; image-rendering: pixelated; border-radius: calc(var(--r) - 2px) calc(var(--r) - 2px) 0 0; border-bottom: 2px solid var(--edge); }
+  .title .body { display: flex; gap: 10px; align-items: center; padding: 8px 10px 9px 8px; }
+  .title .logo { width: 34px; height: 34px; flex: none; shape-rendering: crispEdges; background: var(--card-2); border: 2px solid var(--edge); border-radius: calc(var(--r) - 1px); box-sizing: border-box; padding: 2px; }
+  .title h1 { margin: 0; font: 400 26px/0.95 var(--display); letter-spacing: 0.02em; }
+  .title p { margin: 3px 0 0; font-size: 12px; color: var(--muted); }
+  .title .now { display: flex; align-items: center; gap: 6px; margin-top: 4px; font: 600 12px/1 var(--ui); color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .title .now i { width: 6px; height: 6px; background: var(--leaf); box-shadow: 0 0 0 1px var(--edge); }
+
+  /* Search, season and actions, top right. */
+  .bar {
+    position: fixed; z-index: 3; top: calc(12px + env(safe-area-inset-top)); right: calc(12px + env(safe-area-inset-right));
+    display: flex; gap: 8px; align-items: flex-start;
+  }
+  .search { position: relative; width: 230px; background: none; border: 0; box-shadow: none; }
+  .search input {
+    width: 100%; height: 34px; box-sizing: border-box; padding: 0 10px 0 32px; font: 16px var(--ui); /* 16px stops iOS zooming in. */
+    background: var(--card); color: var(--ink); border: 2px solid var(--edge); border-radius: var(--r); box-shadow: 2px 2px 0 var(--shadow);
+  }
+  .search input::placeholder { color: var(--muted); }
+  .search > svg { position: absolute; left: 10px; top: 10px; width: 14px; height: 14px; color: var(--muted); shape-rendering: crispEdges; pointer-events: none; }
+  .search ul { list-style: none; margin: 6px 0 0; padding: 4px 0; max-height: 50vh; max-height: 50dvh; overflow-y: auto; overscroll-behavior: contain; position: absolute; left: 0; right: 0; }
+  .search ul:empty { display: none; }
+  .search li { padding: 7px 10px; cursor: pointer; display: flex; justify-content: space-between; gap: 8px; }
+  .search li[aria-selected="true"] { background: var(--hover); }
+  .search li small { color: var(--muted); flex: none; }
+
+  /* The season switch. */
+  .seg { display: inline-flex; padding: 2px; gap: 2px; height: 34px; box-sizing: border-box; }
+  .seg button { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; padding: 0 9px; border-radius: calc(var(--r) - 2px); font: 700 14px/1 var(--ui); cursor: pointer; color: var(--muted); }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+
+  /* Map controls, right edge. */
+  .rail {
+    position: fixed; z-index: 3; right: calc(12px + env(safe-area-inset-right)); top: 50%; transform: translateY(-50%);
+    display: grid; gap: 8px;
+  }
+  .rail hr { border: 0; height: 2px; margin: 0; }
+
+  /* Minimap, bottom left. Only the map's part of the pyramid's square shows. */
+  .minimap {
+    position: fixed; z-index: 3; left: calc(12px + env(safe-area-inset-left)); bottom: calc(12px + env(safe-area-inset-bottom));
+    width: 220px; overflow: hidden; background: var(--paper); padding: 0;
+  }
+  .minimap::before { display: none; }
+  .minimap > div { width: 100%; }
+  .minimap .displayregion { border: 2px solid var(--accent) !important; }
+
+  /* Places, bottom centre. --credit-clear is how far the credit line reaches up from the bottom. */
+  .places {
+    position: fixed; z-index: 2; left: 50%; transform: translateX(-50%); bottom: calc(var(--credit-clear, calc(26px + env(safe-area-inset-bottom))) + 6px);
+    display: flex; flex-direction: column; align-items: center; gap: 8px; max-width: calc(100vw - 510px);
+  }
+  .places .btn { height: 26px; font-size: 13px; padding: 0 8px; }
+  .places .btn svg { width: 10px; height: 10px; transition: transform 150ms var(--ease-out); }
+  .places[data-open="false"] .btn svg { transform: rotate(180deg); }
+  .places[data-open="false"] .strip { display: none; }
+  .strip { display: flex; gap: 8px; overflow-x: auto; overscroll-behavior-x: contain; max-width: 100%; padding: 10px 4px 6px 2px; scrollbar-width: thin; }
+  .place {
+    position: relative; flex: none; width: 116px; padding: 0; text-align: left; cursor: pointer; overflow: visible;
+    background: var(--card); border: 2px solid var(--edge); border-radius: var(--r); box-shadow: 2px 2px 0 var(--shadow);
+  }
+  .place:active { transform: translate(2px, 2px); box-shadow: none; }
+  .place .thumb { position: relative; height: 70px; overflow: hidden; background: var(--paper); border-bottom: 2px solid var(--edge); border-radius: calc(var(--r) - 2px) calc(var(--r) - 2px) 0 0; }
+  .place .thumb img { position: absolute; image-rendering: pixelated; }
+  .place span { display: block; padding: 5px 7px 6px; min-height: 2.4em; font: 400 13px/1.15 var(--display-narrow); letter-spacing: 0.02em; }
+
+  /* Attribution, bottom right. */
+  .credit {
+    position: fixed; z-index: 2; right: calc(8px + env(safe-area-inset-right)); bottom: calc(6px + env(safe-area-inset-bottom));
+    font-size: 11px; color: var(--muted); background: color-mix(in srgb, var(--card) 85%, transparent); padding: 2px 6px; border-radius: 3px; white-space: nowrap;
+  }
+  .credit a, .credit button { color: inherit; }
+
+  @media (hover: hover) and (pointer: fine) {
+    .btn:not(.accent):hover { background: var(--hover); }
+    .btn.accent:hover { filter: brightness(1.08); }
+    .search li:hover { background: var(--hover); }
+    .place:hover { transform: translateY(-2px); }
+    .place:hover:active { transform: translate(2px, 2px); }
+  }
+  .toast {
+    position: fixed; z-index: 6; left: 50%; top: calc(64px + env(safe-area-inset-top)); transform: translateX(-50%);
+    padding: 8px 12px; font: 700 14px/1.2 var(--ui); pointer-events: none; transition: opacity 0.2s; opacity: 0; max-width: calc(100vw - 48px); text-align: center;
+  }
+  .toast.show { opacity: 1; }
+  .loading {
+    position: fixed; z-index: 5; left: 50%; top: calc(64px + env(safe-area-inset-top)); transform: translateX(-50%);
+    display: flex; align-items: center; gap: 8px; padding: 7px 11px; font: 700 13px/1 var(--ui); pointer-events: none;
+    opacity: 0; transition: opacity 0.25s;
+  }
+  .loading.show { opacity: 1; }
+  .loading i { width: 4px; height: 4px; background: var(--accent); animation: tb-blink 0.9s steps(1) infinite; }
+  .loading i:nth-child(3) { animation-delay: 0.3s; }
+  .loading i:nth-child(4) { animation-delay: 0.6s; }
+  @keyframes tb-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
+  @media (prefers-reduced-motion: reduce) { .loading i { animation: none; } }
+
+  dialog.about { max-width: min(440px, calc(100vw - 32px)); padding: 18px 20px; color: var(--ink); overflow: visible; }
+  dialog.about::backdrop { background: rgb(0 0 0 / 0.35); }
+  dialog.about h2 { margin: 0 0 8px; font: 400 24px/1 var(--display); letter-spacing: 0.02em; }
+  dialog.about p { margin: 0 0 10px; }
+  dialog.about small { color: var(--muted); }
+  dialog.about form { text-align: right; margin-top: 8px; }
+
+  @media (max-width: 860px) {
+    .places { max-width: calc(100vw - 24px); }
+    .minimap, #minimap-toggle { display: none; }
+    .credit { max-width: calc(100vw - 16px); left: 8px; right: auto; white-space: normal; bottom: calc(2px + env(safe-area-inset-bottom)); font-size: 10px; }
+  }
+  @media (min-width: 641px) and (max-width: 1000px) {
+    .bar { top: calc(130px + env(safe-area-inset-top)); left: calc(12px + env(safe-area-inset-left)); right: auto; }
+  }
+  @media (max-width: 640px) {
+    .title { width: 214px; }
+    .title .body { padding: 6px 8px 7px 6px; gap: 8px; }
+    .title .logo { width: 30px; height: 30px; }
+    .title h1 { font-size: 22px; }
+    .title p { display: none; }
+    .bar { top: calc(118px + env(safe-area-inset-top)); left: calc(12px + env(safe-area-inset-left)); flex-wrap: wrap; }
+    .search { flex: 1 1 100%; width: auto; }
+    .bar .label { display: none; }
+    .rail { top: auto; bottom: calc(150px + env(safe-area-inset-bottom)); transform: none; }
+    .place { width: 100px; }
+    .place .thumb { height: 60px; }
+  }
+</style>
+</head>
+<body>
+<div id="map"></div>
+
+<header class="title card">
+  <canvas class="sky" id="sky" width="128" height="30" role="img" aria-label="The Cascades from Bend: Mt. Bachelor, Broken Top, the Three Sisters and Black Butte"></canvas>
+  <div class="body">
+    <svg class="logo" id="logo" viewBox="0 0 16 16" aria-hidden="true"></svg>
+    <div>
+      <h1>Tiny Bend</h1>
+      <p>Bend and Mt. Bachelor, drawn pixel by pixel</p>
+      <div class="now"><i aria-hidden="true"></i><span id="now">Bend</span></div>
+    </div>
+  </div>
+</header>
+
+<div class="bar">
+  <div class="search" role="combobox" aria-haspopup="listbox" aria-owns="results" aria-expanded="false">
+    <svg viewBox="0 0 14 14" aria-hidden="true"><path fill="currentColor" d="M4 0h4v2h-4zM2 2h2v2h-2zM8 2h2v2h-2zM0 4h2v4h-2zM10 4h2v4h-2zM2 8h2v2h-2zM8 8h2v2h-2zM4 10h4v2h-4zM10 10h2v2h-2zM12 12h2v2h-2z"/></svg>
+    <input id="query" type="search" placeholder="Search a place" autocomplete="off" aria-controls="results" aria-label="Find a place">
+    <ul id="results" class="card" role="listbox"></ul>
+  </div>
+  <div class="seg card" role="group" aria-label="Season">
+    <button type="button" id="s-summer" aria-pressed="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M7 0h2v2H7zM7 14h2v2H7zM0 7h2v2H0zM14 7h2v2h-2zM2 2h2v2H2zM12 2h2v2h-2zM2 12h2v2H2zM12 12h2v2h-2zM6 4h4v1h1v1h1v4h-1v1h-1v1H6v-1H5v-1H4V6h1V5h1z"/></svg><span class="label">Summer</span></button>
+    <button type="button" id="s-winter" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M7 0h2v16H7zM0 7h16v2H0zM5 1h1v2h1v1H5zM10 1h1v3H9V3h1zM1 5h2v1h1v1H1zM12 6h1V5h2v2h-3zM1 9h3v1H3v1H1zM12 9h3v2h-2v-1h-1zM5 12h2v1H6v2H5zM9 12h2v3h-1v-2H9z"/></svg><span class="label">Winter</span></button>
+  </div>
+  <button class="btn accent" type="button" id="share" aria-label="Share this view">
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M7 1h2v1h1v1h1v1h1v2H9v5H7V6H4V4h1V3h1V2h1zM2 8h2v5h8V8h2v7H2z"/></svg>
+    <span class="label">Share</span>
+  </button>
+  <button class="btn square" type="button" id="about" aria-label="About Tiny Bend">
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M7 2h2v2h-2zM6 6h3v6h1v2h-4v-2h1v-4h-1z"/></svg>
+  </button>
+  <button class="btn square" type="button" id="theme" aria-label="Dark mode" aria-pressed="false">
+    <svg id="theme-icon" viewBox="0 0 16 16" aria-hidden="true"></svg>
+  </button>
+</div>
+
+<nav class="rail" aria-label="Map controls">
+  <button class="btn square" type="button" id="zoom-in" aria-label="Zoom in" title="Zoom in">
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M7 2h2v5h5v2h-5v5h-2v-5h-5v-2h5z"/></svg>
+  </button>
+  <button class="btn square" type="button" id="zoom-out" aria-label="Zoom out" title="Zoom out">
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M2 7h12v2h-12z"/></svg>
+  </button>
+  <hr>
+  <button class="btn square" type="button" id="home" aria-label="Back to town" title="Back to town">
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M7 1h2v1h1v1h1v1h1v1h1v1h1v2h-1v7h-4v-4h-2v4h-4v-7h-1v-2h1v-1h1v-1h1v-1h1v-1h1z"/></svg>
+  </button>
+  <button class="btn square" type="button" id="bachelor" aria-label="Fly to Mt. Bachelor" title="Fly to Mt. Bachelor">
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M7 3h2v1h1v2h1v2h1v2h1v2h1v2h2v1H0v-1h2v-2h1v-2h1V8h1V6h1V4h1z"/></svg>
+  </button>
+  <button class="btn square" type="button" id="whole" aria-label="Whole map" title="Whole map">
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M1 3h4v11h-4zM6 2h4v11h-4zM11 3h4v11h-4z"/></svg>
+  </button>
+  <button class="btn square" type="button" id="minimap-toggle" aria-label="Minimap" aria-pressed="true" title="Minimap">
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M1 2h14v12h-14zM3 4v8h10v-8zM5 6h4v3h-4z"/></svg>
+  </button>
+  <button class="btn square" type="button" id="fullscreen" aria-label="Full screen" title="Full screen">
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M1 1h5v2h-3v3h-2zM10 1h5v5h-2v-3h-3zM1 10h2v3h3v2h-5zM13 10h2v5h-5v-2h3zM6 6h4v4h-4z"/></svg>
+  </button>
+</nav>
+
+<div class="minimap card" id="minimap-box"><div id="minimap"></div></div>
+
+<section class="places" data-open="true" aria-label="Places">
+  <button class="btn" type="button" id="places-toggle" aria-expanded="true">Places
+    <svg viewBox="0 0 10 10" aria-hidden="true"><path fill="currentColor" d="M1 3h2v2h-2zM7 3h2v2h-2zM3 5h4v2h-4z"/></svg>
+  </button>
+  <div class="strip" id="strip"></div>
+</section>
+
+<div class="credit">3D model: Google · Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors</div>
+
+<div class="toast card" id="toast" role="status" aria-live="polite"></div>
+<div class="loading card" id="loading" aria-hidden="true"><span>Drawing the map</span><i></i><i></i><i></i></div>
+
+<dialog class="about card" id="about-dialog">
+  <h2>Tiny Bend</h2>
+  <p>Bend, Oregon, and Mt. Bachelor, drawn as one big pixel-art picture. A small image model, trained on Bend, redrew renders of the town's 3D model one block at a time.</p>
+  <p>The switch at the top changes the season. The summer map is drawn. Winter is being painted over it now, and until it's done the winter switch changes the colours around the map but not the map itself.</p>
+  <p>Made by <a href="https://x.com/cpdis" target="_blank" rel="noopener">@cpdis</a>.</p>
+  <p><small>3D model: Google. Map data © OpenStreetMap contributors. Type: Parkly and Cartridge by SimpleBits.</small></p>
+  <form method="dialog"><button class="btn" type="submit">Close</button></form>
+</dialog>
+
+<!-- OpenSeadragon 4.1.0 (BSD, vendor/openseadragon-LICENSE.txt). The hash is the published file's. -->
+<script src="vendor/openseadragon-4.1.0.min.js" integrity="sha512-VKBuvrXdP1AXvfs+m4l3ZNZSI4PFJF0K0hGJJZ4RiNRkvFMO4IwFRHkoTc7xsdZhMgkLn+Ioq4elndAZicBcRQ=="></script>
+<script>
+// The Places strip: short names and centres in map pixels, from places/landmark-frames.json
+// (each frame's corner plus half its 1,024 px side).
+const PLACES = [
+  { name: "Mirror Pond", x: -1167, y: -153 },
+  { name: "Downtown", x: 40, y: -171 },
+  { name: "Old Mill", x: 1205, y: 3059 },
+  { name: "Whitewater Park", x: -781, y: 2422 },
+  { name: "Riverbend Park", x: -953, y: 4726 },
+  { name: "Phoenix Rising", x: -4232, y: 1224 },
+  { name: "OSU-Cascades", x: -4558, y: 4673 },
+  { name: "Pilot Butte", x: 8231, y: -2591, span: 4000 },
+  { name: "Awbrey Butte", x: -9831, y: -1917, span: 4000 },
+  { name: "Pine Nursery Park", x: 9742, y: -10858 },
+  { name: "Phil's Trailhead", x: -17228, y: 7183 },
+  { name: "West Village", x: -90597, y: 30524 },
+  { name: "Sunrise Lodge", x: -85094, y: 32379 },
+  { name: "Pine Marten Lodge", x: -91703, y: 33172 },
+];
+
+const $ = (id) => document.getElementById(id);
+const root = document.documentElement;
+const store = {
+  get(key) { try { return localStorage.getItem(key); } catch { return null; } },
+  set(key, value) { try { localStorage.setItem(key, value); } catch {} },
+};
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+
+let toastTimer;
+function toast(text, ms = 2200) {
+  const el = $("toast");
+  el.textContent = text;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), ms);
+}
+
+// ---- Season and theme ----
+// A season fades over 4 s and light/dark over 2.6 s (Colin, 2026-12-01).
+const FADE = { season: 4000, theme: 2600 };
+const MOON = "M6 1h4v1h-2v1h-1v2h-1v4h1v2h1v1h2v1h3v1h-1v1h-2v1h-4v-1h-2v-1h-1v-1h-1v-2h-1v-4h1v-2h1v-1h1v-1h2z";
+const SUN = "M7 0h2v2H7zM7 14h2v2H7zM0 7h2v2H0zM14 7h2v2h-2zM2 2h2v2H2zM12 2h2v2h-2zM2 12h2v2H2zM12 12h2v2h-2zM6 4h4v1h1v1h1v4h-1v1h-1v1H6v-1H5v-1H4V6h1V5h1z";
+const THEME_COLOR = { "summer-light": "#e7dec8", "summer-dark": "#161925", "winter-light": "#d9e4ec", "winter-dark": "#0c1320" };
+
+function syncChrome() {
+  const dark = root.dataset.theme === "dark", season = root.dataset.season;
+  $("theme").setAttribute("aria-pressed", String(dark));
+  $("theme").setAttribute("aria-label", dark ? "Light mode" : "Dark mode");
+  $("theme-icon").innerHTML = `<path fill="currentColor" d="${dark ? SUN : MOON}"/>`;
+  $("s-summer").setAttribute("aria-pressed", String(season === "summer"));
+  $("s-winter").setAttribute("aria-pressed", String(season === "winter"));
+  for (const meta of document.querySelectorAll('meta[name="theme-color"]')) meta.content = THEME_COLOR[`${season}-${dark ? "dark" : "light"}`];
+}
+function setSeason(season) {
+  if (root.dataset.season === season) return;
+  root.style.setProperty("--fade", `${FADE.season}ms`);
+  root.dataset.season = season;
+  store.set("tb-season", season);
+  syncChrome();
+  // Only the summer map is drawn so far. When winter tiles are published, the map changes here too.
+  if (season === "winter") toast("The winter map is still being painted. For now only the colours change.", 3600);
+}
+// Light and dark follow the device, and follow it live while the page is open, until someone
+// presses the button. That choice lasts for this visit only (Colin, 2026-12-01).
+let themeByHand = new URLSearchParams(location.search).has("theme");
+function setTheme(theme) {
+  root.style.setProperty("--fade", `${FADE.theme}ms`);
+  root.dataset.theme = theme;
+  syncChrome();
+}
+syncChrome();
+$("s-summer").addEventListener("click", () => setSeason("summer"));
+$("s-winter").addEventListener("click", () => setSeason("winter"));
+$("theme").addEventListener("click", () => { themeByHand = true; setTheme(root.dataset.theme === "dark" ? "light" : "dark"); });
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", (e) => { if (!themeByHand) setTheme(e.matches ? "dark" : "light"); });
+
+// ---- Bend's time, in the title card ----
+const clock = new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", hour: "numeric", minute: "2-digit" });
+const tick = () => { $("now").textContent = `Bend ${clock.format(new Date())}`; };
+tick();
+setInterval(tick, 15000);
+
+// ---- Pixel art: the logo and the skyline ----
+function sprite(rows, fills) {
+  let out = "";
+  rows.forEach((row, y) => [...row].forEach((ch, x) => { if (fills[ch]) out += `<rect x="${x}" y="${y}" width="1" height="1" style="${fills[ch]}"/>`; }));
+  return out;
+}
+// Mt. Bachelor's cone. The snow marked "w" shows in winter only: its opacity rides --capk.
+$("logo").innerHTML = `<g transform="translate(0,1)">${sprite([
+  "..........oo....", ".........oooo...", ".........oooo...", "..........oo....",
+  "......ss........", ".....ssss.......", "....sswwss......", "...rswwwwsr.....",
+  "..rrwwwwwwrr....", ".rrrrwwrwwrrr...", "rrrrrrrrrrrrrr..", "t.t.rrrrrrrr.t.t",
+  "ttttt..rr..ttttt", "tttttttttttttttt",
+], { r: "fill:var(--rock)", s: "fill:var(--snow)", w: "fill:var(--snow);opacity:var(--capk)", t: "fill:var(--tree)", o: "fill:var(--spark)" })}</g>`;
+
+// The skyline: Bachelor, Tumalo Mountain, Broken Top, the Three Sisters and Black Butte, left to
+// right as they stand west of town. It is redrawn whenever its tokens change, so during a fade
+// the snowline creeps down the peaks and the stars come out frame by frame.
+(() => {
+  const canvas = $("sky"), ctx = canvas.getContext("2d"), W = 128, H = 30;
+  const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16);
+  const bay = (x, y) => BAYER[(y & 3) * 4 + (x & 3)];
+  // [x, height, slope, jaggedness]
+  const PEAKS = [[13, 15, 1.05, 0], [29, 10, 1.25, 0], [44, 15, 1.1, 1], [63, 21, 0.95, 0.5], [78, 17, 1.1, 0.5], [92, 18, 1.2, 1], [114, 11, 1.0, 0]];
+  const ridge = [], trees = [], east = [];
+  for (let x = 0; x < W; x++) {
+    let h = 6 + 1.4 * Math.sin(x * 0.21) + Math.sin(x * 0.07 + 1);
+    east[x] = false;
+    for (const [px, ph, sl, jag] of PEAKS) {
+      let v = ph - Math.abs(x - px) * sl;
+      if (jag && v > ph - 5) v += ((x * 7) % 3 - 1) * jag;
+      if (v > h) { h = v; east[x] = x > px; }
+    }
+    ridge[x] = Math.round(h);
+    trees[x] = [3, 5, 3, 2, 4, 6, 3, 2, 4, 3][x % 10] + (x % 23 === 0 ? 2 : 0);
+  }
+  const STARS = Array.from({ length: 22 }, (_, i) => [(i * 47 + 11) % W, (i * 13 + 3) % 12, ((i * 37) % 100) / 100]);
+  const KEYS = ["--sky-top", "--sky-low", "--rock", "--rock-shade", "--snow", "--snow-shade", "--tree", "--orb", "--star"];
+  const rgb = (s) => { const m = s.match(/[\d.]+/g) || [0, 0, 0]; return [+m[0], +m[1], +m[2]]; };
+  let last = "";
+  function draw() {
+    const cs = getComputedStyle(root);
+    const values = KEYS.map((k) => cs.getPropertyValue(k));
+    const snowline = parseFloat(cs.getPropertyValue("--snowline")) || 0, stars = parseFloat(cs.getPropertyValue("--stars")) || 0;
+    const key = values.join() + snowline + stars;
+    if (key !== last) {
+      last = key;
+      const [top, low, rock, rockS, snow, snowS, tree, orb, star] = values.map(rgb);
+      const img = ctx.createImageData(W, H), d = img.data;
+      const put = (x, y, c) => { const i = (y * W + x) * 4; d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = 255; };
+      const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+      const snowAt = 6 + (1 - snowline) * 16;
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+        const hh = H - 1 - y;
+        let c;
+        if (hh < trees[x]) c = hh === trees[x] - 1 && snowline > bay(x, y) * 1.4 ? snow : tree;
+        else if (hh < ridge[x]) {
+          const snowy = hh + bay(x, y) * 3 > snowAt + 1.5;
+          c = snowy ? (east[x] ? snowS : snow) : (east[x] ? rockS : rock);
+        } else {
+          const t = Math.min(1, Math.max(0, y / (H - 6)));
+          c = mix(top, low, Math.min(1, Math.floor(t * 6 + bay(x, y)) / 6));
+          const dx = x - 103, dy = y - 7;
+          if (dx * dx + dy * dy <= 9) c = orb;
+        }
+        put(x, y, c);
+      }
+      for (const [x, y, r] of STARS) {
+        const dx = x - 103, dy = y - 7;
+        if (r < stars && H - 1 - y > ridge[x] && dx * dx + dy * dy > 16) put(x, y, star);
+      }
+      ctx.putImageData(img, 0, 0);
+    }
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// ---- About, share, places strip ----
+$("about").addEventListener("click", () => $("about-dialog").showModal());
+$("about-dialog").addEventListener("click", (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); });
+
+$("share").addEventListener("click", async () => {
+  const url = new URL(location.href);
+  url.searchParams.set("season", root.dataset.season);
+  if (navigator.share && matchMedia("(pointer: coarse)").matches) {
+    try { await navigator.share({ title: "Tiny Bend", url: url.href }); } catch {}
+    return;
+  }
+  try { await navigator.clipboard.writeText(url.href); toast("Link copied"); } catch { prompt("Copy this link", url.href); }
+});
+
+function showPlaces(open) {
+  document.querySelector(".places").dataset.open = String(open);
+  $("places-toggle").setAttribute("aria-expanded", String(open));
+}
+showPlaces(store.get("tb-places") !== "closed" && innerHeight > 520);
+$("places-toggle").addEventListener("click", () => {
+  const open = document.querySelector(".places").dataset.open !== "true";
+  showPlaces(open);
+  store.set("tb-places", open ? "open" : "closed");
+});
+const creditLine = document.querySelector(".credit");
+const clearCredit = () => root.style.setProperty("--credit-clear", `${Math.ceil(innerHeight - creditLine.getBoundingClientRect().top)}px`);
+new ResizeObserver(clearCredit).observe(creditLine);
+addEventListener("resize", clearCredit);
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "/" && !e.target.closest("input, textarea, [contenteditable]")) { e.preventDefault(); $("query").focus(); }
+});
+
+// ---- The map ----
+Promise.resolve(base === TILES ? LAYOUT : fetch(`${base}/tiles.json`).then((reply) => reply.json())).then((layout) => {
+  const side = layout.tile * 2 ** layout.maxZoom;
+  const tileUrl = (zoom, col, row) => `${base}/${zoom}/${col}/${row}.${layout.format}`;
+
+  const mini = $("minimap-box"), miniWidth = 220;
+  $("minimap").style.width = `${Math.round((miniWidth * side) / layout.width)}px`;
+  $("minimap").style.height = `${Math.round((miniWidth * side) / layout.width)}px`;
+  mini.style.height = `${Math.round((miniWidth * layout.height) / layout.width)}px`;
+
+  const viewer = OpenSeadragon({
+    id: "map",
+    showNavigationControl: false,
+    imageSmoothingEnabled: false, // Keep the drawing's hard pixels when zoomed past full size.
+    maxZoomPixelRatio: 2,
+    minPixelRatio: window.tinybendTiles.MIN_RATIO,
+    visibilityRatio: 0.5,
+    showNavigator: true,
+    navigatorId: "minimap",
+    navigatorAutoFade: false,
+    navigatorAutoResize: false,
+    navigatorBackground: "transparent",
+    navigatorBorderColor: "transparent",
+    navigatorDisplayRegionColor: "transparent",
+    blendTime: 0.25,
+    tileSources: {
+      width: side, height: side, tileSize: layout.tile, minLevel: 0, maxLevel: layout.maxZoom,
+      getTileUrl: tileUrl,
+      downloadTileStart: window.tinybendTiles.download,
+    },
+  });
+  const tilePlan = window.tinybendTiles.attach(viewer, layout);
+  let settle;
+  const settled = new Promise((done) => { settle = done; });
+  setTimeout(() => settle(), 8000);
+  window.tinybend = { viewer, layout, settled, setSeason, setTheme };
+
+  const toViewport = (x, y) => new OpenSeadragon.Point((x - layout.x) / side, (y - layout.y) / side);
+  const fitMap = (r, immediately) => viewer.viewport.fitBounds(new OpenSeadragon.Rect((r.x - r.width / 2 - layout.x) / side, (r.y - r.height / 2 - layout.y) / side, r.width / side, r.height / side), immediately || calm.matches);
+  const goHome = (immediately) => fitMap(HOME, immediately);
+  const whole = { x: layout.x + layout.width / 2, y: layout.y + layout.height / 2, width: layout.width, height: layout.height };
+  function goTo(place) {
+    const span = place.span ?? 2500;
+    fitMap({ x: place.x, y: place.y, width: span, height: span });
+  }
+
+  // A view can be shared: the hash holds the centre in map pixels and the zoom.
+  function readHash() {
+    const [x, y, zoom] = location.hash.slice(1).split(",").map(Number);
+    if (![x, y, zoom].every(Number.isFinite)) return false;
+    viewer.viewport.panTo(toViewport(x, y), true);
+    viewer.viewport.zoomTo(zoom, null, true);
+    return true;
+  }
+  let hashTimer;
+  viewer.addHandler("animation-finish", () => {
+    clearTimeout(hashTimer);
+    hashTimer = setTimeout(() => {
+      const c = viewer.viewport.getCenter();
+      history.replaceState(null, "", `${location.search}#${Math.round(c.x * side + layout.x)},${Math.round(c.y * side + layout.y)},${viewer.viewport.getZoom().toFixed(2)}`);
+    }, 300);
+  });
+  addEventListener("hashchange", readHash);
+
+  const opened = () => {
+    const item = viewer.world.getItemAt(0);
+    if (item.getFullyLoaded()) settle();
+    else item.addHandler("fully-loaded-change", (e) => { if (e.fullyLoaded) settle(); });
+  };
+  viewer.addHandler("open", () => {
+    if (!readHash()) {
+      if (opening.fly) flyIn();
+      else { goHome(true); opened(); }
+    } else opened();
+    const chip = $("loading");
+    let timer;
+    viewer.world.getItemAt(0).addHandler("fully-loaded-change", (e) => {
+      clearTimeout(timer);
+      if (e.fullyLoaded) chip.classList.remove("show");
+      else timer = setTimeout(() => chip.classList.add("show"), 500);
+    });
+  });
+
+  // The opening: the whole map first, drawn coarse, then a slow glide down to town.
+  function flyIn() {
+    const vp = viewer.viewport;
+    goHome(true);
+    const c1 = vp.getCenter(true), z1 = vp.getZoom(true);
+    fitMap(whole, true);
+    const c0 = vp.getCenter(true), z0 = vp.getZoom(true);
+    const size = vp.getContainerSize();
+    const coarse = window.tinybendTiles.wholeLevel(layout, size.x, size.y);
+    tilePlan.flyTo(HOME, coarse);
+    let stopped = false;
+    const stop = () => { if (!stopped) { stopped = true; tilePlan.land(); opened(); } };
+    viewer.addOnceHandler("canvas-press", stop);
+    viewer.addOnceHandler("canvas-scroll", stop);
+    const T = 2400, ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+    const glide = () => {
+      if (stopped) return;
+      const t0 = performance.now();
+      const frame = (now) => {
+        if (stopped) return;
+        const t = Math.min(1, (now - t0) / T), e = ease(t), ec = ease(Math.min(1, t * 1.15));
+        vp.zoomTo(Math.exp(Math.log(z0) + (Math.log(z1) - Math.log(z0)) * e), null, true);
+        vp.panTo(new OpenSeadragon.Point(c0.x + (c1.x - c0.x) * ec, c0.y + (c1.y - c0.y) * ec), true);
+        if (t < 1) requestAnimationFrame(frame);
+        else { stop(); viewer.raiseEvent("animation-finish"); }
+      };
+      requestAnimationFrame(frame);
+    };
+    let waited = false;
+    const ready = () => { if (!waited) { waited = true; viewer.removeHandler("tile-loaded", check); setTimeout(glide, 350); } };
+    const check = () => { if (tilePlan.covered(coarse)) ready(); };
+    viewer.addHandler("tile-loaded", check);
+    setTimeout(ready, 1500);
+  }
+
+  // The rail.
+  $("zoom-in").addEventListener("click", () => { viewer.viewport.zoomBy(1.6); viewer.viewport.applyConstraints(); });
+  $("zoom-out").addEventListener("click", () => { viewer.viewport.zoomBy(1 / 1.6); viewer.viewport.applyConstraints(); });
+  $("home").addEventListener("click", () => goHome(false));
+  $("bachelor").addEventListener("click", () => fitMap(BACHELOR));
+  $("whole").addEventListener("click", () => fitMap(whole));
+  function showMinimap(on) {
+    mini.hidden = !on;
+    $("minimap-toggle").setAttribute("aria-pressed", String(on));
+  }
+  showMinimap(store.get("tb-minimap") !== "off");
+  $("minimap-toggle").addEventListener("click", () => { const on = mini.hidden; showMinimap(on); store.set("tb-minimap", on ? "on" : "off"); });
+  if (document.fullscreenEnabled) {
+    $("fullscreen").addEventListener("click", () => (document.fullscreenElement ? document.exitFullscreen() : root.requestFullscreen()));
+  } else $("fullscreen").hidden = true;
+
+  // Places strip: each card's picture is cut from the map's own tiles, two levels above full
+  // size, fetched once the map itself is sharp.
+  const thumbZoom = layout.maxZoom - 2;
+  const thumbs = [];
+  for (const place of PLACES) {
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = "place";
+    card.innerHTML = `<div class="thumb"></div><span></span>`;
+    card.querySelector("span").textContent = place.name;
+    const thumb = card.querySelector(".thumb");
+    const W = 116, H = 70, across = 1100, scale = W / across;
+    const left = place.x - layout.x - across / 2, top = place.y - layout.y - (H / scale) / 2;
+    const span = layout.tile * 2 ** (layout.maxZoom - thumbZoom);
+    for (let col = Math.floor(left / span); col * span < left + across; col++) {
+      for (let row = Math.floor(top / span); row * span < top + H / scale; row++) {
+        const img = new Image();
+        img.alt = "";
+        img.loading = "lazy";
+        thumbs.push([img, tileUrl(thumbZoom, col, row)]);
+        Object.assign(img.style, { left: `${(col * span - left) * scale}px`, top: `${(row * span - top) * scale}px`, width: `${span * scale}px`, height: `${span * scale}px` });
+        thumb.append(img);
+      }
+    }
+    card.addEventListener("click", () => goTo(place));
+    $("strip").append(card);
+  }
+  settled.then(() => { for (const [img, src] of thumbs) img.src = src; });
+
+  // Search: the Places strip's names for now. The full gazetteer (look/site-places.js) comes
+  // with the site phase's labels.
+  const input = $("query"), list = $("results"), box = input.closest(".search");
+  let picked = -1, found = [];
+  const render = () => {
+    list.replaceChildren(...found.map((p, i) => {
+      const li = document.createElement("li");
+      li.role = "option";
+      li.textContent = p.name;
+      li.setAttribute("aria-selected", String(i === picked));
+      li.addEventListener("pointerdown", (e) => { e.preventDefault(); choose(p); });
+      return li;
+    }));
+    box.setAttribute("aria-expanded", String(found.length > 0));
+  };
+  const choose = (p) => { found = []; render(); input.value = p.name; input.blur(); goTo(p); };
+  input.addEventListener("input", () => {
+    const q = input.value.trim().toLowerCase();
+    found = q ? PLACES.filter((p) => p.name.toLowerCase().includes(q)).slice(0, 8) : [];
+    picked = found.length ? 0 : -1;
+    render();
+  });
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); picked = (picked + (e.key === "ArrowDown" ? 1 : found.length - 1)) % Math.max(1, found.length); render(); }
+    else if (e.key === "Enter" && found[picked]) choose(found[picked]);
+    else if (e.key === "Escape") { found = []; render(); input.blur(); }
+  });
+  input.addEventListener("blur", () => setTimeout(() => { found = []; render(); }, 100));
+});
+</script>
+</body>
+</html>
