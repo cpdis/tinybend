@@ -158,6 +158,12 @@ def draw(name: str, lora: str, model: str, x: int, y: int, size: int, steps: int
             had = content_mask(at["x"], at["y"], at["size"], at.get("renders", "bend")).crop(inside)
             pinned.paste(piece, (box[0] - x, box[1] - y), ImageChops.multiply(Image.open(own).convert("L").crop(inside), had) if own.exists() else had)
             mask.paste(had, (box[0] - x, box[1] - y), had)
+        if lora.startswith("winter"):
+            # Winter's render is the summer map, darker than snow. Outside the pins it would
+            # pull the pinned winter edge darker when encoded, as black once pulled it lighter,
+            # so there the pinned picture is smeared out from the winter neighbours' own colours
+            # (PLAN.md, Gemini review decision 2). Pixels inside the pins are not changed.
+            pinned = fill_outside(pinned, mask)
         pinned_path, mask_path = f"/tmp/{name}.pinned.png", f"/tmp/{name}.mask.png"
         pinned.save(pinned_path)
         mask.save(mask_path)
