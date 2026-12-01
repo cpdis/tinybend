@@ -267,3 +267,22 @@ Each entry covers the date, the plan step, what was tried, what failed and why, 
   - `failures.tsv`: the faults and what wf did.
 
 **In plain words.** To teach a model to paint snow, we need examples: a summer picture next to the same picture after a snowstorm. Google's image model made 219 of them from our finished summer map. Town looked right the first time. On the mountain, told that deep snow buries small things, it buried whole forests, so we rewrote that one sentence and redrew the bad ones. That fixed most of them, and we left the last six out. The winter model now has 212 good examples.
+
+## 2026-12-01: the winter map
+
+- **Step.** Winter step 4: repaint the whole summer map as winter with the winter LoRA, area by area, the same way summer was drawn.
+- **Terms.**
+  - **Repaint.** The model's input is not Google's render but the finished summer drawing, cut back into the same 2,048 px shots (`/renders/bend-summer-map`). So every roof, road and tree stays where summer put it, and the toggle between seasons doesn't shimmer.
+  - **Join guard.** After each wave, the run reads every new area's join step (see the summer map entry) and stops before the next wave if one is over 8.
+- **The draw.** The same 56 areas, seeds and waves as summer, with `winter-v1-s0-2000`. It took three runs, because the join guard stopped the first two:
+  - Run 1, 20 areas, stopped on `bachelor_c1_r-1` at 11.8.
+  - Run 2, 27 areas, stopped on `bachelor_c-2_r1` at 9.2 and `city_c3_r2` at 8.6.
+  - Run 3, the last 9 areas, no stop. 0 areas failed in all.
+- **Joins.** Most areas joined at 0.0 to 2.5 levels. The 9 higher ones (4.0 to 12.6) are all small edge areas, drawn in 2 to 12 minutes because most of each lies past the map. Splitting each join by neighbour showed where the steps come from:
+  - `bachelor_c1_r-1` joins the Bachelor seed at 1.0. Its 11.8 comes from the east-edge area `bachelor_c2_r-1`, which on its 0.6 km strip of real forest drew more snow than the area beside it. That strip is the one real seam. It will be patched as a new area, so nothing drawn is overwritten.
+  - The other high joins are mostly on ground past the last shot, where the summer source is flat fill and the model drew grey or pale blur. That ground is cut away when the map is made into tiles.
+- **What shows.** Town reads well under snow: Mirror Pond and the river stay dark and open, downtown streets and the parkway are clear, lawns and golf courses go white. Bachelor's summit and runs are white, the forest stays standing with snow between the trees. Some rectangular tone blocks on Bachelor come straight from the summer map's own photo patchwork.
+- **Cost.** $78.25 on Modal by its billing report ($29.00 + $42.16 + $7.09), close to summer's $77.20. Checking the joins and making the overview cost $0.03.
+- **Images.** In `writeup/images/draw/`: `winter-v1-overview.webp` (town and Bachelor side by side) and `join-winter-*.webp` (the high joins, winter left and summer source right).
+
+**In plain words.** We took the finished summer map and had the winter model paint snow over it, one big square at a time, on rented graphics cards, for about $78. A safety check stopped the job twice when a square didn't blend into its neighbour. Each time the cause was a sliver at the map's edge, mostly ground no one will see, so we let it carry on. One thin strip of forest on the mountain's east edge does show a seam, and it will get a small redraw of its own.
