@@ -335,8 +335,15 @@ const opening = (() => {
     .minimap, #minimap-toggle { display: none; }
     .credit { max-width: calc(100vw - 16px); left: 8px; right: auto; white-space: normal; bottom: calc(2px + env(safe-area-inset-bottom)); font-size: 10px; }
   }
-  @media (min-width: 641px) and (max-width: 1000px) {
-    .bar { top: calc(var(--title-h, 160px) + 22px + env(safe-area-inset-top)); left: calc(12px + env(safe-area-inset-left)); right: auto; }
+  /* Narrower screens: the bar stays at the top, right of the title card, and wraps into rows
+     from the right instead of sliding under the card. */
+  @media (min-width: 521px) and (max-width: 1000px) {
+    .bar { left: calc(12px + 262px + 12px + env(safe-area-inset-left)); flex-wrap: wrap; justify-content: flex-end; }
+    .search { flex: 0 1 230px; min-width: 150px; }
+  }
+  @media (min-width: 521px) and (max-width: 640px) {
+    .bar { left: calc(12px + 214px + 12px + env(safe-area-inset-left)); }
+    .bar .label { display: none; }
   }
   @media (max-width: 640px) {
     .title { width: 214px; }
@@ -344,10 +351,13 @@ const opening = (() => {
     .title .logo { width: 30px; height: 30px; }
     .title h1 { font-size: 22px; }
     .title p { display: none; }
-    .bar { top: calc(var(--title-h, 110px) + 22px + env(safe-area-inset-top)); left: calc(12px + env(safe-area-inset-left)); flex-wrap: wrap; }
-    .search { flex: 1 1 100%; width: auto; }
     .bar .label { display: none; }
     .rail { top: auto; bottom: calc(150px + env(safe-area-inset-bottom)); transform: none; }
+  }
+  /* Phones: no room beside the card, so the bar goes under it, at the card's measured height. */
+  @media (max-width: 520px) {
+    .bar { top: calc(var(--title-h, 110px) + 22px + env(safe-area-inset-top)); left: calc(12px + env(safe-area-inset-left)); flex-wrap: wrap; }
+    .search { flex: 1 1 100%; width: auto; }
     .place { width: 100px; }
     .place .thumb { height: 60px; }
   }
