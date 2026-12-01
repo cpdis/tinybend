@@ -1,0 +1,8 @@
+# Made by scripts/build-site.sh at deploy time.
+how/
+# Licensed fonts are served from the tile bucket and never committed (SimpleBits licence).
+fonts/
+*.woff
+*.woff2
+*.otf
+*.ttf
