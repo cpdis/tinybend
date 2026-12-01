@@ -9,7 +9,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
-import { VARIANTS } from "./prompts.js";
+import { ALL_VARIANTS as VARIANTS } from "./prompts.js";
 
 // sharp is installed once, with the renderer.
 const sharp = createRequire(new URL("../render/", import.meta.url))("sharp");

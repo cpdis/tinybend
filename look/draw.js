@@ -2,10 +2,14 @@
 // that exists is skipped. Prints each call's cost from its token counts.
 //
 //   node look/draw.js render/out/phase1 look/out/v1 [--variant k] [--only frame:variant,...] [--size 1K|2K] [--dry-run]
+//   node look/draw.js look/out/winter-quarters-in look/out/winter-quarters --season winter --size 2K
+//
+// --season winter draws the winter variants, whose input is the summer map (look/map-shots.js),
+// with look/clear.js's two sentences per frame in place of look/water.js's one.
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { VARIANTS, buildPrompt } from "./prompts.js";
+import { ALL_VARIANTS, buildPrompt } from "./prompts.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const MODEL = "gemini-3-pro-image";
@@ -30,11 +34,16 @@ const onlyVariant = variantAt > 0 ? process.argv[variantAt + 1] : null;
 const dryRun = process.argv.includes("--dry-run");
 const sizeAt = process.argv.indexOf("--size");
 const imageSize = sizeAt > 0 ? process.argv[sizeAt + 1] : "1K";
+const seasonAt = process.argv.indexOf("--season");
+const season = seasonAt > 0 ? process.argv[seasonAt + 1] : "summer";
+const VARIANTS = ALL_VARIANTS.filter((v) => (v.season ?? "summer") === season);
+// The sentence file every frame of this season must have.
+const SENTENCE = season === "winter" ? ".clear.json" : ".water.json";
 mkdirSync(out, { recursive: true });
 
 const frames = readdirSync(renders)
-  .filter((f) => f.endsWith(".water.json"))
-  .map((f) => f.replace(".water.json", ""));
+  .filter((f) => f.endsWith(SENTENCE))
+  .map((f) => f.replace(SENTENCE, ""));
 const jobs = frames
   .flatMap((frame) => VARIANTS.map((variant) => ({ frame, variant })))
   .filter(({ frame, variant }) => !only || only.includes(`${frame}:${variant.id}`))
@@ -43,8 +52,12 @@ const jobs = frames
 
 /** The full prompt for one drawing, with its frame's measured sentences. */
 function promptFor({ frame, variant }) {
-  const sentence = (kind) => JSON.parse(readFileSync(join(renders, `${frame}.${kind}.json`), "utf8")).sentence;
-  return buildPrompt(variant, sentence("water"), variant.ground ? sentence("ground") : null);
+  const read = (kind) => JSON.parse(readFileSync(join(renders, `${frame}.${kind}.json`), "utf8"));
+  if (variant.season === "winter") {
+    const clear = read("clear");
+    return buildPrompt(variant, clear.water, null, clear.sentence);
+  }
+  return buildPrompt(variant, read("water").sentence, variant.ground ? read("ground").sentence : null);
 }
 
 console.log(`${jobs.length} drawings to make, about $${(jobs.length * PRICE_PER_IMAGE).toFixed(2)} at $${PRICE_PER_IMAGE} each`);
