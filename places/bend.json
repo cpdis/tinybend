@@ -103,8 +103,7 @@
     "kind": "landmark",
     "osm": "way/442788427",
     "approved": {
-      "summer": "2026-11-29",
-      "winter": "2026-12-01"
+      "summer": "2026-11-29"
     }
   },
   {
@@ -117,7 +116,8 @@
     "approved": {
       "summer": "2026-11-29",
       "note": "Quarters only: the whole-frame drawing turns the dry lower field into green pitches (rejected in set-v1-rejected.json).",
-      "winter": "2026-12-01"
+      "winter": "2026-12-01",
+      "winterNote": "Whole frame trains in winter: its input is the summer map, which draws the field right."
     }
   },
   {
