@@ -23,6 +23,9 @@ row says what to change. Delete a row when its PR lands.
 | `look/flatten-water.js` | No winter colour table (Perth's deep-sea rule is gone; canals narrower than about 14 m stay as drawn, inside the 3-cell shore band) | A winter table (open river, frozen ponds) | winter step 5 |
 | `look/check.js` | Summer checks only | A winter check (review decision 3) | winter step 2 |
 
-Not copied, and brought over when the site phase starts: `site/`, `life/`, `presence/`,
-`ships/` (no ferries in Bend), and the site tests. Perth's frames, place lists, style reference
+`site/` was started 2026-12-01 with the viewer only: `index.html` (new, Bend's four themes),
+`tileplan.js` (Perth's, renamed `tinybendTiles`), OpenSeadragon and `vercel.json` (trimmed).
+Still in Perth only, brought over later in the site phase: `site/life/`, `labels/`, `edge/`,
+`landmarks/`, `agent/`, `api/`, `online.js`, `ui-sound/`, the OG image, `presence/`, and the
+other site tests. `ships/` stays behind (no ferries in Bend). Perth's frames, place lists, style reference
 and landmark overrides were left out on purpose.

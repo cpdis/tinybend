@@ -1,0 +1,8 @@
+# Tiny Bend: https://tinybend.city/
+# One page, a pixel-art map of Bend, Oregon, and Mt. Bachelor. Everything on it may be crawled.
+#
+# Content-Signal (https://contentsignals.org/) says what the content may be used for.
+
+User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
+Allow: /

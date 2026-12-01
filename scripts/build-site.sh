@@ -7,6 +7,10 @@ set -eu
 cd "$(dirname "$0")/.."
 rm -rf site/how
 mkdir -p site/how
+if [ ! -f writeup/how.md ]; then
+  echo "site/how: no writeup/how.md yet, skipped"
+  exit 0
+fi
 cp writeup/how.md site/how/how.md
 grep -oE '\(images/[^)]+\)' writeup/how.md | tr -d '()' | sort -u | while read -r image; do
   mkdir -p "site/how/$(dirname "$image")"
