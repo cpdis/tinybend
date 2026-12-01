@@ -33,4 +33,15 @@ const bad = await judgeWinter(summer, whiteRiver, kinds);
 assert.ok(bad.faults.includes("snow on the river"), "a white river fails");
 const bare = await judgeWinter(summer, summer, kinds);
 assert.ok(bare.faults.includes("too little snow"), "summer passed off as winter fails");
+// Forest: a dark green block over a quarter of the frame. Buried, it goes white; kept, it stays dark.
+const forest = (ground, crowns) =>
+  sharp({ create: { width: size, height: size, channels: 3, background: ground } })
+    .composite([{ input: { create: { width: 160, height: 160, channels: 3, background: crowns } }, left: 48, top: 48 }])
+    .png()
+    .toBuffer();
+const forestSummer = await forest("#c8a884", "#2a4a2a");
+const kept = await judgeWinter(forestSummer, await forest("#f2f4f8", "#24382c"));
+assert.ok(!kept.faults.includes("forest buried"), `standing forest passes: ${JSON.stringify(kept)}`);
+const buried = await judgeWinter(forestSummer, await forest("#f2f4f8", "#eef2f8"));
+assert.ok(buried.faults.includes("forest buried"), "buried forest fails");
 console.log("winter check: ok");
