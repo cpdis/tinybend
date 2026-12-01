@@ -115,7 +115,7 @@ async function edgeMap(path) {
  * - erased: the render is detailed there and the drawing is plain.
  * - mismatch: both are detailed, with different shapes.
  */
-async function outlineFaults(renderPath, drawingPath) {
+export async function outlineFaults(renderPath, drawingPath) {
   const [a, b] = [await edgeMap(renderPath), await edgeMap(drawingPath)];
   const faults = { invented: 0, erased: 0, mismatch: 0 };
   for (let cy = 0; cy < GRID; cy += CELL) {
