@@ -185,8 +185,9 @@ const opening = (() => {
   button { font: inherit; color: inherit; }
   [hidden] { display: none !important; }
   /* Night dims the drawing a little. It stays the same drawing in either mode. */
-  #map .openseadragon-canvas { transition: filter var(--fade, 4000ms); }
-  :root[data-theme="dark"] #map .openseadragon-canvas { filter: brightness(0.78) saturate(0.9); }
+  /* Dark mode dims the drawing only. The chart around it (edge/edge.js) has its own night colours. */
+  #map .openseadragon-canvas > canvas:not(.edge) { transition: filter var(--fade, 4000ms); }
+  :root[data-theme="dark"] #map .openseadragon-canvas > canvas:not(.edge) { filter: brightness(0.78) saturate(0.9); }
 
   /* The chunky card every control sits on. In winter, pixel snow piles up on its top edge. */
   .card, .btn {
@@ -273,6 +274,16 @@ const opening = (() => {
   .places[data-open="false"] .btn svg { transform: rotate(180deg); }
   .places[data-open="false"] .strip { display: none; }
   .strip { display: flex; gap: 8px; overflow-x: auto; overscroll-behavior-x: contain; max-width: 100%; padding: 10px 4px 6px 2px; scrollbar-width: thin; }
+  /* Where the strip runs on past its edge, the cards dissolve into the map through a 4 × 4
+     ordered dither in 2 px steps, so the cut reads as pixel art rather than a hard crop. */
+  :root { --dither-in: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='8' shape-rendering='crispEdges'%3E%3Cpath d='M4 4h2v2h-2zM8 0h2v2h-2zM8 4h2v2h-2zM10 2h2v2h-2zM12 0h2v2h-2zM12 4h2v2h-2zM14 2h2v2h-2zM14 6h2v2h-2zM16 0h2v2h-2zM16 4h2v2h-2zM18 0h2v2h-2zM18 2h2v2h-2zM18 6h2v2h-2zM20 0h2v2h-2zM20 4h2v2h-2zM22 0h2v2h-2zM22 2h2v2h-2zM22 4h2v2h-2zM22 6h2v2h-2zM24 0h2v2h-2zM24 4h2v2h-2zM26 0h2v2h-2zM26 2h2v2h-2zM26 4h2v2h-2zM26 6h2v2h-2zM28 0h2v2h-2zM28 4h2v2h-2zM28 6h2v2h-2zM30 0h2v2h-2zM30 2h2v2h-2zM30 4h2v2h-2zM30 6h2v2h-2z'/%3E%3C/svg%3E"); --dither-out: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='8' shape-rendering='crispEdges'%3E%3Cpath transform='matrix(-1 0 0 1 32 0)' d='M4 4h2v2h-2zM8 0h2v2h-2zM8 4h2v2h-2zM10 2h2v2h-2zM12 0h2v2h-2zM12 4h2v2h-2zM14 2h2v2h-2zM14 6h2v2h-2zM16 0h2v2h-2zM16 4h2v2h-2zM18 0h2v2h-2zM18 2h2v2h-2zM18 6h2v2h-2zM20 0h2v2h-2zM20 4h2v2h-2zM22 0h2v2h-2zM22 2h2v2h-2zM22 4h2v2h-2zM22 6h2v2h-2zM24 0h2v2h-2zM24 4h2v2h-2zM26 0h2v2h-2zM26 2h2v2h-2zM26 4h2v2h-2zM26 6h2v2h-2zM28 0h2v2h-2zM28 4h2v2h-2zM28 6h2v2h-2zM30 0h2v2h-2zM30 2h2v2h-2zM30 4h2v2h-2zM30 6h2v2h-2z'/%3E%3C/svg%3E"); }
+  .strip {
+    --fade-l: linear-gradient(#000 0 0); --fade-r: linear-gradient(#000 0 0);
+    -webkit-mask: var(--fade-l) left top / 32px 8px repeat-y, linear-gradient(#000 0 0) center / calc(100% - 64px) 100% no-repeat, var(--fade-r) right top / 32px 8px repeat-y;
+    mask: var(--fade-l) left top / 32px 8px repeat-y, linear-gradient(#000 0 0) center / calc(100% - 64px) 100% no-repeat, var(--fade-r) right top / 32px 8px repeat-y;
+  }
+  .strip.more-l { --fade-l: var(--dither-in); }
+  .strip.more-r { --fade-r: var(--dither-out); }
   .place {
     position: relative; flex: none; width: 116px; padding: 0; text-align: left; cursor: pointer; overflow: visible;
     background: var(--card); border: 2px solid var(--edge); border-radius: var(--r); box-shadow: 2px 2px 0 var(--shadow);
@@ -325,8 +336,15 @@ const opening = (() => {
     .minimap, #minimap-toggle { display: none; }
     .credit { max-width: calc(100vw - 16px); left: 8px; right: auto; white-space: normal; bottom: calc(2px + env(safe-area-inset-bottom)); font-size: 10px; }
   }
-  @media (min-width: 641px) and (max-width: 1000px) {
-    .bar { top: calc(130px + env(safe-area-inset-top)); left: calc(12px + env(safe-area-inset-left)); right: auto; }
+  /* Narrower screens: the bar stays at the top, right of the title card, and wraps into rows
+     from the right instead of sliding under the card. */
+  @media (min-width: 521px) and (max-width: 1000px) {
+    .bar { left: calc(12px + 262px + 12px + env(safe-area-inset-left)); flex-wrap: wrap; justify-content: flex-end; }
+    .search { flex: 0 1 230px; min-width: 150px; }
+  }
+  @media (min-width: 521px) and (max-width: 640px) {
+    .bar { left: calc(12px + 214px + 12px + env(safe-area-inset-left)); }
+    .bar .label { display: none; }
   }
   @media (max-width: 640px) {
     .title { width: 214px; }
@@ -334,10 +352,15 @@ const opening = (() => {
     .title .logo { width: 30px; height: 30px; }
     .title h1 { font-size: 22px; }
     .title p { display: none; }
-    .bar { top: calc(118px + env(safe-area-inset-top)); left: calc(12px + env(safe-area-inset-left)); flex-wrap: wrap; }
-    .search { flex: 1 1 100%; width: auto; }
     .bar .label { display: none; }
     .rail { top: auto; bottom: calc(150px + env(safe-area-inset-bottom)); transform: none; }
+  }
+  /* Phones: no room beside the card, so the bar goes under it, at the card's measured height. */
+  @media (max-width: 520px) {
+    /* Under the stacked bar, clear of the title card. */
+    .toast, .loading { top: calc(var(--title-h, 110px) + 22px + 96px + env(safe-area-inset-top)); }
+    .bar { top: calc(var(--title-h, 110px) + 22px + env(safe-area-inset-top)); left: calc(12px + env(safe-area-inset-left)); flex-wrap: wrap; }
+    .search { flex: 1 1 100%; width: auto; }
     .place { width: 100px; }
     .place .thumb { height: 60px; }
   }
@@ -424,11 +447,12 @@ const opening = (() => {
   <p>Bend, Oregon, and Mt. Bachelor, drawn as one big pixel-art picture. A small image model, trained on Bend, redrew renders of the town's 3D model one block at a time.</p>
   <p>The switch at the top changes the season. The summer map is drawn. Winter is being painted over it now, and until it's done the winter switch changes the colours around the map but not the map itself.</p>
   <p>Made by <a href="https://x.com/cpdis" target="_blank" rel="noopener">@cpdis</a>.</p>
-  <p><small>3D model: Google. Map data © OpenStreetMap contributors. Type: Parkly and Cartridge by SimpleBits.</small></p>
+  <p><small>3D model: Google. Map data © OpenStreetMap contributors. Relief: Copernicus DEM GLO-30, © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018, provided under COPERNICUS by the European Union and ESA. Type: Parkly and Cartridge by SimpleBits.</small></p>
   <form method="dialog"><button class="btn" type="submit">Close</button></form>
 </dialog>
 
 <!-- OpenSeadragon 4.1.0 (BSD, vendor/openseadragon-LICENSE.txt). The hash is the published file's. -->
+<script type="module" src="edge/edge.js"></script>
 <script src="vendor/openseadragon-4.1.0.min.js" integrity="sha512-VKBuvrXdP1AXvfs+m4l3ZNZSI4PFJF0K0hGJJZ4RiNRkvFMO4IwFRHkoTc7xsdZhMgkLn+Ioq4elndAZicBcRQ=="></script>
 <script>
 // The Places strip: short names and centres in map pixels, from places/landmark-frames.json
@@ -616,6 +640,9 @@ $("places-toggle").addEventListener("click", () => {
 const creditLine = document.querySelector(".credit");
 const clearCredit = () => root.style.setProperty("--credit-clear", `${Math.ceil(innerHeight - creditLine.getBoundingClientRect().top)}px`);
 new ResizeObserver(clearCredit).observe(creditLine);
+// On narrow screens the bar sits under the title card, whose height depends on the fonts and the width.
+const titleCard = document.querySelector(".title");
+new ResizeObserver(() => root.style.setProperty("--title-h", `${Math.ceil(titleCard.getBoundingClientRect().height)}px`)).observe(titleCard);
 addEventListener("resize", clearCredit);
 
 document.addEventListener("keydown", (e) => {
@@ -658,6 +685,7 @@ Promise.resolve(base === TILES ? LAYOUT : fetch(`${base}/tiles.json`).then((repl
   const settled = new Promise((done) => { settle = done; });
   setTimeout(() => settle(), 8000);
   window.tinybend = { viewer, layout, settled, setSeason, setTheme };
+  dispatchEvent(new Event("tinybend:ready"));
 
   const toViewport = (x, y) => new OpenSeadragon.Point((x - layout.x) / side, (y - layout.y) / side);
   const fitMap = (r, immediately) => viewer.viewport.fitBounds(new OpenSeadragon.Rect((r.x - r.width / 2 - layout.x) / side, (r.y - r.height / 2 - layout.y) / side, r.width / side, r.height / side), immediately || calm.matches);
@@ -784,6 +812,15 @@ Promise.resolve(base === TILES ? LAYOUT : fetch(`${base}/tiles.json`).then((repl
     $("strip").append(card);
   }
   settled.then(() => { for (const [img, src] of thumbs) img.src = src; });
+  // Dither the strip's ends only where there are more cards to scroll to.
+  const strip = $("strip");
+  const edges = () => {
+    const end = strip.scrollWidth - strip.clientWidth;
+    strip.classList.toggle("more-l", strip.scrollLeft > 1);
+    strip.classList.toggle("more-r", strip.scrollLeft < end - 1);
+  };
+  strip.addEventListener("scroll", edges, { passive: true });
+  new ResizeObserver(edges).observe(strip);
 
   // Search: the Places strip's names for now. The full gazetteer (look/site-places.js) comes
   // with the site phase's labels.

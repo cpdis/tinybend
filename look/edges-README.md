@@ -1,7 +1,23 @@
 # The chart around the map
 
 `site/edge/edge.js` draws a relief chart under the tiles and a dissolving rim over them, and keeps
-the view inside the chart. The layers are baked offline:
+the view inside the chart.
+
+**Tiny Bend** (2026-12-01) bakes it in two steps, for the site's four themes:
+
+1. `look/edges_geo.py <tiles.json> <geo>` — ray-casts every chart pixel through the camera in
+   `cities/bend.json` onto the Copernicus GLO-30 DEM (downloaded into `render/dem/`), plus
+   `ground.geoidOffset`. Writes `z.npy`, `latlon.npy`, `box.json`.
+2. `look/chart.py <tiles-root> <geo> <out>` — reads the level-3 tiles and writes
+   `under-relief-<season>-<theme>.png`, `over-relief-<season>-<theme>.png` and `edges.json`.
+   Make lossless WebPs and nearest-neighbour `-half` copies into `site/edge/`, then run
+   `look/edge-rim.py site/edge`.
+
+    uv run --with numpy --with scipy --with rasterio python look/edges_geo.py tiles.json geo
+    uv run --with numpy --with scipy --with pillow python look/chart.py tiles geo out
+    uv run --with pillow --with numpy python look/edge-rim.py site/edge
+
+The rest of this file is Perth's, kept for reference (`look/edges.py`):
 
 1. `look/edges_geo.py` — heights and depths for every chart pixel, seen through the map's camera.
    Needs `dems.tif` (GA SRTM 1-second DEM-S) and `bathy.tif` (GA AusBathyTopo 250 m 2023) cut to
