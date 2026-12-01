@@ -1,29 +1,29 @@
-frame	fault
-gen-g11-q_-177_54	deep snow: forest buried or turned to bare twigs
-gen-g11-q_-198_87	deep snow: forest buried or turned to bare twigs
-gen-g2-q_-155_45	deep snow: forest buried or turned to bare twigs
-gen-g26-q_-174_61	deep snow: forest buried or turned to bare twigs
-gen-g19-q_-158_68	deep snow: forest buried or turned to bare twigs
-gen-g28-q_-155_51	deep snow: forest buried or turned to bare twigs
-gen-g29-q_-149_81	deep snow: forest buried or turned to bare twigs
-gen-g29-q_-150_60	deep snow: forest buried or turned to bare twigs
-gen-g3-q_-159_47	deep snow: forest buried or turned to bare twigs
-gen-g7-q_-163_64	deep snow: forest buried or turned to bare twigs
-gen-g7-q_-174_58	deep snow: forest buried or turned to bare twigs
-gen-g28-q_-169_57	deep snow: forest buried or turned to bare twigs
-hard-lift-q_-175_60	deep snow: forest buried or turned to bare twigs
-hard-lift-q_-186_64	deep snow: forest buried or turned to bare twigs
-hard-cinder-q_-160_52	deep snow: forest buried or turned to bare twigs
-hard-skirun-q_-177_62	deep snow: forest buried or turned to bare twigs
-hard-skirun-q_-188_63	deep snow: forest buried or turned to bare twigs
-gen-g19-q_-151_59	deep snow: forest buried, buildings invented
-hard-skirun-q_-169_68	deep snow: forest buried, buildings invented
-hard-cinder-q_-178_68	cyan pools invented (shadow colour read as water)
-hard-lift-q_-174_68	cyan pools invented (shadow colour read as water)
-hard-cinder-q_-192_56	cyan pools invented (shadow colour read as water)
-hard-quarry-q_-192_57	cyan pools invented (shadow colour read as water)
-lm-osu-cascades	cyan pools invented (shadow colour read as water)
-lm-downtown	Mirror Pond drawn pale blue with ice floes, not open dark water
-hard-rapids-q_-28_39	open river painted white
-lm-pine-marten-lodge	lodge and roads redrawn (outline mismatch 20 of 64)
-hard-quarry-q_-26_-19	roads and trees moved
+frame	fault (wb)	wf result
+gen-g11-q_-177_54	deep snow: forest buried or turned to bare twigs	still fails: forest still lost: shadows drawn where crowns were
+gen-g11-q_-198_87	deep snow: forest buried or turned to bare twigs	fixed
+gen-g2-q_-155_45	deep snow: forest buried or turned to bare twigs	fixed
+gen-g26-q_-174_61	deep snow: forest buried or turned to bare twigs	fixed
+gen-g19-q_-158_68	deep snow: forest buried or turned to bare twigs	still fails: forest replaced by sparse invented trees and a fence
+gen-g28-q_-155_51	deep snow: forest buried or turned to bare twigs	fixed
+gen-g29-q_-149_81	deep snow: forest buried or turned to bare twigs	fixed
+gen-g29-q_-150_60	deep snow: forest buried or turned to bare twigs	fixed
+gen-g3-q_-159_47	deep snow: forest buried or turned to bare twigs	fixed
+gen-g7-q_-163_64	deep snow: forest buried or turned to bare twigs	fixed
+gen-g7-q_-174_58	deep snow: forest buried or turned to bare twigs	still fails: sparse pines still drawn as bare twig mounds
+gen-g28-q_-169_57	deep snow: forest buried or turned to bare twigs	fixed
+hard-lift-q_-175_60	deep snow: forest buried or turned to bare twigs	fixed
+hard-lift-q_-186_64	deep snow: forest buried or turned to bare twigs	fixed
+hard-cinder-q_-160_52	deep snow: forest buried or turned to bare twigs	fixed
+hard-skirun-q_-177_62	deep snow: forest buried or turned to bare twigs	fixed
+hard-skirun-q_-188_63	deep snow: forest buried or turned to bare twigs	fixed
+gen-g19-q_-151_59	deep snow: forest buried, buildings invented	fixed
+hard-skirun-q_-169_68	deep snow: forest buried, buildings invented	fixed
+hard-cinder-q_-178_68	cyan pools invented (shadow colour read as water)	fixed
+hard-lift-q_-174_68	cyan pools invented (shadow colour read as water)	fixed
+hard-cinder-q_-192_56	cyan pools invented (shadow colour read as water)	fixed
+hard-quarry-q_-192_57	cyan pools invented (shadow colour read as water)	borderline: red rock faces covered in snow
+lm-osu-cascades	cyan pools invented (shadow colour read as water)	borderline: pale blue patches still read as pools
+lm-downtown	Mirror Pond drawn pale blue with ice floes, not open dark water	fixed
+hard-rapids-q_-28_39	open river painted white	still fails: open river still painted white-grey
+lm-pine-marten-lodge	lodge and roads redrawn (outline mismatch 20 of 64)	still fails: lodge and roads still redrawn
+hard-quarry-q_-26_-19	roads and trees moved	still fails: roads still moved
