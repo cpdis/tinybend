@@ -10,7 +10,7 @@ row says what to change. Delete a row when its PR lands.
 | --- | --- | --- | --- |
 | `look/prompts.js` | Summer pick is B (2026-11-28) | Winter variants as a second table | winter step 1 |
 | `look/check.js` | Green check assumes lawns (60% of the render's clear green) | Recalibrate on Bend frames: high desert is grey-green and sparse. Add the summer snow and lava checks (PLAN.md, "Checks for summer") | 1 to 2 |
-| `look/edges_geo.py`, `look/edges.py` | `GEOID = -31.0`, GA DEM-S and AusBathyTopo, a coastline, stops capped at 400 m, 1:64 scale | Copernicus GLO-30 (plus the W123 tiles) and `ground.geoidOffset`; no coast; stops to 2,800 m; the gap chart with a snowline tint | site |
+| `look/edges.py` | Perth's chart modes (sea depths, coastline, stops capped at 400 m) | Replaced for Bend by `look/chart.py` (2026-12-01); kept for reference. `look/edges_geo.py` is ported (GLO-30 with the W123 tiles, `ground.geoidOffset`). Still to do: the snowline tint for Live mode | site |
 | `look/labels.js`, `look/site-places.js`, `look/streets.js`, `look/landmark-cards.js` | `GROUND = -25` (Perth's coastal plain) | `groundProjector()` from `render/dem.js` | site |
 | `look/osm-water.js` | Frozen-pond list for winter | A winter flag per pond | winter step 5 |
 | `render/even.js` | Sentinel-2 pass over Perth, `GROUND = -15`, Perth render folders | A Bend pass if the render needs evening out; per-shot ground from the frames | 2 (only if needed) |
@@ -25,7 +25,8 @@ row says what to change. Delete a row when its PR lands.
 
 `site/` was started 2026-12-01 with the viewer only: `index.html` (new, Bend's four themes),
 `tileplan.js` (Perth's, renamed `tinybendTiles`), OpenSeadragon and `vercel.json` (trimmed).
-Still in Perth only, brought over later in the site phase: `site/life/`, `labels/`, `edge/`,
+`site/edge/` came over 2026-12-01 (four themes, crossfade, Bend's chart).
+Still in Perth only, brought over later in the site phase: `site/life/`, `labels/`,
 `landmarks/`, `agent/`, `api/`, `online.js`, `ui-sound/`, the OG image, `presence/`, and the
 other site tests. `ships/` stays behind (no ferries in Bend). Perth's frames, place lists, style reference
 and landmark overrides were left out on purpose.

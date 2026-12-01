@@ -3,7 +3,7 @@
 The rim (site/edge/over-relief-*.webp) is a full-screen layer drawn over the map, but only
 0.7% of it holds any pixel: the thin band where the drawing dissolves into the chart. This
 writes a grid into site/edge/edges.json under "rim": one bit per 32 x 32 block of the
-full-size layer, set if any of the four copies (light, dark and their half-size twins) has a
+full-size layer, set if any of the eight copies (four themes and their half-size twins) has a
 pixel there that isn't fully see-through. site/edge/edge.js takes the layer off the page
 whenever no set block is on screen.
 
@@ -23,7 +23,7 @@ CELL = 32  # Full-size layer pixels per block.
 def grid(folder):
     meta = json.load(open(f"{folder}/edges.json"))
     marked = np.zeros((meta["height"] // CELL, meta["width"] // CELL), bool)
-    for theme in ("light", "dark"):
+    for theme in ("summer-light", "summer-dark", "winter-light", "winter-dark"):
         for half in ("", "-half"):
             alpha = np.array(Image.open(f"{folder}/over-relief-{theme}{half}.webp").convert("RGBA"))[:, :, 3]
             cell = CELL // (meta["width"] // alpha.shape[1])
