@@ -68,7 +68,7 @@
     "default": "live"
   },
   "frozenPonds": [],
-  "openStillWater": [],
+  "openStillWater": ["way/142063140"],
   "winterWaterNote": "Winter water by OSM tag (look/osm-water.js winterWaterLookup): river, stream, rapids and riverbank stay open; other still water freezes. These two lists force either way by OSM id, such as way/123. Canals are drained in winter.",
   "accounts": {
     "modalVolume": "tinybend",
