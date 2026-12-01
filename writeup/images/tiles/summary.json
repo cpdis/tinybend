@@ -1,0 +1,12 @@
+{
+  "tiles": 8726,
+  "judged": 8110,
+  "edge": 616,
+  "byFault": {
+    "ok": 6698,
+    "gained green": 455,
+    "outlines differ": 679,
+    "lost green": 340
+  },
+  "structural": []
+}
