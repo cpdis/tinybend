@@ -14,13 +14,13 @@ row says what to change. Delete a row when its PR lands.
 | `look/labels.js`, `look/site-places.js`, `look/streets.js`, `look/landmark-cards.js` | `GROUND = -25` (Perth's coastal plain) | `groundProjector()` from `render/dem.js` | site |
 | `look/osm-water.js` | Frozen-pond list for winter | A winter flag per pond | winter step 5 |
 | `render/even.js` | Sentinel-2 pass over Perth, `GROUND = -15`, Perth render folders | A Bend pass if the render needs evening out; per-shot ground from the frames | 2 (only if needed) |
-| `look/charts.js`, `look/sheets.js` | Perth titles and examples | Bend's | when first run |
+| `look/charts.js` | Perth titles and examples | Bend's | when first run |
 | `scripts/og/og.html` | tinyperth.com and its tile host | Bend's domain (open) | site |
 | `docs/agent-native.md` | Perth's agent API notes | Rewrite for Bend's site | site |
 | `modal_app/train.py` | One caption | A second, own-token caption for the winter LoRA | winter step 3 |
 | `modal_app/map_run.py` | `AREA_COST` charged whole for edge areas (summer ran with the spend limit raised instead) | Prorate by shot coverage before winter, so the guard doesn't stop early | winter step 4 |
 | `modal_app/sample.py` | Summer `CAPTION` and `/vol/train/v1` hard-coded; pinned fill from the render | Caption and training folder per LoRA; winter fill from pinned neighbours (review decision 2) | winter step 4 |
-| `look/flatten-water.js` | No winter colour table; skips water within 3 cells of shore | A winter table (open river, frozen ponds) and a narrower shore band for canals | winter step 5 |
+| `look/flatten-water.js` | No winter colour table (Perth's deep-sea rule is gone; canals narrower than about 14 m stay as drawn, inside the 3-cell shore band) | A winter table (open river, frozen ponds) | winter step 5 |
 | `look/check.js` | Summer checks only | A winter check (review decision 3) | winter step 2 |
 
 Not copied, and brought over when the site phase starts: `site/`, `life/`, `presence/`,
