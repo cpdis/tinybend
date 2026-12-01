@@ -189,6 +189,22 @@ Each entry covers the date, the plan step, what was tried, what failed and why, 
 
 **In plain words.** The map sits inside a page of cards and buttons. We gave that page four outfits, summer and winter, each for day and night, all in colours taken from Bend: pumice, basalt, pine bark, river water, fresh snow. Each outfit is a list of 30 values, and the browser slides every value from one list to the other over a few seconds, so changing season looks like weather coming in rather than a switch being flipped.
 
+## 2026-12-01: the chart around the map
+
+- **Step.** Site phase: fill everything the drawing doesn't cover, around town, around Bachelor and in the 20 km between them, so the map never ends in a blank page.
+- **Terms.**
+  - **DEM (digital elevation model).** A grid of ground heights. We use the Copernicus GLO-30 DEM, which gives a height every 30 m for the whole world and is free to use with a credit.
+  - **Relief chart.** A map that shows the shape of the land with colour by height (tan low, green higher, grey rock, white peaks), shading as if lit from one side, and contour lines joining points of equal height.
+  - **Ray-casting.** For each pixel of the chart, follow the camera's line of sight down until it hits the ground, and take the height there. Our map is drawn from a camera tilted 45°, so a mountain leans back up the screen. Ray-casting through the same camera makes the chart lean the same way, and its contours land on the drawn cones.
+  - **Ordered dither.** Mixing two colours with a fixed pattern of dots instead of a smooth blend, which keeps the hard-pixel look. It is how the drawing's stepped edge fades into the chart.
+- **How.** `look/edges_geo.py` downloads the six DEM tiles the area needs and ray-casts a 4,608 × 2,560 grid, one chart pixel for every 64 × 64 map pixels, covering the map plus half its size again on every side. `look/chart.py` turns those heights into four pictures, one per theme: summer light (desert tan, sage, pine green, rock, snow on the high Cascades), summer dark, winter light (snow everywhere, shaded blue) and winter dark. Each has contours every 100 m, a line every 5 minutes of latitude and longitude, and the heights of 71 peaks in a tiny pixel font. A second, mostly see-through layer goes over the drawing: a band of dither dots that eats into the drawing's stair-stepped edge so it melts into the chart. The page (`site/edge/edge.js`, adapted from Tiny Perth) draws the chart under the tiles, stops you from scrolling or zooming out past its edge, and crossfades it with the rest of the page when the season or light changes.
+- **Size.** About 700 KB per full-size chart and 150 KB for the half-size copy that phones and the first paint use. The full-size one loads once the map has settled.
+- **Test.** Opened in a headless browser in all four themes and at phone size: the chart lines up with the drawing (the Bachelor and Tumalo contours sit on the drawn cones), zooming out all the way stops at the chart's edge, a season change fades the chart over 4 s, no page errors.
+- **Cost.** $0. The DEM is free, and the chart is baked on a laptop-sized machine in about a minute and a half.
+- **Images.** `writeup/images/site/chart-layers.webp` (the four baked charts on their own), `chart-summer-light.webp`, `chart-summer-dark.webp`, `chart-winter-light.webp`, `chart-winter-dark.webp` (the whole map zoomed out in each theme) and `chart-rim.webp` (the drawing's edge dissolving into the chart).
+
+**In plain words.** We only drew two patches of Bend, so around them there was nothing. Now the page fills that space with a map of the real ground, made from free satellite height data and coloured to match each season, seen from the same tilted angle as the drawing so that the mountains line up. Where the drawing stops, its edge breaks into dots and fades into that map.
+
 ## 2026-12-01: the winter look
 
 - **Step.** Winter, step 1: choose how winter is drawn, before any winter training.
