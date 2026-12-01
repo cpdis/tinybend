@@ -3,6 +3,9 @@
     modal volume put tinybend look/out/train/v1 /train/v1
     modal run --detach -m modal_app.train --name klein-v1-s0 --steps 2000
 
+    modal volume put tinybend look/out/train/winter-v1 /train/winter-v1
+    modal run --detach -m modal_app.train --name winter-v1-s0 --train-set winter-v1 --steps 2000
+
 Outputs go to /loras/<name> on the Volume: checkpoints, and a drawing of each held-out sample
 frame at every checkpoint. A rerun with the same name carries on from its last checkpoint.
 """
@@ -15,6 +18,18 @@ app = modal.App("tinybend-train")
 
 AI_TOOLKIT_COMMIT = "4a7f285"  # Pinned, so a rerun months later trains with the same code.
 CAPTION = "redraw the image as <isometric bend pixel art>"  # Keep in step with look/trainset.js.
+# Winter's LoRA repaints the summer map, with its own made-up token (PLAN.md, How B runs, step 3).
+WINTER_CAPTION = "repaint the image as <winter bend pixel art>"
+
+
+def caption_for(name: str) -> str:
+    """The caption a training set or LoRA was trained with: winter's names start with "winter"."""
+    return WINTER_CAPTION if name.startswith("winter") else CAPTION
+
+
+def train_set_for(lora: str) -> str:
+    """The training folder a LoRA's sampling job points at (ai-toolkit wants one, though sampling only reads its caption)."""
+    return "winter-v1" if lora.startswith("winter") else "v1"
 
 image = (
     modal.Image.debian_slim(python_version="3.11")
@@ -81,7 +96,7 @@ def config(name: str, model: str, train_set: str, steps: int, seed: int, sample_
                         "sample_every": sample_every,
                         "width": 1024,
                         "height": 1024,
-                        "samples": [{"prompt": CAPTION, "ctrl_img_1": str(path)} for path in samples],
+                        "samples": [{"prompt": caption_for(train_set), "ctrl_img_1": str(path)} for path in samples],
                         "neg": "",
                         "seed": seed,
                         "walk_seed": False,

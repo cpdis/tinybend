@@ -7,7 +7,8 @@
     "kind": "landmark",
     "osm": "way/142063140",
     "approved": {
-      "summer": "2026-11-28"
+      "summer": "2026-11-28",
+      "winter": "2026-12-01"
     }
   },
   {
@@ -18,7 +19,8 @@
     "kind": "landmark",
     "osm": "way/303416937",
     "approved": {
-      "summer": "2026-11-28"
+      "summer": "2026-11-28",
+      "winter": "2026-12-01"
     }
   },
   {
@@ -29,7 +31,8 @@
     "kind": "landmark",
     "osm": "node/8858988203",
     "approved": {
-      "summer": "2026-11-28"
+      "summer": "2026-11-28",
+      "winter": "2026-12-01"
     }
   },
   {
@@ -40,7 +43,8 @@
     "kind": "landmark",
     "osm": "way/438346291",
     "approved": {
-      "summer": "2026-11-28"
+      "summer": "2026-11-28",
+      "winter": "2026-12-01"
     }
   },
   {
@@ -51,7 +55,8 @@
     "kind": "landmark",
     "osm": "node/3921516152",
     "approved": {
-      "summer": "2026-11-28"
+      "summer": "2026-11-28",
+      "winter": "2026-12-01"
     }
   },
   {
@@ -62,7 +67,8 @@
     "kind": "landmark",
     "osm": "relation/3681256",
     "approved": {
-      "summer": "2026-11-28"
+      "summer": "2026-11-28",
+      "winter": "2026-12-01"
     }
   },
   {
@@ -73,7 +79,8 @@
     "kind": "landmark",
     "osm": "node/357313470",
     "approved": {
-      "summer": "2026-11-29"
+      "summer": "2026-11-29",
+      "winter": "2026-12-01"
     }
   },
   {
@@ -84,7 +91,8 @@
     "kind": "landmark",
     "osm": "relation/6727470",
     "approved": {
-      "summer": "2026-11-28"
+      "summer": "2026-11-28",
+      "winter": "2026-12-01"
     }
   },
   {
@@ -107,7 +115,9 @@
     "osm": "way/276799899",
     "approved": {
       "summer": "2026-11-29",
-      "note": "Quarters only: the whole-frame drawing turns the dry lower field into green pitches (rejected in set-v1-rejected.json)."
+      "note": "Quarters only: the whole-frame drawing turns the dry lower field into green pitches (rejected in set-v1-rejected.json).",
+      "winter": "2026-12-01",
+      "winterNote": "Whole frame trains in winter: its input is the summer map, which draws the field right."
     }
   },
   {
@@ -118,7 +128,8 @@
     "kind": "landmark",
     "osm": "node/746680458",
     "approved": {
-      "summer": "2026-11-29"
+      "summer": "2026-11-29",
+      "winter": "2026-12-01"
     }
   },
   {
@@ -129,7 +140,8 @@
     "kind": "landmark",
     "osm": "node/5363133587",
     "approved": {
-      "summer": "2026-11-28"
+      "summer": "2026-11-28",
+      "winter": "2026-12-01"
     }
   },
   {
@@ -140,7 +152,8 @@
     "kind": "landmark",
     "osm": "way/209711990",
     "approved": {
-      "summer": "2026-11-28"
+      "summer": "2026-11-28",
+      "winter": "2026-12-01"
     }
   },
   {
@@ -151,7 +164,8 @@
     "kind": "landmark",
     "osm": "way/209711989",
     "approved": {
-      "summer": "2026-11-29"
+      "summer": "2026-11-29",
+      "winter": "2026-12-01"
     }
   },
   {
