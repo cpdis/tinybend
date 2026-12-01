@@ -33,7 +33,7 @@ const SLOPE_STEP = 30; // Metres between the DEM samples a slope is taken from.
 const DEPTHS = [
   [1450, "Snow depth: a few inches of fresh snow. Kerbs, fences, paths and the tops of low shrubs still show through as thin dark lines and dots."],
   [1900, "Snow depth: about knee deep. Low shrubs and fences are mostly buried and show only as soft mounds and short dark tips."],
-  [Infinity, "Snow depth: deep mountain snow, more than a metre. Every small shape is buried under smooth, rounded snow; only trees, buildings, lift towers and rock outcrops stand out of it. Groomed runs, where the image shows long smooth clearings down the slope, are corduroy: fine parallel lines down the fall line, one tone apart."],
+  [Infinity, "Snow depth: deep mountain snow, more than a metre. Ground, shrubs and small shapes lie under smooth, rounded snow; every tree, building, lift tower and rock outcrop in the image still stands at its full size. Groomed runs, where the image shows long smooth clearings down the slope, are corduroy: fine parallel lines down the fall line, one tone apart."],
 ];
 
 const REGIONS = [
