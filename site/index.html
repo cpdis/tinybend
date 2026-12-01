@@ -273,6 +273,16 @@ const opening = (() => {
   .places[data-open="false"] .btn svg { transform: rotate(180deg); }
   .places[data-open="false"] .strip { display: none; }
   .strip { display: flex; gap: 8px; overflow-x: auto; overscroll-behavior-x: contain; max-width: 100%; padding: 10px 4px 6px 2px; scrollbar-width: thin; }
+  /* Where the strip runs on past its edge, the cards dissolve into the map through a 4 × 4
+     ordered dither in 2 px steps, so the cut reads as pixel art rather than a hard crop. */
+  :root { --dither-in: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='8' shape-rendering='crispEdges'%3E%3Cpath d='M4 4h2v2h-2zM8 0h2v2h-2zM8 4h2v2h-2zM10 2h2v2h-2zM12 0h2v2h-2zM12 4h2v2h-2zM14 2h2v2h-2zM14 6h2v2h-2zM16 0h2v2h-2zM16 4h2v2h-2zM18 0h2v2h-2zM18 2h2v2h-2zM18 6h2v2h-2zM20 0h2v2h-2zM20 4h2v2h-2zM22 0h2v2h-2zM22 2h2v2h-2zM22 4h2v2h-2zM22 6h2v2h-2zM24 0h2v2h-2zM24 4h2v2h-2zM26 0h2v2h-2zM26 2h2v2h-2zM26 4h2v2h-2zM26 6h2v2h-2zM28 0h2v2h-2zM28 4h2v2h-2zM28 6h2v2h-2zM30 0h2v2h-2zM30 2h2v2h-2zM30 4h2v2h-2zM30 6h2v2h-2z'/%3E%3C/svg%3E"); --dither-out: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='8' shape-rendering='crispEdges'%3E%3Cpath transform='matrix(-1 0 0 1 32 0)' d='M4 4h2v2h-2zM8 0h2v2h-2zM8 4h2v2h-2zM10 2h2v2h-2zM12 0h2v2h-2zM12 4h2v2h-2zM14 2h2v2h-2zM14 6h2v2h-2zM16 0h2v2h-2zM16 4h2v2h-2zM18 0h2v2h-2zM18 2h2v2h-2zM18 6h2v2h-2zM20 0h2v2h-2zM20 4h2v2h-2zM22 0h2v2h-2zM22 2h2v2h-2zM22 4h2v2h-2zM22 6h2v2h-2zM24 0h2v2h-2zM24 4h2v2h-2zM26 0h2v2h-2zM26 2h2v2h-2zM26 4h2v2h-2zM26 6h2v2h-2zM28 0h2v2h-2zM28 4h2v2h-2zM28 6h2v2h-2zM30 0h2v2h-2zM30 2h2v2h-2zM30 4h2v2h-2zM30 6h2v2h-2z'/%3E%3C/svg%3E"); }
+  .strip {
+    --fade-l: linear-gradient(#000 0 0); --fade-r: linear-gradient(#000 0 0);
+    -webkit-mask: var(--fade-l) left top / 32px 8px repeat-y, linear-gradient(#000 0 0) center / calc(100% - 64px) 100% no-repeat, var(--fade-r) right top / 32px 8px repeat-y;
+    mask: var(--fade-l) left top / 32px 8px repeat-y, linear-gradient(#000 0 0) center / calc(100% - 64px) 100% no-repeat, var(--fade-r) right top / 32px 8px repeat-y;
+  }
+  .strip.more-l { --fade-l: var(--dither-in); }
+  .strip.more-r { --fade-r: var(--dither-out); }
   .place {
     position: relative; flex: none; width: 116px; padding: 0; text-align: left; cursor: pointer; overflow: visible;
     background: var(--card); border: 2px solid var(--edge); border-radius: var(--r); box-shadow: 2px 2px 0 var(--shadow);
@@ -326,7 +336,7 @@ const opening = (() => {
     .credit { max-width: calc(100vw - 16px); left: 8px; right: auto; white-space: normal; bottom: calc(2px + env(safe-area-inset-bottom)); font-size: 10px; }
   }
   @media (min-width: 641px) and (max-width: 1000px) {
-    .bar { top: calc(130px + env(safe-area-inset-top)); left: calc(12px + env(safe-area-inset-left)); right: auto; }
+    .bar { top: calc(var(--title-h, 160px) + 22px + env(safe-area-inset-top)); left: calc(12px + env(safe-area-inset-left)); right: auto; }
   }
   @media (max-width: 640px) {
     .title { width: 214px; }
@@ -334,7 +344,7 @@ const opening = (() => {
     .title .logo { width: 30px; height: 30px; }
     .title h1 { font-size: 22px; }
     .title p { display: none; }
-    .bar { top: calc(118px + env(safe-area-inset-top)); left: calc(12px + env(safe-area-inset-left)); flex-wrap: wrap; }
+    .bar { top: calc(var(--title-h, 110px) + 22px + env(safe-area-inset-top)); left: calc(12px + env(safe-area-inset-left)); flex-wrap: wrap; }
     .search { flex: 1 1 100%; width: auto; }
     .bar .label { display: none; }
     .rail { top: auto; bottom: calc(150px + env(safe-area-inset-bottom)); transform: none; }
@@ -616,6 +626,9 @@ $("places-toggle").addEventListener("click", () => {
 const creditLine = document.querySelector(".credit");
 const clearCredit = () => root.style.setProperty("--credit-clear", `${Math.ceil(innerHeight - creditLine.getBoundingClientRect().top)}px`);
 new ResizeObserver(clearCredit).observe(creditLine);
+// On narrow screens the bar sits under the title card, whose height depends on the fonts and the width.
+const titleCard = document.querySelector(".title");
+new ResizeObserver(() => root.style.setProperty("--title-h", `${Math.ceil(titleCard.getBoundingClientRect().height)}px`)).observe(titleCard);
 addEventListener("resize", clearCredit);
 
 document.addEventListener("keydown", (e) => {
@@ -784,6 +797,15 @@ Promise.resolve(base === TILES ? LAYOUT : fetch(`${base}/tiles.json`).then((repl
     $("strip").append(card);
   }
   settled.then(() => { for (const [img, src] of thumbs) img.src = src; });
+  // Dither the strip's ends only where there are more cards to scroll to.
+  const strip = $("strip");
+  const edges = () => {
+    const end = strip.scrollWidth - strip.clientWidth;
+    strip.classList.toggle("more-l", strip.scrollLeft > 1);
+    strip.classList.toggle("more-r", strip.scrollLeft < end - 1);
+  };
+  strip.addEventListener("scroll", edges, { passive: true });
+  new ResizeObserver(edges).observe(strip);
 
   // Search: the Places strip's names for now. The full gazetteer (look/site-places.js) comes
   // with the site phase's labels.
