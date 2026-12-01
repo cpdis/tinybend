@@ -218,3 +218,36 @@ Each entry covers the date, the plan step, what was tried, what failed and why, 
 - **Images.** `writeup/images/winter-look/<frame>.webp`. Each row shows the summer drawing, then wa to we.
 
 **In plain words.** To make a winter map that lines up exactly with the summer one, we don't draw winter from scratch: we take the finished summer drawing and paint snow on it. First we needed to decide what that snow looks like. Google's image model repainted four test pieces of the map in five kinds of winter light, from overcast grey to a warm low sun. Colin picked the crisp, very cold blue day. Along the way we caught one error in the map data: Mirror Pond was tagged as a lake that would freeze. It is part of the river and stays open, so we fixed it before any training.
+
+## 2026-12-01: the winter teacher pairs
+
+- **Step.** Winter, step 2: the example drawings the winter model learns from.
+- **Terms.**
+  - **Teacher pair.** One input and one target. For winter the input is a crop of the finished summer map, and the target is Gemini's snowy repaint of it. The winter model learns to turn the first into the second.
+  - **Fix variant.** A second prompt, tried only on drawings that came out wrong, as summer's H was.
+- **Frames.** 219, all cut from the published summer map (`look/map-shots.js` on all 526 shots), so the model learns from exactly the pixels it will repaint:
+  - 89 summer hard frames.
+  - 56 winter hard frames: 8 each of main roads, car parks, ponds, river, big roofs, houses and lawns (`places/hard.js --winter`).
+  - 59 general frames.
+  - 15 landmarks, each one whole frame.
+- **Sentences.**
+  - **Snow depth:** a few inches on 168 frames, knee deep on 11, more than a metre on 40.
+  - **Cleared ground:** ploughed roads on 79 frames, car parks on 42.
+  - **Water:** open river on 21 frames, frozen ponds on 11, drained canals on 13.
+- **First pass.** 219 drawings with wb, $29.74, 0 failed calls. Town came out well. 28 were wrong by eye:
+  - 19 Bachelor forest frames under deep snow. The sentence said "every small shape is buried", and Gemini buried the forest too: blank snow, bare twigs or lone clumps, with buildings invented in two.
+  - 5 frames got invented cyan pools, because wb's shadow colour read as water.
+  - 4 had wrong water or moved shapes.
+  
+  The outline check flagged 39, but most town flags were only the snow turning light and dark areas around.
+- **Fix.** Variant **wf**: wb with a deeper blue shadow that doesn't read as water, plus a paragraph that keeps every conifer standing at its size. The deep-snow sentence now says trees, buildings and rock "still stand at full size". 28 redrawn, $3.81: 20 fixed, 2 borderline, 6 still wrong. Colin left the 6 out (`places/set-winter-v1-rejected.json`), leaving **213 pairs**, and approved 14 of 15 landmarks for winter (Pine Marten's lodge was redrawn).
+- **Cost.** $33.55 for 247 drawings, under the $40 cap.
+- **Images.** In `writeup/images/winter-teacher/`:
+  - `inputs.webp`: 24 sample inputs.
+  - `pairs-all.webp`: all 219 pairs.
+  - `landmarks.webp` and `landmarks-fix-wf.webp`: the landmarks, before and after the fix.
+  - `failures.webp`: the 28 faulty pairs.
+  - `fix-wf.webp`: each faulty frame as summer, wb and wf.
+  - `failures.tsv`: the faults and what wf did.
+
+**In plain words.** To teach a model to paint snow, we need examples: a summer picture next to the same picture after a snowstorm. Google's image model made 219 of them from our finished summer map. Town looked right the first time. On the mountain, told that deep snow buries small things, it buried whole forests, so we rewrote that one sentence and redrew the bad ones. That fixed most of them, and we left the last six out. The winter model now has 213 good examples.
