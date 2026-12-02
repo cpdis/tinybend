@@ -5,7 +5,7 @@
 // Scene files give places as latitude, longitude and the ground's height in metres above the
 // WGS84 ellipsoid (life/ground.js samples USGS 3DEP bare earth for them, so a rider under the
 // pines is placed on the trail, not on the canopy). This projects them through the map's
-// camera to map pixels, resamples paths every 5 m and adds the sprites the scenes use. It needs
+// camera to map pixels, resamples paths every 10 m and adds the sprites the scenes use. It needs
 // no network: the heights are already in the files.
 //
 // It refuses to write anything if life/check-scenes.js finds a problem.
@@ -34,7 +34,7 @@ export function bakeScenes(folder) {
       const out = { sprite: a.sprite, count: a.count, motion: a.motion };
       for (const key of ["speed", "spread", "pack", "against", "back", "weave", "even"]) if (a[key] !== undefined) out[key] = a[key];
       const moving = a.kind === "path" || a.kind === "loop";
-      const line = moving ? resample(a.at, 5) : a.at.map(([lat, lon, h]) => [lat, lon, 0, h]);
+      const line = moving ? resample(a.at, 10) : a.at.map(([lat, lon, h]) => [lat, lon, 0, h]);
       out.pts = line.flatMap(([lat, lon, metres, h]) => { const c = project(lat, lon, h + a.lift); return [round1(c.x), round1(c.y), round1(metres)]; });
       if (moving) out.length = out.pts.at(-1);
       return out;

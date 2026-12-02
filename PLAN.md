@@ -220,6 +220,8 @@ The season toggle switches both the tiles and the life:
 | Golfers; hikers on Bachelor's summit trail | Falling snow when the METAR reports snow |
 | Fourth of July fireworks over Pilot Butte | New Year's Eve; any winter event Colin names |
 
+**Seasonal people, done 2026-12-02** (journal): Perth's scene engine (`site/life/scenes.js`), 15 scenes and 2,575 figures built from OSM by `life/osm-scenes.js`, heights from USGS 3DEP bare earth (`life/ground.js`), $0. Summer: floaters Riverbend to Drake Park, kayaks and paddleboards on Mirror Pond, surfers on the wave, runners on the river trail and Pilot Butte, riders on Phil's and the bike park, hikers on the summit trail, Pine Marten's chair. Winter: skiers and snowboarders on every downhill run, chairs on every chairlift, Nordic skiers, walkers on the river trail. Still to do: sledders (OSM has no sled hill in either box), golfers, fireworks, snowploughs (need cars first), and hiding figures behind trees (no depth tiles yet).
+
 The season toggle offers Summer, Winter and Live (the default, from real snow depth; see "Live snow and weather"), with `?season=summer|winter|live`. Switching crossfades the two tile sets without moving the view. US holidays replace Australian event days.
 
 ## Cost
