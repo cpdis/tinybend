@@ -227,6 +227,12 @@ The season toggle switches both the tiles and the life:
 
 **Calendar moments, the Ale Trail and an easter egg, done 2026-12-02** (journal; Colin: "Do it all"). Scenes can wait for a date (`when.dates`: a day, a run of days, or "the third Saturday in May") and follow either season (`"any"`), and the toast says when one is on. Balloons Over Bend (fourth Friday in July and the weekend), Pole Pedal Paddle (third Saturday in May; town legs on any map, ski legs when Bachelor shows winter), the Fourth of July pet parade on its real route, and holiday lights round the Old Mill and up its stacks from 24 November to 6 January (`life/events.md`). The last Blockbuster has a small glowing sign, found by search. The Bend Ale Trail is an optional layer: a pint on each of the 24 breweries and tasting rooms inside the town box, from the trail's own list, with a card and search entries (`site/ale-trail/`). $0.
 
+## Trail map overlay
+
+Asked for by Colin 2026-12-02: Bachelor's ski runs drawn on the mountain like a resort trail map in winter, and mountain bike and running trails in summer. A layer over the drawing, not a repaint: OSM ways (`piste:type`, `aerialway`, `highway=path|footway|cycleway|track`) laid on USGS 3DEP bare earth and projected through the camera by `trails/build-trails.js` into `site/trails/trails.json`; `site/trails/trails.js` stamps them in whole art pixels, with the North American signs, names when there is room, a key, and the name of a hovered or tapped line. Off by default, a rail button turns it on for the device (`?trails=on`). $0.
+
+Live Bachelor status (Colin, 2026-12-02, "do it all"), in the same PR: `site/api/bachelor.js` passes on Mt. Bachelor's public lift and trail report (names and states only, edge-cached 5 minutes), and `site/live/bachelor.js` matches its names to OSM's. Chairs turn only on open lifts and skiers ride only open runs; with the mountain shut, chairs hang still and the runs are empty. On the trail map, while any lift turns, open runs and lifts glow gold and closed ones are dashed; the key says how many lifts are open. `?bachelor=open` shows the mountain running whatever the report says.
+
 The season toggle offers Summer, Winter and Live (the default, from real snow depth; see "Live snow and weather"), with `?season=summer|winter|live`. Switching crossfades the two tile sets without moving the view. US holidays replace Australian event days.
 
 ## Cost

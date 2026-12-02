@@ -11,6 +11,7 @@
 // ?at=HH:MM starts the clock at that Bend time (for previews and recordings); it then runs on.
 // ?date=2026-07-04 makes it that day, so the calendar scenes can be seen out of season.
 import { makeScenes } from "./scenes.js";
+import { onReport, readReport } from "../live/bachelor.js";
 
 const params = new URLSearchParams(location.search);
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
@@ -86,6 +87,22 @@ async function start({ viewer, layout, settled }) {
   if (root.dataset.mode === "live" && window.tinybendWeather?.boxes) boxes = window.tinybendWeather.boxes;
   sync();
 
+  // Mt. Bachelor today (site/live/bachelor.js): chairs turn only on lifts that are open, and
+  // skiers ride only open runs. With the whole mountain shut (night, before the season) every
+  // chair stands still and the runs are empty. No report, no change: the drawn day goes on.
+  let live = {};
+  onReport((report) => {
+    live = {};
+    for (const name of ["summer", "winter"]) {
+      const r = readReport(report, name);
+      if (!r.total) continue;
+      live[name] = {
+        stopped: (a) => Boolean(a.lift) && r.lift(a.lift) !== "open" && (r.lift(a.lift) === "closed" || !r.open),
+        empty: (a) => Boolean(a.run) && (r.open === 0 || r.run(a.run) === "closed"),
+      };
+    }
+  });
+
   window.tinybendLife = {
     scenes, state, bendNow,
     toggle(on = !state.on) {
@@ -112,8 +129,10 @@ async function start({ viewer, layout, settled }) {
     last = now;
     const dpr = window.devicePixelRatio || 1;
     const w = viewer.canvas.clientWidth, h = viewer.canvas.clientHeight;
-    const a = viewer.viewport.imageToViewerElementCoordinates(new OpenSeadragon.Point(0, 0));
-    const b = viewer.viewport.imageToViewerElementCoordinates(new OpenSeadragon.Point(1000, 0));
+    // The first image's own transform: the viewport's warns on every call once winter lies over it.
+    const item = viewer.world.getItemAt(0);
+    const a = item.imageToViewerElementCoordinates(new OpenSeadragon.Point(0, 0));
+    const b = item.imageToViewerElementCoordinates(new OpenSeadragon.Point(1000, 0));
     const z = ((b.x - a.x) / 1000) * dpr; // Device pixels per map pixel.
     window.tinybendLife.lastZ = z / dpr;
     const ax = a.x * dpr, ay = a.y * dpr;
@@ -135,7 +154,7 @@ async function start({ viewer, layout, settled }) {
         unit: (kind) => Math.max(1, Math.round(z * (GRAIN[kind] ?? 2.2))),
         onScreen(cx, cy, margin = 50) { const sx = this.x(cx), sy = this.y(cy); return sx > -margin && sy > -margin && sx < this.w + margin && sy < this.h + margin; },
       };
-      c.shown = scenes.draw(ctx, view, clock, { season: name, boxes, always: state.always, on: true });
+      c.shown = scenes.draw(ctx, view, clock, { season: name, boxes, always: state.always, on: true, live: live[name] });
     }
   }
   requestAnimationFrame(frame);

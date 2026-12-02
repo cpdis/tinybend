@@ -150,17 +150,23 @@ export function makeScenes(data) {
     list: () => scenes.map((s) => ({ id: s.id, season: s.when?.season ?? "both", figures: s.actors.reduce((n, a) => n + a.figures.length, 0), credit: s.credit, ...(s.note ? { note: s.note } : {}) })),
     /** The calendar scenes on today, whatever the season, for the "today in Bend" note. */
     today: (clock) => scenes.filter((s) => s.when?.dates && s.note && active({ ...s.when, season: undefined }, clock, {})).map((s) => s.note),
-    /** Draws the scenes that are on. env: { season, always, on }. Returns the number of figures drawn. */
+    /**
+     * Draws the scenes that are on. env: { season, always, on, live }. Returns the number of figures
+     * drawn. live, when the resort's report is in, says which lifts stand still (`stopped`) and
+     * which runs have nobody on them (`empty`), by the actor's `lift` or `run` name.
+     */
     draw(ctx, view, clock, env) {
       if (!scenes.length || env.on === false) return 0;
       const t = clock.hour * 3600, items = [];
       for (const scene of scenes) {
         if (!active(scene.when, clock, env, scene.box)) continue;
         for (const actor of scene.actors) {
+          if (env.live?.empty(actor)) continue;
+          const at_t = env.live?.stopped(actor) ? 0 : t; // A stopped lift's chairs hang where they are.
           for (const one of actor.figures) {
             const sprite = one.sprite;
             if (view.z < (sprite.minZoom ?? 0.3) * (view.dpr ?? 1)) continue;
-            const at = place(actor, one, t);
+            const at = place(actor, one, at_t);
             if (!view.onScreen(at.x, at.y, 30)) continue;
             // A sled goes down on its own frames and comes back up on the walking ones, if it has them.
             const frames = at.down === false && sprite.back ? sprite.back : sprite.frames;
