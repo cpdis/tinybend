@@ -4,7 +4,8 @@
 //
 // Open-Meteo (free, keyless, read-only; CC BY 4.0) for one point downtown and one at West
 // Village, and Bend Municipal's METAR from aviationweather.gov (Redmond as fallback) for town
-// fog and cloud. The Deschutes' flow from the USGS gauge at Benham Falls (public domain), which
+// fog and cloud. The Deschutes' flow from the gauge at Benham Falls, run by the Oregon Water
+// Resources Department (OWRD; USGS ran it until 1991 and its feeds still list that old series), which
 // sets how many floaters and surfers there are, and the air quality downtown, which brings the
 // smoke: AirNow's measured AQI when the deployment has an AIRNOW_API_KEY, else Open-Meteo's
 // air-quality model (keyless, CC BY 4.0). Nothing here takes input from the visitor, calls a model or anything paid, and
@@ -21,9 +22,10 @@ const AIRNOW = "https://www.airnowapi.org/aq/observation/latLong/current/";
 // river's own state (about 1,500 to 2,000 cfs in the irrigation season, a few hundred in
 // winter while Wickiup refills). The whitewater park and Drake Park run on what is left after
 // the two canals in south Bend, so site/live/rules.js sets its floater thresholds with that in mind.
+// No USGS gauge on the river near Bend reports today; OWRD's station page gives the latest
+// 15-minute reading, in Bend's local time.
 export const GAUGE = "14064500";
-const USGS_NEW = `https://api.waterdata.usgs.gov/ogcapi/v0/collections/latest-continuous/items?f=json&limit=100&monitoring_location_id=USGS-${GAUGE}&parameter_code=00060`;
-const USGS_OLD = `https://waterservices.usgs.gov/nwis/iv/?format=json&sites=${GAUGE}&parameterCd=00060&siteStatus=all`;
+const OWRD = `https://apps.wrd.state.or.us/apps/sw/hydro_near_real_time/display_hydro_graph.aspx?station_nbr=${GAUGE}`;
 
 /** WMO weather code to what falls: "snow", "rain", "fog" or null. */
 export function falling(code) {
@@ -63,20 +65,25 @@ export function boxFrom(answer) {
 const json = (fetcher, url) => fetcher(url).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 const number = (v) => (v === null || v === undefined || v === "" ? null : Number.isFinite(+v) ? +v : null);
 
-export const STALE_DAYS = 3; // An older reading is a retired series, not today's river.
-const recent = (time, now) => Number.isFinite(Date.parse(time)) && now - Date.parse(time) < STALE_DAYS * 864e5;
+export const STALE_DAYS = 3; // An older reading means the station is down, not today's river.
 
-/** The gauge's latest flow from either USGS service, if it is recent: { cfs, time } or null. */
-export function flowFrom(fresh, legacy, now = Date.now()) {
-  // api.waterdata.usgs.gov (OGC API): features[].properties { time, value }. A site can carry
-  // retired series too (14064500 has one ending in 1991), so only a recent reading counts.
-  const latest = (fresh?.features ?? []).map((f) => f?.properties ?? {}).filter((p) => number(p.value) !== null && number(p.value) >= 0 && recent(p.time, now)).sort((a, b) => Date.parse(b.time) - Date.parse(a.time))[0];
-  if (latest) return { cfs: number(latest.value), time: latest.time };
-  // waterservices.usgs.gov (being retired): value.timeSeries[0].values[0].value[-1].
-  const values = legacy?.value?.timeSeries?.[0]?.values?.[0]?.value ?? [];
-  const last = values.at(-1);
-  if (last && number(last.value) !== null && number(last.value) >= 0 && recent(last.dateTime, now)) return { cfs: number(last.value), time: last.dateTime };
-  return null;
+/** Bend local "MM/DD/YYYY HH:MM" as an ISO time, with Pacific daylight time from mid-March to early November. */
+function pacific(stamp) {
+  const m = /(\d{2})\/(\d{2})\/(\d{4})\s+(\d{2}):(\d{2})/.exec(stamp ?? "");
+  if (!m) return null;
+  const [, mo, d, y, hh, mm] = m, day = +mo * 100 + +d;
+  const dst = day > 310 && day < 1104; // Close enough for a three-day freshness test.
+  return `${y}-${mo}-${d}T${hh}:${mm}:00${dst ? "-07:00" : "-08:00"}`;
+}
+
+/** The latest flow from OWRD's station page, if recent: { cfs, time } or null. */
+export function flowFrom(html, now = Date.now()) {
+  const text = String(html ?? "").replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ");
+  const m = /Instantaneous Flow:\s*([\d,.]+)\s*cfs\s*@\s*(\d{2}\/\d{2}\/\d{4}\s+\d{2}:\d{2})/.exec(text);
+  if (!m) return null;
+  const cfs = Number(m[1].replace(/,/g, "")), time = pacific(m[2]);
+  if (!Number.isFinite(cfs) || cfs < 0 || !time || now - Date.parse(time) > STALE_DAYS * 864e5) return null;
+  return { cfs, time };
 }
 
 /** Air quality from AirNow's observations (the highest AQI there) or Open-Meteo's current values. */
@@ -102,16 +109,14 @@ export async function weather(fetcher = fetch, env = globalThis.process?.env ?? 
   const [town0, town1] = POINTS.town;
   const airQuery = new URLSearchParams({ latitude: town0, longitude: town1, current: "us_aqi,pm2_5", timezone: "America/Los_Angeles" });
   const airnowQuery = env.AIRNOW_API_KEY ? new URLSearchParams({ format: "application/json", latitude: town0, longitude: town1, distance: "25", API_KEY: env.AIRNOW_API_KEY }) : null;
-  const [meteo, metar, fresh, airnow, airModel] = await Promise.all([
+  const [meteo, metar, page, airnow, airModel] = await Promise.all([
     json(fetcher, `${OPEN_METEO}?${q}`),
     json(fetcher, `${METAR}?ids=KBDN,KRDM&format=json`),
-    json(fetcher, USGS_NEW),
+    fetcher(OWRD).then((r) => (r.ok ? r.text() : null)).catch(() => null),
     airnowQuery ? json(fetcher, `${AIRNOW}?${airnowQuery}`) : null,
     json(fetcher, `${AIR}?${airQuery}`),
   ]);
-  // The old USGS service only if the new one gave nothing.
-  let flow = flowFrom(fresh, null);
-  if (!flow) flow = flowFrom(null, await json(fetcher, USGS_OLD));
+  const flow = flowFrom(page);
   const [town, bachelor] = Array.isArray(meteo) ? meteo : [null, null];
   const report = Array.isArray(metar) ? metar.find((m) => m.icaoId === "KBDN") ?? metar.find((m) => m.icaoId === "KRDM") : null;
   return {
@@ -122,7 +127,7 @@ export async function weather(fetcher = fetch, env = globalThis.process?.env ?? 
     river: flow ? { gauge: GAUGE, cfs: flow.cfs, time: flow.time } : null,
     air: airFrom(airnow, airModel),
     metar: report ? { station: report.icaoId, raw: String(report.rawOb ?? "").slice(0, 200), fog: /\b(FG|BR)\b/.test(report.rawOb ?? "") } : null,
-    credit: "Weather and air: Open-Meteo (CC BY 4.0)" + (airnowQuery ? ", EPA AirNow" : "") + ", NOAA aviationweather.gov; river: USGS",
+    credit: "Weather and air: Open-Meteo (CC BY 4.0)" + (airnowQuery ? ", EPA AirNow" : "") + ", NOAA aviationweather.gov; river: Oregon Water Resources Department",
   };
 }
 

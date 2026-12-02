@@ -3,7 +3,7 @@
 // draws them; tests/test_live.mjs checks them. No dependencies, so Node and the browser share it.
 //
 // The thresholds are judgement, written down so they can be tuned in one place. River numbers
-// are flows at the USGS gauge at Benham Falls (site/api/weather.mjs), above the two south-Bend
+// are flows at the OWRD gauge at Benham Falls (site/api/weather.mjs), above the two south-Bend
 // canals that take several hundred cfs between April and October. So a summer reading of
 // 1,500 cfs there is roughly 1,000 through the whitewater park, and the October to April
 // readings of 300 to 700 cfs are the low winter river.
