@@ -319,7 +319,7 @@ const opening = (() => {
   /* The trail map (site/trails/): its key, bottom right, and the name card a hovered line shows. */
   .trails-legend {
     position: fixed; z-index: 2; right: calc(12px + env(safe-area-inset-right)); bottom: calc(var(--credit-clear, calc(26px + env(safe-area-inset-bottom))) + 8px);
-    padding: 8px 10px 7px; font: 600 12px/1.2 var(--ui); pointer-events: none;
+    padding: 8px 10px 7px; font: 600 12px/1.2 var(--ui); pointer-events: none; max-width: 200px;
   }
   .trails-legend b { display: block; margin-bottom: 5px; font: 400 15px/1 var(--display); letter-spacing: 0.02em; }
   .trails-legend ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
@@ -328,6 +328,8 @@ const opening = (() => {
   .trails-legend svg { width: 22px; height: 10px; flex: none; shape-rendering: crispEdges; overflow: visible; }
   /* Black signs keep a white edge on a night card, as the lines keep theirs on the snow. */
   :root[data-theme="dark"] .trails-legend .k { stroke: #ffffff; stroke-width: 1; paint-order: stroke; }
+  .trails-legend .live { margin: 6px 0 0; font: 700 11px/1.25 var(--ui); white-space: normal; }
+  .trails-legend[data-season="summer"] .live { display: none; }
   .trails-legend small { display: block; margin-top: 5px; font-size: 10px; color: var(--muted); }
   .trails-tip {
     position: fixed; z-index: 6; padding: 5px 8px 6px; pointer-events: none; display: grid; gap: 1px; max-width: 240px;
@@ -494,7 +496,8 @@ const opening = (() => {
     <li><svg viewBox="0 0 22 10"><path fill="#2b2420" d="M1 3h20v4h-20z"/><path fill="#1ea7a0" d="M2 4h18v2h-18z"/></svg>Running and hiking</li>
     <li><svg viewBox="0 0 22 10"><path fill="#2b2420" d="M1 3h20v3h-20z"/><path fill="#f6efd9" d="M2 4h18v1h-18z"/></svg>Paved path</li>
   </ul>
-  <small>From OpenStreetMap. Hover or tap a line for its name.</small>
+  <p class="live" id="trails-live" hidden></p>
+  <small>From OpenStreetMap; lifts and runs open today from Mt. Bachelor's report. Hover or tap a line for its name.</small>
 </aside>
 <div class="trails-tip card" id="trails-tip" role="status" hidden></div>
 

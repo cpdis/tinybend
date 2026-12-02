@@ -138,6 +138,7 @@ export async function osmScenes(osmFolder = join(HERE, "out/osm")) {
       sprite: ["skier", "skier", "snowboarder"], count: clamp(Math.round(metres / 110), 1, 24), motion: "run",
       speed: pisteSpeed[level], spread: 6, weave: [level === "novice" || level === "easy" ? 7 : 5, level === "expert" ? 18 : 30],
       place: { path: addPath(`run-${w.id}`, line) },
+      ...(w.tags["piste:name"] ?? w.tags.name ? { run: w.tags["piste:name"] ?? w.tags.name } : {}), // For the live lift and run report.
     });
   }
   for (const [level, actors] of Object.entries(byLevel)) scene(`bachelor-runs-${level}`, "winter", actors.slice(0, 80));
@@ -148,10 +149,10 @@ export async function osmScenes(osmFolder = join(HERE, "out/osm")) {
     if (up.length < 2) return [];
     const line = up[0][2] <= up.at(-1)[2] ? up : up.slice().reverse();
     const metres = lengthOf(line), count = clamp(Math.round(metres / 32), 2, 80);
-    const id = `lift-${w.id}`;
+    const id = `lift-${w.id}`, lift = w.tags.name ? { lift: w.tags.name } : {}; // The name the live report matches.
     return [
-      { sprite: "chair", count, motion: "run", even: true, speed: [4.5, 4.5], place: { path: addPath(`${id}-up`, offset(line, -2.4)) } },
-      { sprite: emptyDown ? "chair-empty" : "chair", count, motion: "run", even: true, speed: [4.5, 4.5], place: { path: addPath(`${id}-down`, offset(line.slice().reverse(), -2.4)) } },
+      { sprite: "chair", count, motion: "run", even: true, speed: [4.5, 4.5], place: { path: addPath(`${id}-up`, offset(line, -2.4)) }, ...lift },
+      { sprite: emptyDown ? "chair-empty" : "chair", count, motion: "run", even: true, speed: [4.5, 4.5], place: { path: addPath(`${id}-down`, offset(line.slice().reverse(), -2.4)) }, ...lift },
     ];
   };
   scene("bachelor-lifts", "winter", chairs.flatMap((w) => liftActors(w)));

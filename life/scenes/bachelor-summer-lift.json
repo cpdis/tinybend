@@ -16,7 +16,8 @@
    ],
    "place": {
     "path": "paths/lift-40016034-up.geojson"
-   }
+   },
+   "lift": "Pine Marten Express"
   },
   {
    "sprite": "chair-empty",
@@ -29,7 +30,8 @@
    ],
    "place": {
     "path": "paths/lift-40016034-down.geojson"
-   }
+   },
+   "lift": "Pine Marten Express"
   }
  ],
  "generated": "life/osm-scenes.js"

@@ -345,3 +345,14 @@ Each entry covers the date, the plan step, what was tried, what failed and why, 
 - **Images.** In `writeup/images/trails/`: `bachelor-winter-off.webp` and `bachelor-winter-on.webp` (the same view without and with the trail map), `bachelor-winter-dark.webp` (dark mode, with a hovered run's name), `bachelor-summer-bike-park.webp`, `town-summer-river.webp`, `phone-winter.webp`.
 
 **In plain words.** Turn on the trail map and Bachelor looks like the map at the ticket window: every run coloured by how hard it is, the lifts, the terrain parks and the bowls, each drawn on the exact patch of snow where it is. In summer the same button shows the bike trails and running paths. The lines come from OpenStreetMap, are lifted onto the real shape of the ground, and are drawn in the same chunky pixels as the map.
+
+## 2026-12-02: Mt. Bachelor today, live
+
+- **Step.** Site phase, live layers: Colin asked that the chairs only turn on lifts that are open today, and that open runs light up on the trail map.
+- **Where it comes from.** Mt. Bachelor's own website reads its lift and run states from a public feed of plain data (JSON) on `api.mtbachelor.com`: every lift and run, with its name, open or closed, and its season. The map doesn't ask that feed from your browser. A tiny *server function* (a few lines of code that Vercel runs on request, `site/api/bachelor.js`) fetches it, keeps only names and states, and lets Vercel's cache answer everyone else for five minutes. So the resort sees one request every few minutes, not one per visitor, and nothing on the page can run up a bill.
+- **Matching names.** The resort and OpenStreetMap spell things differently: "Pine Marten" and "Pine Marten Express", "Roostertail" and "Rooster Tail", and the resort splits long runs into "(upper)" and "(lower)". `site/live/bachelor.js` folds names (lower case, no brackets, no "express" or "chair", no spaces) and accepts a match two letters out; a run counts as open if any part of it is.
+- **What changes.** In the life layer, a closed lift's chairs hang still and a closed run has no skiers. When nothing is open (at night, or before the season, as on the day this was built) the whole mountain is still. On the trail map, while any lift is turning, open runs and lifts get a gold edge and closed ones are dashed, as on the board at the lift. The key says "Today: 4 of 14 lifts open", or that the lifts are closed. If the report can't be had, nothing changes: the drawn day goes on.
+- **Cost.** $0: Vercel's free functions, called a few times an hour.
+- **Images.** In `writeup/images/trails/`: `live-open-mock.webp` and `live-closed-mock.webp`, made with a stand-in report (the resort was all closed on 2 December, before opening day).
+
+**In plain words.** The map now checks Mt. Bachelor's lift report every few minutes. Lifts that are running turn, and the rest stand still; skiers only ride open runs; and with the trail map on, open runs glow gold.

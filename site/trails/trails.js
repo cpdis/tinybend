@@ -11,6 +11,8 @@
 // Off until asked for: the rail's trail button (remembered on this device), or ?trails=on.
 // Hover a line (or tap it on a phone) for its name.
 
+import { onReport, readReport } from "../live/bachelor.js";
+
 const params = new URLSearchParams(globalThis.location?.search ?? "");
 const store = {
   get: (key) => { try { return localStorage.getItem(key); } catch { return null; } },
@@ -23,14 +25,22 @@ export const INK = {
   green: "#1f9d55", blue: "#1d5fd0", black: "#15171c", double: "#15171c",
   park: "#f28a1a", lift: "#15171c", uphill: "#6b4fa0",
   mtb: "#e4572e", trail: "#1ea7a0", paved: "#f6efd9",
-  snowCase: "#ffffff", dirtCase: "#2b2420", hot: "#ffd23f",
+  snowCase: "#ffffff", dirtCase: "#2b2420", hot: "#ffd23f", glow: "#ffe873",
 };
 const C = Object.fromEntries(Object.entries(INK).map(([k, v]) => [k, rgb(v)]));
 
-/** How each kind is drawn: fill width and casing in art pixels, dash [on, period] in art pixels. */
-export function styleOf(f, season, fine) {
-  const caseC = season === "winter" ? C.snowCase : C.dirtCase;
+/**
+ * How each kind is drawn: fill width and casing in art pixels, dash [on, period] in art pixels.
+ * `now` is the live report's word on this run or lift while the mountain is running: an open one
+ * glows (a gold edge), a closed one is dashed, as a resort's own board shows it.
+ */
+export function styleOf(f, season, fine, now = null) {
+  const caseC = now === "open" ? C.glow : season === "winter" ? C.snowCase : C.dirtCase;
   const w = fine ? 2 : 1;
+  if (now === "closed") {
+    const s = styleOf(f, season, fine);
+    return s && { ...s, width: 1, dash: f.k === "lift" ? [3, 5] : [2, 4] };
+  }
   switch (f.k) {
     case "run": return { fill: C[f.l] ?? C.blue, width: w, edge: 1, caseC };
     case "bowl": return { fill: C[f.l] ?? C.black, width: 1, edge: 1, caseC, dash: [2, 4] };
@@ -82,13 +92,14 @@ export function decode(data) {
  * segment), so every edge is a hard pixel edge. Returns the screen-space segments drawn, for
  * hovering.
  */
-export function rasterize(buf, W, H, features, season, toArt, fine, hot, bare = false) {
+export function rasterize(buf, W, H, features, season, toArt, fine, hot, bare = false, statusOf = () => null) {
   const hit = [];
   const stamp = (x, y, size, color) => {
     const r = size >> 1;
     let xa = Math.round(x) - r, ya = Math.round(y) - r;
     const xb = Math.min(W, xa + size), yb = Math.min(H, ya + size);
     xa = Math.max(0, xa); ya = Math.max(0, ya);
+    if (xb <= xa || yb <= ya) return; // Off the buffer (and fill() would read a negative end from the back).
     for (let yy = ya; yy < yb; yy++) buf.fill(color, yy * W + xa, yy * W + xb);
   };
   const walk = (pts, size, color, dash) => {
@@ -105,7 +116,7 @@ export function rasterize(buf, W, H, features, season, toArt, fine, hot, bare = 
     }
   };
   for (const f of features) {
-    const s = styleOf(f, season, fine);
+    const s = styleOf(f, season, fine, statusOf(f));
     if (!s) continue;
     const [bx0, by0] = toArt(f.box[0], f.box[1]), [bx1, by1] = toArt(f.box[2], f.box[3]);
     if (bx1 < -8 || by1 < -8 || bx0 > W + 8 || by0 > H + 8) continue;
@@ -182,6 +193,30 @@ async function start({ viewer, layout, settled }) {
   }
 
   let season = root.dataset.season === "winter" ? "winter" : "summer", hot = null, queued = false;
+
+  // Mt. Bachelor today (site/live/bachelor.js). Only while some lift is turning: open runs and
+  // lifts glow and closed ones are dashed. With the mountain shut the map stays a plain trail
+  // map, and the key says so.
+  const live = {};
+  const statusNow = (f, name) => {
+    const r = live[name];
+    if (!r || !r.open || !f.name) return null;
+    if (f.k === "lift") return r.lift(f.name);
+    if (f.k === "run" || f.k === "bowl" || f.k === "park") return r.run(f.name);
+    return null;
+  };
+  const liveLine = document.getElementById("trails-live");
+  function showLive() {
+    const r = live.winter;
+    if (!liveLine) return;
+    liveLine.hidden = !r;
+    if (r) liveLine.textContent = r.open ? `Today: ${r.open} of ${r.total} lifts open. Open runs glow gold.` : "Mt. Bachelor's lifts are closed right now.";
+  }
+  onReport((report) => {
+    for (const name of ["summer", "winter"]) { const r = readReport(report, name); if (r.total) live[name] = r; else delete live[name]; }
+    showLive();
+    redraw();
+  });
   const showing = (name) => state.on && state.data && name === season;
 
   function draw() {
@@ -210,7 +245,7 @@ async function start({ viewer, layout, settled }) {
       // Zoomed right out the lines would be a scribble over the drawing: they come in from about
       // a fiftieth of full size, hairlines first, then two pixels wide once there is room.
       const fine = zCss > 0.05;
-      L.hit = zCss < 0.018 ? [] : rasterize(buf, W, H, state.data[name], name, toArt, fine, hot, zCss < 0.035);
+      L.hit = zCss < 0.018 ? [] : rasterize(buf, W, H, state.data[name], name, toArt, fine, hot, zCss < 0.035, (f) => statusNow(f, name));
       L.toArt = toArt; L.art = art;
       ctx.putImageData(L.img, 0, 0);
       labelsFor(L, name, zCss, dpr, w, h);
@@ -314,7 +349,8 @@ async function start({ viewer, layout, settled }) {
     if (f !== hot) { hot = f; redraw(); }
     if (!tip) return;
     if (!f) { tip.hidden = true; return; }
-    const kind = f.l && f.k !== "lift" && f.k !== "park" && f.k !== "uphill" ? `${WORDS[f.l]} · ${WORDS[f.k]}` : WORDS[f.k];
+    const now = statusNow(f, season);
+    const kind = (f.l && f.k !== "lift" && f.k !== "park" && f.k !== "uphill" ? `${WORDS[f.l]} · ${WORDS[f.k]}` : WORDS[f.k]) + (now ? ` · ${now === "open" ? "open now" : "closed today"}` : "");
     tip.replaceChildren(Object.assign(document.createElement("b"), { textContent: f.name || WORDS[f.k] }), Object.assign(document.createElement("small"), { textContent: f.name ? kind : "" }));
     tip.hidden = false;
     const tw = tip.offsetWidth, th = tip.offsetHeight;

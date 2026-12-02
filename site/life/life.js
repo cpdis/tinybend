@@ -10,6 +10,7 @@
 // ?life=off hides it; the rail's button does the same and is remembered on this device.
 // ?at=HH:MM starts the clock at that Bend time (for previews and recordings); it then runs on.
 import { makeScenes } from "./scenes.js";
+import { onReport, readReport } from "../live/bachelor.js";
 
 const params = new URLSearchParams(location.search);
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
@@ -71,6 +72,22 @@ async function start({ viewer, layout, settled }) {
   new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ["data-season"] });
   sync();
 
+  // Mt. Bachelor today (site/live/bachelor.js): chairs turn only on lifts that are open, and
+  // skiers ride only open runs. With the whole mountain shut (night, before the season) every
+  // chair stands still and the runs are empty. No report, no change: the drawn day goes on.
+  let live = {};
+  onReport((report) => {
+    live = {};
+    for (const name of ["summer", "winter"]) {
+      const r = readReport(report, name);
+      if (!r.total) continue;
+      live[name] = {
+        stopped: (a) => Boolean(a.lift) && r.lift(a.lift) !== "open" && (r.lift(a.lift) === "closed" || !r.open),
+        empty: (a) => Boolean(a.run) && (r.open === 0 || r.run(a.run) === "closed"),
+      };
+    }
+  });
+
   window.tinybendLife = {
     scenes, state, bendNow,
     toggle(on = !state.on) {
@@ -118,7 +135,7 @@ async function start({ viewer, layout, settled }) {
         unit: (kind) => Math.max(1, Math.round(z * (GRAIN[kind] ?? 2.2))),
         onScreen(cx, cy, margin = 50) { const sx = this.x(cx), sy = this.y(cy); return sx > -margin && sy > -margin && sx < this.w + margin && sy < this.h + margin; },
       };
-      c.shown = scenes.draw(ctx, view, clock, { season: name, always: state.always, on: true });
+      c.shown = scenes.draw(ctx, view, clock, { season: name, always: state.always, on: true, live: live[name] });
     }
   }
   requestAnimationFrame(frame);

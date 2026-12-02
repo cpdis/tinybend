@@ -24,7 +24,8 @@
    ],
    "place": {
     "path": "paths/run-160695433.geojson"
-   }
+   },
+   "run": "Marshmallow"
   },
   {
    "sprite": [
@@ -45,7 +46,8 @@
    ],
    "place": {
     "path": "paths/run-160695436.geojson"
-   }
+   },
+   "run": "Avalanche"
   },
   {
    "sprite": [
@@ -66,7 +68,8 @@
    ],
    "place": {
     "path": "paths/run-161136432.geojson"
-   }
+   },
+   "run": "Summit Crossover"
   },
   {
    "sprite": [
@@ -87,7 +90,8 @@
    ],
    "place": {
     "path": "paths/run-163681305.geojson"
-   }
+   },
+   "run": "Sunrise Getaback"
   },
   {
    "sprite": [
@@ -108,7 +112,8 @@
    ],
    "place": {
     "path": "paths/run-163681310.geojson"
-   }
+   },
+   "run": "I-5"
   },
   {
    "sprite": [
@@ -171,7 +176,8 @@
    ],
    "place": {
     "path": "paths/run-219484669.geojson"
-   }
+   },
+   "run": "West Village Getback"
   },
   {
    "sprite": [
@@ -192,7 +198,8 @@
    ],
    "place": {
     "path": "paths/run-219484676.geojson"
-   }
+   },
+   "run": "Leeway"
   },
   {
    "sprite": [
@@ -213,7 +220,8 @@
    ],
    "place": {
     "path": "paths/run-363297444.geojson"
-   }
+   },
+   "run": "Northwest Crossover"
   },
   {
    "sprite": [
@@ -234,7 +242,8 @@
    ],
    "place": {
     "path": "paths/run-775110275.geojson"
-   }
+   },
+   "run": "Carnival"
   },
   {
    "sprite": [
@@ -255,7 +264,8 @@
    ],
    "place": {
     "path": "paths/run-775110277.geojson"
-   }
+   },
+   "run": "Alpenglow"
   },
   {
    "sprite": [
@@ -276,7 +286,8 @@
    ],
    "place": {
     "path": "paths/run-775110280.geojson"
-   }
+   },
+   "run": "West Village Getback"
   },
   {
    "sprite": [
@@ -297,7 +308,8 @@
    ],
    "place": {
     "path": "paths/run-775110281.geojson"
-   }
+   },
+   "run": "Home Run"
   },
   {
    "sprite": [
@@ -318,7 +330,8 @@
    ],
    "place": {
     "path": "paths/run-775110282.geojson"
-   }
+   },
+   "run": "Milkey Way"
   },
   {
    "sprite": [
@@ -339,7 +352,8 @@
    ],
    "place": {
     "path": "paths/run-775110283.geojson"
-   }
+   },
+   "run": "Sunshine"
   },
   {
    "sprite": [
@@ -360,7 +374,8 @@
    ],
    "place": {
     "path": "paths/run-910655538.geojson"
-   }
+   },
+   "run": "Day Break"
   },
   {
    "sprite": [
@@ -381,7 +396,8 @@
    ],
    "place": {
     "path": "paths/run-910655539.geojson"
-   }
+   },
+   "run": "Early Riser"
   },
   {
    "sprite": [
@@ -402,7 +418,8 @@
    ],
    "place": {
     "path": "paths/run-910655540.geojson"
-   }
+   },
+   "run": "Morning Glory"
   },
   {
    "sprite": [
@@ -423,7 +440,8 @@
    ],
    "place": {
     "path": "paths/run-910655541.geojson"
-   }
+   },
+   "run": "Green Flash"
   },
   {
    "sprite": [
@@ -444,7 +462,8 @@
    ],
    "place": {
     "path": "paths/run-1305644357.geojson"
-   }
+   },
+   "run": "West Village Getback"
   },
   {
    "sprite": [
@@ -465,7 +484,8 @@
    ],
    "place": {
     "path": "paths/run-1328079796.geojson"
-   }
+   },
+   "run": "Dilly Dalley Alley"
   },
   {
    "sprite": [
@@ -486,7 +506,8 @@
    ],
    "place": {
     "path": "paths/run-1559265629.geojson"
-   }
+   },
+   "run": "Midway"
   },
   {
    "sprite": [
@@ -507,7 +528,8 @@
    ],
    "place": {
     "path": "paths/run-1559265632.geojson"
-   }
+   },
+   "run": "Carnival"
   }
  ],
  "generated": "life/osm-scenes.js"

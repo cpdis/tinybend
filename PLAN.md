@@ -226,7 +226,7 @@ The season toggle switches both the tiles and the life:
 
 Asked for by Colin 2026-12-02: Bachelor's ski runs drawn on the mountain like a resort trail map in winter, and mountain bike and running trails in summer. A layer over the drawing, not a repaint: OSM ways (`piste:type`, `aerialway`, `highway=path|footway|cycleway|track`) laid on USGS 3DEP bare earth and projected through the camera by `trails/build-trails.js` into `site/trails/trails.json`; `site/trails/trails.js` stamps them in whole art pixels, with the North American signs, names when there is room, a key, and the name of a hovered or tapped line. Off by default, a rail button turns it on for the device (`?trails=on`). $0.
 
-Next (Colin, 2026-12-02, "do it all"): live Bachelor status, where only lifts open today spin and open runs light up, from a cached server function (no browser calls to anyone else's API).
+Live Bachelor status (Colin, 2026-12-02, "do it all"), in the same PR: `site/api/bachelor.js` passes on Mt. Bachelor's public lift and trail report (names and states only, edge-cached 5 minutes), and `site/live/bachelor.js` matches its names to OSM's. Chairs turn only on open lifts and skiers ride only open runs; with the mountain shut, chairs hang still and the runs are empty. On the trail map, while any lift turns, open runs and lifts glow gold and closed ones are dashed; the key says how many lifts are open. `?bachelor=open` shows the mountain running whatever the report says.
 
 The season toggle offers Summer, Winter and Live (the default, from real snow depth; see "Live snow and weather"), with `?season=summer|winter|live`. Switching crossfades the two tile sets without moving the view. US holidays replace Australian event days.
 

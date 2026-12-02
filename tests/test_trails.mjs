@@ -5,6 +5,7 @@
 import { readFileSync } from "node:fs";
 import { classify, simplify, visible, densify } from "../trails/build-trails.js";
 import { decode, rasterize, nearest, styleOf } from "../site/trails/trails.js";
+import { fold, readReport } from "../site/live/bachelor.js";
 
 const assert = (c, m) => { if (!c) throw new Error(m); };
 const kind = (tags, area = "city", first = [44.05, -121.3]) => classify(tags, area, first)?.kind ?? null;
@@ -50,5 +51,19 @@ const line = { k: "run", l: "blue", parts: [Float64Array.from([2, 10, 38, 10])],
 const hit = rasterize(buf, W, H, [line], "winter", (x, y) => [x, y], true, null);
 assert(buf[10 * W + 20] !== 0 && buf[2 * W + 20] === 0, "the line is stamped on its row and nowhere else");
 assert(nearest(hit, 20, 12, 5) === line && nearest(hit, 20, 2, 5) === null, "hover finds the line within reach");
+
+// A line just off the left edge on the top row stamps nothing (a negative end once filled the lot).
+const edge = new Uint32Array(W * H);
+rasterize(edge, W, H, [{ k: "run", l: "black", parts: [Float64Array.from([-30, 0, -10, 0])], box: [-30, 0, -10, 0] }], "winter", (x, y) => [x, y], true, null);
+assert(edge.every((v) => v === 0), "nothing stamped off the buffer");
+
+// The live report: the resort's names matched to OpenStreetMap's, a run open if any part is.
+assert(fold("Pine Marten Express") === fold("Pine Marten") && fold("Rainbow Chair") === fold("Rainbow"), "lift names fold together");
+const report = { lifts: [["Pine Marten", "open", "winter"], ["Summit", "closed", "winter"], ["Pine Marten (Summer)", "closed", "summer"]], trails: [["Cliffhanger (lower)", "closed", "alpine_trail", "winter"], ["Cliffhanger (upper)", "open", "alpine_trail", "winter"], ["Roostertail", "open", "alpine_trail", "winter"], ["Dilly Dally Alley", "closed", "alpine_trail", "winter"]] };
+const today = readReport(report, "winter");
+assert(today.lift("Pine Marten Express") === "open" && today.lift("Summit Express") === "closed" && today.lift("Rainbow Chair") === null, "lifts by name, unknown is null");
+assert(today.run("Cliffhanger") === "open" && today.run("Rooster Tail") === "open" && today.run("Dilly Dalley Alley") === "closed", "runs by section and spelling");
+assert(today.open === 1 && today.total === 2 && readReport(report, "summer").lift("Pine Marten Express") === "closed", "each season reads its own rows");
+assert(styleOf({ k: "run", l: "blue" }, "winter", true, "closed").dash && !styleOf({ k: "run", l: "blue" }, "winter", true, "open").dash, "closed runs dashed, open ones solid");
 
 console.log("trails: ok");
