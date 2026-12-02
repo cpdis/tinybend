@@ -1,0 +1,47 @@
+{
+ "id": "pet-parade",
+ "when": {
+  "season": "any",
+  "dates": [
+   "07-04"
+  ]
+ },
+ "note": "Fourth of July pet parade today",
+ "credit": "Routes and places from OpenStreetMap (ODbL); heights from USGS 3DEP. The people are made up. Route from Bend Park & Recreation.",
+ "actors": [
+  {
+   "sprite": [
+    "dog-walker",
+    "dog-walker",
+    "flag-walker"
+   ],
+   "count": 80,
+   "motion": "run",
+   "speed": [
+    0.8,
+    1.1
+   ],
+   "pack": true,
+   "place": {
+    "path": "paths/pet-parade.geojson"
+   }
+  },
+  {
+   "sprite": [
+    "walker",
+    "flag-walker"
+   ],
+   "count": 40,
+   "motion": "wander",
+   "spread": 40,
+   "place": {
+    "point": [
+     44.0593,
+     -121.3178,
+     1078.9
+    ]
+   }
+  }
+ ],
+ "generated": "life/event-scenes.js"
+}

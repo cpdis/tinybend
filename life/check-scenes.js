@@ -32,8 +32,13 @@ export function resample(line, step) {
 }
 export const SPRITES = join(HERE, "sprites");
 export const LIMITS = { scenes: 80, actorsPerScene: 80, count: 80, figures: 1200, total: 4000, pathKm: 25, points: 2000, spriteSide: 12, colours: 8, vary: 12, frames: 4, spread: 60, speed: 20 };
-export const SEASONS = ["summer", "winter"];
-export const GRAINS = ["person", "board", "boat", "chair"];
+export const SEASONS = ["summer", "winter", "any"];
+export const GRAINS = ["person", "board", "boat", "chair", "balloon", "sign", "light"];
+const MMDD = /^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
+/** A when.dates rule: "MM-DD", ["MM-DD", "MM-DD"], or { month, weekday, nth, span? } (site/life/scenes.js, onDate). */
+export const goodDate = (r) => typeof r === "string" ? MMDD.test(r)
+  : Array.isArray(r) ? r.length === 2 && r.every((d) => typeof d === "string" && MMDD.test(d))
+  : !!r && typeof r === "object" && Number.isInteger(r.month) && r.month >= 1 && r.month <= 12 && Number.isInteger(r.weekday) && r.weekday >= 0 && r.weekday <= 6 && Number.isInteger(r.nth) && r.nth >= 1 && r.nth <= 5 && (r.span === undefined || (Number.isInteger(r.span) && r.span >= 1 && r.span <= 14));
 export const MOTIONS = ["still", "wander", "loop", "run", "shuttle", "sled"];
 const PATHED = ["loop", "run", "shuttle", "sled"];
 // The map's pyramid in camera pixels (tiles.json, the same for summer and winter).
@@ -71,8 +76,9 @@ export function loadSprites(errors = []) {
       if (!Array.isArray(list) || !list.length || list.length > LIMITS.vary || list.some((c) => !COLOUR.test(c))) fail(`"vary.${key}" must be 1 to ${LIMITS.vary} colours`);
     }
     if (s.stride !== undefined && !(s.stride > 0)) fail(`"stride" is metres per frame and must be above 0`);
+    if (s.tick !== undefined && !(s.tick >= 0.1 && s.tick <= 10)) fail(`"tick" is seconds a frame, 0.1 to 10`);
     if (s.minZoom !== undefined && !(s.minZoom >= 0.05 && s.minZoom <= 4)) fail(`"minZoom" must be between 0.05 and 4`);
-    sprites[s.id] = { grain: s.grain, frames: s.frames, ...(s.back ? { back: s.back } : {}), colours, ...(s.vary ? { vary: s.vary } : {}), ...(s.stride ? { stride: s.stride } : {}), ...(s.minZoom ? { minZoom: s.minZoom } : {}) };
+    sprites[s.id] = { grain: s.grain, frames: s.frames, ...(s.back ? { back: s.back } : {}), colours, ...(s.vary ? { vary: s.vary } : {}), ...(s.stride ? { stride: s.stride } : {}), ...(s.tick ? { tick: s.tick } : {}), ...(s.minZoom ? { minZoom: s.minZoom } : {}) };
   }
   return sprites;
 }
@@ -107,8 +113,10 @@ export function checkScenes(folder = join(HERE, "scenes")) {
     ids.add(s.id);
     if (typeof s.credit !== "string" || s.credit.trim().length < 8) fail(`"credit" must say where the places come from`);
     const when = s.when ?? {};
-    for (const key of Object.keys(when)) if (!["season", "hours", "days", "months"].includes(key)) fail(`"when.${key}" isn't something a scene can wait for`);
-    if (!SEASONS.includes(when.season)) fail(`"when.season" must be ${SEASONS.join(" or ")}: every scene belongs to one side of the switch`);
+    for (const key of Object.keys(when)) if (!["season", "hours", "days", "months", "dates"].includes(key)) fail(`"when.${key}" isn't something a scene can wait for`);
+    if (!SEASONS.includes(when.season)) fail(`"when.season" must be ${SEASONS.join(" or ")}: every scene belongs to one side of the switch ("any" follows whichever the place shows)`);
+    if (when.dates !== undefined && !(Array.isArray(when.dates) && when.dates.length && when.dates.every(goodDate))) fail(`"when.dates" is a list of "MM-DD", ["MM-DD", "MM-DD"] or { month, weekday, nth, span }`);
+    if (s.note !== undefined && !(typeof s.note === "string" && s.note.length >= 4 && s.note.length <= 80)) fail(`"note" is a short line for the toast, 4 to 80 characters`);
     if (when.hours && !(Array.isArray(when.hours) && when.hours.length === 2 && when.hours.every((h) => h >= 0 && h <= 24))) fail(`"when.hours" is [from, to] in Bend hours, 0 to 24`);
     if (when.days && !(Array.isArray(when.days) && when.days.every((d) => Number.isInteger(d) && d >= 0 && d <= 6))) fail(`"when.days" is a list of 0 (Sunday) to 6`);
     if (when.months && !(Array.isArray(when.months) && when.months.every((m) => Number.isInteger(m) && m >= 1 && m <= 12))) fail(`"when.months" is a list of 1 to 12`);
@@ -125,18 +133,22 @@ export function checkScenes(folder = join(HERE, "scenes")) {
       if (!Number.isInteger(count) || count < 1 || count > LIMITS.count) bad(`"count" must be 1 to ${LIMITS.count}`);
       figures += Number.isInteger(count) ? count : 0;
       if (a.speed !== undefined && !(Array.isArray(a.speed) && a.speed.length === 2 && a.speed[0] >= 0 && a.speed[1] >= a.speed[0] && a.speed[1] <= LIMITS.speed)) bad(`"speed" is [slowest, fastest] in metres a second, up to ${LIMITS.speed}`);
-      if (a.spread !== undefined && !(a.spread >= 0 && a.spread <= LIMITS.spread)) bad(`"spread" is metres, up to ${LIMITS.spread}`);
+      const flying = names.some((n) => sprites[n]?.grain === "balloon"); // Balloons drift wider and fly higher.
+      const maxSpread = flying ? 600 : LIMITS.spread;
+      if (a.spread !== undefined && !(a.spread >= 0 && a.spread <= maxSpread)) bad(`"spread" is metres, up to ${maxSpread}`);
       if (a.against !== undefined && !(a.against >= 0 && a.against <= 1)) bad(`"against" is the share going the other way, 0 to 1`);
       if (a.back !== undefined && !(a.motion === "sled" && a.back > 0 && a.back <= 1)) bad(`"back" is for sled: the climb's speed as a share of the ride's, above 0 and up to 1`);
       if (a.weave !== undefined && !(Array.isArray(a.weave) && a.weave.length === 2 && a.weave[0] >= 0 && a.weave[0] <= 30 && a.weave[1] >= 5)) bad(`"weave" is [metres to each side, metres per turn]`);
       if (a.even !== undefined && typeof a.even !== "boolean") bad(`"even" is true or false`);
+      if (a.pace !== undefined && !(a.motion === "wander" && a.pace > 0 && a.pace <= 1)) bad(`"pace" is for wander: how much slower than a walk, above 0 and up to 1`);
       const p = a.place ?? {}, kinds = ["point", "points", "path", "loop"].filter((key) => p[key] !== undefined);
       if (kinds.length !== 1) { bad(`"place" needs exactly one of point, points, path or loop`); return null; }
       const kind = kinds[0], moving = PATHED.includes(a.motion);
       if (moving !== (kind === "path" || kind === "loop")) bad(`${a.motion} goes with ${moving ? "a path or a loop" : "a point or points"}`);
       if (a.motion === "loop" && kind !== "loop") bad(`a loop motion needs a "loop" place; use shuttle or run for a path with two ends`);
       if (moving && !a.speed) bad(`a moving actor needs "speed"`);
-      if (p.lift !== undefined && !(p.lift >= 0 && p.lift <= 40)) bad(`"place.lift" is metres above the ground, 0 to 40`);
+      const maxLift = flying ? 600 : 40; // Up to 40 m for chairs and lights.
+      if (p.lift !== undefined && !(p.lift >= 0 && p.lift <= maxLift)) bad(`"place.lift" is metres above the ground, 0 to ${maxLift}`);
       let at;
       try { at = kind === "point" ? [p.point] : kind === "points" ? p.points : readPath(p[kind], folder); } catch (e) { bad(e.message); return null; }
       if (!Array.isArray(at) || !at.length || at.length > LIMITS.points || !at.every(isPoint)) { bad(`${kind} must be 1 to ${LIMITS.points} [lat, lon] or [lat, lon, height] points`); return null; }
@@ -152,7 +164,7 @@ export function checkScenes(folder = join(HERE, "scenes")) {
     });
     if (figures > LIMITS.figures) fail(`${figures} figures: the cap for one scene is ${LIMITS.figures}`);
     total += figures;
-    if (!errors.some((e) => e.startsWith(`${file}:`))) scenes.push({ id: s.id, when: s.when, credit: s.credit.trim(), actors: checked });
+    if (!errors.some((e) => e.startsWith(`${file}:`))) scenes.push({ id: s.id, when: s.when, credit: s.credit.trim(), ...(s.note ? { note: s.note } : {}), actors: checked });
   }
   if (total > LIMITS.total) errors.push(`${total} figures in all: the cap is ${LIMITS.total}`);
   return { scenes, sprites, errors };

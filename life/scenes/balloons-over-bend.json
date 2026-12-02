@@ -1,0 +1,158 @@
+{
+ "id": "balloons-over-bend",
+ "when": {
+  "season": "any",
+  "dates": [
+   {
+    "month": 7,
+    "weekday": 5,
+    "nth": 4,
+    "span": 3
+   }
+  ]
+ },
+ "note": "Balloons Over Bend this weekend",
+ "credit": "Routes and places from OpenStreetMap (ODbL); heights from USGS 3DEP. The people are made up.",
+ "actors": [
+  {
+   "sprite": "balloon",
+   "count": 3,
+   "motion": "still",
+   "spread": 50,
+   "place": {
+    "point": [
+     44.021555,
+     -121.297596,
+     1122.1
+    ]
+   }
+  },
+  {
+   "sprite": "balloon",
+   "count": 6,
+   "motion": "wander",
+   "pace": 0.08,
+   "spread": 220,
+   "place": {
+    "points": [
+     [
+      44.021555,
+      -121.297596,
+      1122.1
+     ],
+     [
+      44.0305,
+      -121.2905,
+      1121.6
+     ],
+     [
+      44.039,
+      -121.301,
+      1118.9
+     ],
+     [
+      44.048,
+      -121.295,
+      1103.7
+     ],
+     [
+      44.056,
+      -121.308,
+      1088.7
+     ],
+     [
+      44.044,
+      -121.283,
+      1102.5
+     ]
+    ],
+    "lift": 120
+   }
+  },
+  {
+   "sprite": "balloon",
+   "count": 7,
+   "motion": "wander",
+   "pace": 0.06,
+   "spread": 320,
+   "place": {
+    "points": [
+     [
+      44.021555,
+      -121.297596,
+      1122.1
+     ],
+     [
+      44.0305,
+      -121.2905,
+      1121.6
+     ],
+     [
+      44.039,
+      -121.301,
+      1118.9
+     ],
+     [
+      44.048,
+      -121.295,
+      1103.7
+     ],
+     [
+      44.056,
+      -121.308,
+      1088.7
+     ],
+     [
+      44.044,
+      -121.283,
+      1102.5
+     ]
+    ],
+    "lift": 280
+   }
+  },
+  {
+   "sprite": "balloon",
+   "count": 5,
+   "motion": "wander",
+   "pace": 0.05,
+   "spread": 400,
+   "place": {
+    "points": [
+     [
+      44.021555,
+      -121.297596,
+      1122.1
+     ],
+     [
+      44.0305,
+      -121.2905,
+      1121.6
+     ],
+     [
+      44.039,
+      -121.301,
+      1118.9
+     ],
+     [
+      44.048,
+      -121.295,
+      1103.7
+     ],
+     [
+      44.056,
+      -121.308,
+      1088.7
+     ],
+     [
+      44.044,
+      -121.283,
+      1102.5
+     ]
+    ],
+    "lift": 480
+   }
+  }
+ ],
+ "generated": "life/event-scenes.js"
+}

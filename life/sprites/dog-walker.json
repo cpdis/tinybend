@@ -1,0 +1,31 @@
+{
+ "id": "dog-walker",
+ "grain": "person",
+ "note": "8 x 6: someone walking a dog on a lead, for the Fourth of July pet parade. Drawn by hand.",
+ "stride": 0.7,
+ "frames": [
+  [
+   ".h......",
+   "ttt.....",
+   "tttl....",
+   "sss.l..d",
+   "s.s..ddd",
+   "s.s..d.d"
+  ],
+  [
+   ".h......",
+   "ttt.....",
+   "tttl....",
+   "sss.l..d",
+   ".s...ddd",
+   ".s....d."
+  ]
+ ],
+ "colours": { "h": "#d9a47e", "t": "#e8473f", "s": "#23314f", "l": "#2b2925", "d": "#8a5a32" },
+ "vary": {
+  "h": ["#f1c7a6", "#d9a47e", "#a8714f", "#6e4a33", "#e9b98f"],
+  "t": ["#e8473f", "#f4f4f0", "#2a5bd7", "#e8473f", "#2a5bd7", "#ffd21f"],
+  "s": ["#23314f", "#1d1d22", "#4a5a7a", "#f4f4f0"],
+  "d": ["#8a5a32", "#1d1d22", "#f4f4f0", "#c98b45", "#6b6b6b", "#d9b98a"]
+ }
+}

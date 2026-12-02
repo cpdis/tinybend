@@ -5,6 +5,7 @@
 //
 //   under-relief-<season>-<theme>.webp  drawn beneath the tiles: heights, contours, peaks, graticule
 //   over-relief-<season>-<theme>.webp   drawn over the tiles: the dissolving rim
+//   skyline-<season>-<theme>.webp       drawn on the chart: the Sisters and Broken Top, raised
 //
 // Both are 1 px per 64 map px over a box that runs half the map's size past it on every side.
 // A full-size layer is 4,608 × 2,560, about 47 MB once the browser unpacks it, so phones get the
@@ -186,6 +187,7 @@ function draws() {
     gu.fillRect(0, 0, w, h);
     if (u) blit(gu, u, f, w, h);
     if (fu) { gu.globalAlpha = a; blit(gu, fu, f, w, h); }
+    skyline(gu, f, w, h, a);
 
     // The rim's layer is only on the page while some of the rim is in view. Anywhere inside the
     // map it would be a full-screen, fully see-through layer for the browser to blend over
@@ -198,6 +200,36 @@ function draws() {
       if (fo) { go.globalAlpha = a; blit(go, fo, f, w, h); }
     }
     if (from) redraw();
+  }
+
+  // The Cascades skyline (look/skyline.py): the Sisters and Broken Top raised off the chart, a
+  // small layer at its own place on the chart, faded like the rest, with each summit named.
+  const sky = meta.skyline;
+  function skyline(g, f, w, h, a) {
+    if (!sky) return;
+    const left = f.x + sky.x * f.s, top = f.y + sky.y * f.s, right = left + sky.width * f.s, bottom = top + sky.height * f.s;
+    if (right < 0 || bottom < 0 || left > w || top > h) return;
+    const layer = (look) => image(`skyline-${look}`);
+    const put = (img, alpha) => {
+      if (!img) return;
+      g.globalAlpha = alpha;
+      g.drawImage(img, Math.round(left), Math.round(top), Math.round(right) - Math.round(left), Math.round(bottom) - Math.round(top));
+    };
+    put(layer(now), 1);
+    if (from) put(layer(from), a);
+    g.globalAlpha = 1;
+    const css = getComputedStyle(root);
+    g.font = `600 11px ${css.getPropertyValue("--ui")}`;
+    g.textAlign = "center";
+    g.lineJoin = "round";
+    for (const p of sky.peaks) {
+      const x = Math.round(f.x + p.x * f.s), y = Math.round(f.y + p.y * f.s);
+      if (x < -80 || y < -40 || x > w + 80 || y > h + 40) continue;
+      for (const [text, dy] of [[p.name, -18], [`${p.m.toLocaleString("en-US")} m`, -6]]) {
+        g.lineWidth = 3; g.strokeStyle = css.getPropertyValue("--card"); g.strokeText(text, x, y + dy);
+        g.fillStyle = css.getPropertyValue("--ink"); g.fillText(text, x, y + dy);
+      }
+    }
   }
 
   let queued = false, shown = true;

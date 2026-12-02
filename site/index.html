@@ -441,6 +441,9 @@ const opening = (() => {
   <button class="btn square" type="button" id="life" aria-label="Life on the map" aria-pressed="true" title="Life on the map">
     <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M7 1h3v3h-3zM6 5h4v1h2v2h-2v-1h-1v3h1v1h1v4h-2v-3h-2v1h-1v2h-2v-3h1v-1h1v-3h-1v1h-2v-2h2v-1h1z"/></svg>
   </button>
+  <button class="btn square" type="button" id="ale" aria-label="Bend Ale Trail" aria-pressed="false" title="Bend Ale Trail">
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 1h8v14h-8zM11 6h3v6h-3v-1h2v-4h-2z"/><path class="beer" d="M4 6h6v8h-6z"/><path class="foam" d="M4 2h6v3h-6z"/></svg>
+  </button>
   <button class="btn square" type="button" id="minimap-toggle" aria-label="Minimap" aria-pressed="true" title="Minimap">
     <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M1 2h14v12h-14zM3 4v8h10v-8zM5 6h4v3h-4z"/></svg>
   </button>
@@ -476,6 +479,7 @@ const opening = (() => {
 <script type="module" src="edge/edge.js"></script>
 <script type="module" src="life/life.js"></script>
 <script type="module" src="weather.js"></script>
+<script type="module" src="ale-trail/ale-trail.js"></script>
 <script src="vendor/openseadragon-4.1.0.min.js" integrity="sha512-VKBuvrXdP1AXvfs+m4l3ZNZSI4PFJF0K0hGJJZ4RiNRkvFMO4IwFRHkoTc7xsdZhMgkLn+Ioq4elndAZicBcRQ=="></script>
 <script>
 // The Places strip: short names and centres in map pixels, from places/landmark-frames.json
@@ -495,6 +499,12 @@ const PLACES = [
   { name: "West Village", x: -90597, y: 30524 },
   { name: "Sunrise Lodge", x: -85094, y: 32379 },
   { name: "Pine Marten Lodge", x: -91703, y: 33172 },
+];
+
+// In the search box but not on the strip. The last Blockbuster has a small glowing sign
+// (life/scenes/last-video-store.json); it is only seen close up.
+const HIDDEN = [
+  { name: "Blockbuster", x: 2172, y: -2939, span: 450 },
 ];
 
 const $ = (id) => document.getElementById(id);
@@ -772,7 +782,7 @@ Promise.resolve(base === TILES ? LAYOUT : fetch(`${base}/tiles.json`).then((repl
   let settle;
   const settled = new Promise((done) => { settle = done; });
   setTimeout(() => settle(), 8000);
-  window.tinybend = { viewer, layout, settled, setSeason, setTheme, showSeason, SPLIT };
+  window.tinybend = { viewer, layout, settled, setSeason, setTheme, showSeason, SPLIT, toast };
   viewer.addOnceHandler("open", () => {
     if (root.dataset.mode === "live") applyLive(window.tinybendWeather?.boxes ?? null);
     else if (root.dataset.season === "winter") showSeason("winter");
@@ -934,10 +944,11 @@ Promise.resolve(base === TILES ? LAYOUT : fetch(`${base}/tiles.json`).then((repl
     }));
     box.setAttribute("aria-expanded", String(found.length > 0));
   };
-  const choose = (p) => { found = []; render(); input.value = p.name; input.blur(); goTo(p); };
+  const choose = (p) => { found = []; render(); input.value = p.name; input.blur(); goTo(p); p.onPick?.(); };
   input.addEventListener("input", () => {
     const q = input.value.trim().toLowerCase();
-    found = q ? PLACES.filter((p) => p.name.toLowerCase().includes(q)).slice(0, 8) : [];
+    // Places, then what other layers add (the Ale Trail's breweries), then a few not on the strip.
+    found = q ? [...PLACES, ...(window.tinybendSearch ?? []), ...HIDDEN].filter((p) => p.name.toLowerCase().includes(q)).slice(0, 8) : [];
     picked = found.length ? 0 : -1;
     render();
   });
