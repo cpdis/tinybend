@@ -332,3 +332,16 @@ Each entry covers the date, the plan step, what was tried, what failed and why, 
 - **Images.** In `writeup/images/life/`: `summer-pond.webp` (kayaks and paddleboards on Mirror Pond), `summer-wave.webp` (floaters and a surfer at the whitewater park), `winter-runs.webp` (chairs and skiers on Bachelor).
 
 **In plain words.** The map now has little people on it. In summer they float the river on inner tubes, paddle Mirror Pond, surf the wave and ride Phil's trails; in winter they ski Bachelor's runs, ride the chairlifts and kick along the Nordic trails. The routes come from OpenStreetMap, the heights from a US government elevation map of the bare ground, and every figure is a few pixels drawn by hand.
+
+## 2026-12-02: Live, the season that follows the weather
+
+- **Step.** The first part of "Live snow and weather" (PLAN.md). The season switch gets a third setting, Live, and it is the default.
+- **What it does.** Every 15 minutes the page asks a small server function, `/api/weather`, what the weather is at two points: downtown Bend and West Village on Bachelor. The function asks Open-Meteo, a free weather service that needs no key, for the snow depth and the current weather code, and the US aviation weather service for Bend's airport report (a *METAR*, the short coded weather report airports publish every hour). With 3 cm of snow or more, that box shows the winter map; with less, summer. Town and Bachelor decide separately, so on most winter days town is bare and Bachelor is white.
+- **Why a server function.** Vercel, which hosts the site, keeps the function's answer at its edge for 15 minutes, so however many people visit, the weather services are asked about four times an hour, and nothing a visitor does can make it cost anything.
+- **Clipping.** The winter map lies over the summer one as a second layer. Live clips that layer to the boxes that have snow, along a line through the empty gap between town and Bachelor. The figures follow the same split: skiers on Bachelor while town has runners.
+- **Falling weather.** Snow, rain and fog are drawn on one more transparent layer, only over the box where they are happening: whole-pixel flakes with a little shade under each so they show on snow, short rain streaks blown by the real wind, and a haze for fog.
+- **Not yet.** The in-between state (a dusting or a half melt, dithered pixel by pixel between the two maps), the relief chart's snowline, real satellite cloud and the night glow off snow.
+- **Cost.** $0.
+- **Images.** In `writeup/images/live/`: `live-bachelor.webp` (Bachelor snowing under the winter map while town is summer) and `live-whole.webp`, both from a test weather file.
+
+**In plain words.** The map now looks out of the window. If there is snow on the ground in town, town turns white; if it is snowing on the mountain, it snows on the mountain. The weather comes from free public services, asked a few times an hour, never by your browser directly.
