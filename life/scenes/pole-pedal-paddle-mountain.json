@@ -1,0 +1,47 @@
+{
+ "id": "pole-pedal-paddle-mountain",
+ "when": {
+  "season": "winter",
+  "dates": [
+   {
+    "month": 5,
+    "weekday": 6,
+    "nth": 3
+   }
+  ]
+ },
+ "credit": "Routes and places from OpenStreetMap (ODbL); heights from USGS 3DEP. The people are made up.",
+ "actors": [
+  {
+   "sprite": "skier",
+   "count": 30,
+   "motion": "run",
+   "speed": [
+    6,
+    10
+   ],
+   "pack": true,
+   "weave": [
+    3,
+    30
+   ],
+   "place": {
+    "path": "paths/run-160695433.geojson"
+   }
+  },
+  {
+   "sprite": "nordic-skier",
+   "count": 30,
+   "motion": "run",
+   "speed": [
+    3.5,
+    5
+   ],
+   "pack": true,
+   "place": {
+    "path": "paths/nordic-0.geojson"
+   }
+  }
+ ],
+ "generated": "life/event-scenes.js"
+}

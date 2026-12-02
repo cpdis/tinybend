@@ -1,0 +1,46 @@
+{
+ "id": "video-sign",
+ "grain": "sign",
+ "note": "12 x 7: a small glowing sign on a post outside a video rental shop, with a flicker. Drawn by hand.",
+ "tick": 0.35,
+ "minZoom": 0.45,
+ "frames": [
+  [
+   "gggggggggggg",
+   "gbbbbbbbbbbg",
+   "gbyyyyyyykbg",
+   "gbyykkyyyybg",
+   "gbbbbbbbbbbg",
+   ".....pp.....",
+   ".....pp....."
+  ],
+  [
+   "gggggggggggg",
+   "gbbbbbbbbbbg",
+   "gbyyyyyyykbg",
+   "gbyykkyyyybg",
+   "gbbbbbbbbbbg",
+   ".....pp.....",
+   ".....pp....."
+  ],
+  [
+   "gggggggggggg",
+   "gbbbbbbbbbbg",
+   "gbyyyyyyykbg",
+   "gbyykkyyyybg",
+   "gbbbbbbbbbbg",
+   ".....pp.....",
+   ".....pp....."
+  ],
+  [
+   "............",
+   ".bbbbbbbbbb.",
+   ".bzzzzzzzkb.",
+   ".bzzkkzzzzb.",
+   ".bbbbbbbbbb.",
+   ".....pp.....",
+   ".....pp....."
+  ]
+ ],
+ "colours": { "g": "#7fb2ff", "b": "#0b3a8c", "y": "#ffd21f", "z": "#a8871a", "k": "#0b3a8c", "p": "#3a3a40" }
+}

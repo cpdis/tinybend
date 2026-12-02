@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { checkScenes } from "../life/check-scenes.js";
 import { bakeScenes } from "../life/bake-scenes.js";
-import { makeScenes, active, place, progress } from "../site/life/scenes.js";
+import { makeScenes, active, onDate, place, progress } from "../site/life/scenes.js";
 
 const assert = (c, m) => { if (!c) throw new Error(m); };
 const FIXTURES = fileURLToPath(new URL("./fixtures/scenes", import.meta.url));
@@ -17,8 +17,26 @@ const SHIPPED = new URL("../site/life/scenes.json", import.meta.url);
 if (existsSync(SHIPPED)) {
   const shipped = JSON.parse(readFileSync(SHIPPED, "utf8"));
   assert(JSON.stringify(shipped) === JSON.stringify(bakeScenes()), "site/life/scenes.json is out of date: run node life/bake-scenes.js");
-  assert(shipped.scenes.every((s) => ["summer", "winter"].includes(s.when?.season)), "every shipped scene has a season");
+  assert(shipped.scenes.every((s) => ["summer", "winter", "any"].includes(s.when?.season)), "every shipped scene has a season");
+  // The calendar scenes come out on their days only (life/events.md).
+  const on = (id, year, month, date) => active(shipped.scenes.find((s) => s.id === id).when, { year, month, date, day: new Date(Date.UTC(year, month - 1, date)).getUTCDay(), hour: 10 }, { season: "summer" });
+  assert(on("pet-parade", 2026, 7, 4) && !on("pet-parade", 2026, 7, 5), "the pet parade is on the Fourth only");
+  assert(on("balloons-over-bend", 2026, 7, 24) && on("balloons-over-bend", 2026, 7, 26) && !on("balloons-over-bend", 2026, 7, 27), "balloons: 24 to 26 July 2026");
+  assert(on("balloons-over-bend", 2025, 7, 25) && !on("balloons-over-bend", 2025, 7, 24), "balloons: 25 to 27 July 2025");
+  assert(on("pole-pedal-paddle", 2026, 5, 16) && on("pole-pedal-paddle", 2025, 5, 17) && !on("pole-pedal-paddle", 2026, 5, 9), "PPP: the third Saturday in May");
+  assert(on("old-mill-lights", 2026, 12, 2) && on("old-mill-lights", 2027, 1, 1) && !on("old-mill-lights", 2026, 11, 1), "lights from late November into January");
+  assert(on("last-video-store", 2026, 3, 3), "the sign glows every day");
 }
+
+// Date rules, "any" season and Live boxes.
+const clockOn = (y, m, d) => ({ year: y, month: m, date: d, day: new Date(Date.UTC(y, m - 1, d)).getUTCDay(), hour: 12 });
+assert(onDate("12-25", clockOn(2026, 12, 25)) && !onDate("12-25", clockOn(2026, 12, 24)), "MM-DD");
+assert(onDate(["12-30", "01-02"], clockOn(2027, 1, 1)) && !onDate(["12-30", "01-02"], clockOn(2027, 1, 3)), "a run of days across New Year");
+assert(onDate({ month: 11, weekday: 4, nth: 4 }, clockOn(2026, 11, 26)) && !onDate({ month: 11, weekday: 4, nth: 4 }, clockOn(2026, 11, 19)), "the fourth Thursday in November");
+assert(active({ season: "any" }, clockOn(2026, 1, 1), { season: "winter" }) && active({ season: "any" }, clockOn(2026, 1, 1), { season: "summer" }), "any: either season");
+assert(active({ season: "any" }, clockOn(2026, 1, 1), { season: "summer", boxes: { town: "summer", bachelor: "winter" } }, "town"), "any: on town's canvas in Live");
+assert(!active({ season: "any" }, clockOn(2026, 1, 1), { season: "winter", boxes: { town: "summer", bachelor: "winter" } }, "town"), "any: but drawn once, not on both");
+assert(!active({ season: "any", dates: ["07-04"] }, clockOn(2026, 1, 1), { season: "summer" }) && active({ season: "any", dates: ["07-04"] }, clockOn(2026, 1, 1), { season: "summer", always: true }), "?life=all shows a calendar scene on any day");
 
 const checked = checkScenes(FIXTURES);
 assert(checked.errors.length === 0, `fixture has problems: ${checked.errors.join("; ")}`);
@@ -78,4 +96,7 @@ refuses("unknown sprite", (s) => { s.actors[0].sprite = ["runner", "dragon"]; },
 refuses("no height", (s) => { s.actors[4].place.points = [[44.059, -121.317]]; }, "ground height");
 refuses("back off a sled", (s) => { s.actors[0].back = 0.5; }, '"back"');
 refuses("too many", (s) => { s.actors[0].count = 500; }, '"count"');
+refuses("a bad date", (s) => { s.when.dates = ["13-40"]; }, '"when.dates"');
+refuses("pace off a walk", (s) => { s.actors[0].pace = 0.5; }, '"pace"');
+refuses("a person in the sky", (s) => { s.actors[4].place.lift = 200; }, '"place.lift"');
 console.log("scenes: ok");
