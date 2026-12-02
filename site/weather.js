@@ -7,6 +7,8 @@
 // haze over town. The title card says the weather.
 //
 // ?weather=<url> reads another file instead (on this computer only, for tests and previews).
+// ?aqi=, ?flow= (cfs at Benham Falls) and ?temp= (°F in town) replace those readings anywhere,
+// for previews of smoke and the river (site/live/sky.js); they change only this visitor's page.
 const params = new URLSearchParams(location.search);
 const local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const SOURCE = local && params.get("weather") ? params.get("weather") : "/api/weather";
@@ -17,7 +19,22 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)");
 const state = { boxes: null, report: null };
 window.tinybendWeather = state;
 
+import { aqiWord } from "./live/rules.js";
+
 const WORDS = { snow: "snowing", rain: "raining", fog: "foggy" };
+const OVERRIDE = { aqi: Number(params.get("aqi")), flow: Number(params.get("flow")), temp: Number(params.get("temp")) };
+function override(report) {
+  if (params.has("aqi") && Number.isFinite(OVERRIDE.aqi)) report.air = { aqi: OVERRIDE.aqi, pm25: null, source: "preview" };
+  if (params.has("flow") && Number.isFinite(OVERRIDE.flow)) report.river = { ...(report.river ?? {}), cfs: OVERRIDE.flow };
+  if (params.has("temp") && Number.isFinite(OVERRIDE.temp)) report.town.tempF = OVERRIDE.temp;
+}
+/** The whole line: each box, then the river and the air when they are news. */
+function sentence(report) {
+  const parts = [`Town ${describe(report.town)}`, `Bachelor ${describe(report.bachelor)}`];
+  if (Number.isFinite(report.river?.cfs)) parts.push(`Deschutes ${Math.round(report.river.cfs).toLocaleString("en-US")} cfs`);
+  if (report.air?.aqi > 100) parts.push(`${aqiWord(report.air.aqi)} (AQI ${Math.round(report.air.aqi)})`);
+  return parts.join(" · ");
+}
 function describe(box) {
   if (!box) return "";
   const parts = [];
@@ -32,13 +49,14 @@ async function refresh() {
     const reply = await fetch(SOURCE, { cache: "no-cache" });
     const report = reply.ok ? await reply.json() : null;
     if (!report?.town || !report?.bachelor) return;
+    override(report);
     state.report = report;
     state.boxes = { town: report.town.season, bachelor: report.bachelor.season };
     if (report.metar?.fog && !report.town.falling) report.town.falling = "fog";
     dispatchEvent(new CustomEvent("tinybend:weather", { detail: state }));
     const line = document.getElementById("weather-line");
     if (line) {
-      line.textContent = root.dataset.mode === "live" ? `Town ${describe(report.town)} · Bachelor ${describe(report.bachelor)}` : "";
+      line.textContent = root.dataset.mode === "live" ? sentence(report) : "";
       line.title = report.credit ?? "";
     }
   } catch {}
@@ -125,4 +143,4 @@ else addEventListener("tinybend:ready", () => start(window.tinybend), { once: tr
 refresh();
 setInterval(refresh, EVERY);
 // The line in the title card says the weather only in Live.
-new MutationObserver(() => { const line = document.getElementById("weather-line"); if (line && state.report) line.textContent = root.dataset.mode === "live" ? `Town ${describe(state.report.town)} · Bachelor ${describe(state.report.bachelor)}` : ""; }).observe(root, { attributes: true, attributeFilter: ["data-mode"] });
+new MutationObserver(() => { const line = document.getElementById("weather-line"); if (line && state.report) line.textContent = root.dataset.mode === "live" ? sentence(state.report) : ""; }).observe(root, { attributes: true, attributeFilter: ["data-mode"] });

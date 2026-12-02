@@ -121,14 +121,23 @@ export function makeScenes(data) {
   return {
     get count() { return scenes.length; },
     list: () => scenes.map((s) => ({ id: s.id, season: s.when?.season ?? "both", figures: s.actors.reduce((n, a) => n + a.figures.length, 0), credit: s.credit })),
-    /** Draws the scenes that are on. env: { season, always, on }. Returns the number of figures drawn. */
+    /**
+     * Draws the scenes that are on. env: { season, always, on, share }. share (Live only,
+     * site/live/rules.js) maps a scene id to the part of its people that are out, 0 to 1.
+     * Returns the number of figures drawn.
+     */
     draw(ctx, view, clock, env) {
       if (!scenes.length || env.on === false) return 0;
       const t = clock.hour * 3600, items = [];
       for (const scene of scenes) {
         if (!active(scene.when, clock, env, scene.box)) continue;
+        const share = env.always ? 1 : env.share?.[scene.id] ?? 1;
+        if (!(share > 0)) continue;
         for (const actor of scene.actors) {
-          for (const one of actor.figures) {
+          // Figures start at random points, so the first n of them are as good a crowd as all.
+          const out = share >= 1 ? actor.figures.length : Math.ceil(actor.figures.length * share);
+          for (let k = 0; k < out; k++) {
+            const one = actor.figures[k];
             const sprite = one.sprite;
             if (view.z < (sprite.minZoom ?? 0.3) * (view.dpr ?? 1)) continue;
             const at = place(actor, one, t);

@@ -124,7 +124,9 @@ async function start({ viewer, layout, settled }) {
         unit: (kind) => Math.max(1, Math.round(z * (GRAIN[kind] ?? 2.2))),
         onScreen(cx, cy, margin = 50) { const sx = this.x(cx), sy = this.y(cy); return sx > -margin && sy > -margin && sx < this.w + margin && sy < this.h + margin; },
       };
-      c.shown = scenes.draw(ctx, view, clock, { season: name, boxes, always: state.always, on: true });
+      // Live: the river, the heat and the smoke decide how many are out (site/live/sky.js).
+      const share = root.dataset.mode === "live" ? window.tinybendLive?.share : null;
+      c.shown = scenes.draw(ctx, view, clock, { season: name, boxes, always: state.always, on: true, share });
     }
   }
   requestAnimationFrame(frame);
