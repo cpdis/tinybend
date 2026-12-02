@@ -32,7 +32,7 @@ export function bakeScenes(folder) {
     actors: scene.actors.map((a) => {
       for (const name of [].concat(a.sprite)) used[name] = sprites[name];
       const out = { sprite: a.sprite, count: a.count, motion: a.motion };
-      for (const key of ["speed", "spread", "pack", "against", "back", "weave", "even"]) if (a[key] !== undefined) out[key] = a[key];
+      for (const key of ["speed", "spread", "pack", "against", "back", "weave", "even", "lift", "run"]) if (a[key] !== undefined) out[key] = a[key];
       const moving = a.kind === "path" || a.kind === "loop";
       const line = moving ? resample(a.at, 10) : a.at.map(([lat, lon, h]) => [lat, lon, 0, h]);
       out.pts = line.flatMap(([lat, lon, metres, h]) => { const c = project(lat, lon, h + a.lift); return [round1(c.x), round1(c.y), round1(metres)]; });

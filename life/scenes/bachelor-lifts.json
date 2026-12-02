@@ -16,7 +16,8 @@
    ],
    "place": {
     "path": "paths/lift-40016027-up.geojson"
-   }
+   },
+   "lift": "Summit Express"
   },
   {
    "sprite": "chair-empty",
@@ -29,7 +30,8 @@
    ],
    "place": {
     "path": "paths/lift-40016027-down.geojson"
-   }
+   },
+   "lift": "Summit Express"
   },
   {
    "sprite": "chair",
@@ -42,7 +44,8 @@
    ],
    "place": {
     "path": "paths/lift-40016031-up.geojson"
-   }
+   },
+   "lift": "Sunrise Express"
   },
   {
    "sprite": "chair-empty",
@@ -55,7 +58,8 @@
    ],
    "place": {
     "path": "paths/lift-40016031-down.geojson"
-   }
+   },
+   "lift": "Sunrise Express"
   },
   {
    "sprite": "chair",
@@ -68,7 +72,8 @@
    ],
    "place": {
     "path": "paths/lift-40016034-up.geojson"
-   }
+   },
+   "lift": "Pine Marten Express"
   },
   {
    "sprite": "chair-empty",
@@ -81,7 +86,8 @@
    ],
    "place": {
     "path": "paths/lift-40016034-down.geojson"
-   }
+   },
+   "lift": "Pine Marten Express"
   },
   {
    "sprite": "chair",
@@ -94,7 +100,8 @@
    ],
    "place": {
     "path": "paths/lift-40016036-up.geojson"
-   }
+   },
+   "lift": "Northwest Express"
   },
   {
    "sprite": "chair-empty",
@@ -107,7 +114,8 @@
    ],
    "place": {
     "path": "paths/lift-40016036-down.geojson"
-   }
+   },
+   "lift": "Northwest Express"
   },
   {
    "sprite": "chair",
@@ -120,7 +128,8 @@
    ],
    "place": {
     "path": "paths/lift-40016037-up.geojson"
-   }
+   },
+   "lift": "Outback Express"
   },
   {
    "sprite": "chair-empty",
@@ -133,7 +142,8 @@
    ],
    "place": {
     "path": "paths/lift-40016037-down.geojson"
-   }
+   },
+   "lift": "Outback Express"
   },
   {
    "sprite": "chair",
@@ -146,7 +156,8 @@
    ],
    "place": {
     "path": "paths/lift-40016463-up.geojson"
-   }
+   },
+   "lift": "Skyliner Express"
   },
   {
    "sprite": "chair-empty",
@@ -159,7 +170,8 @@
    ],
    "place": {
     "path": "paths/lift-40016463-down.geojson"
-   }
+   },
+   "lift": "Skyliner Express"
   },
   {
    "sprite": "chair",
@@ -172,7 +184,8 @@
    ],
    "place": {
     "path": "paths/lift-40016465-up.geojson"
-   }
+   },
+   "lift": "Little Pine"
   },
   {
    "sprite": "chair-empty",
@@ -185,7 +198,8 @@
    ],
    "place": {
     "path": "paths/lift-40016465-down.geojson"
-   }
+   },
+   "lift": "Little Pine"
   },
   {
    "sprite": "chair",
@@ -198,7 +212,8 @@
    ],
    "place": {
     "path": "paths/lift-134866490-up.geojson"
-   }
+   },
+   "lift": "Red Chair"
   },
   {
    "sprite": "chair-empty",
@@ -211,7 +226,8 @@
    ],
    "place": {
     "path": "paths/lift-134866490-down.geojson"
-   }
+   },
+   "lift": "Red Chair"
   },
   {
    "sprite": "chair",
@@ -224,7 +240,8 @@
    ],
    "place": {
     "path": "paths/lift-134866491-up.geojson"
-   }
+   },
+   "lift": "Alpenglow"
   },
   {
    "sprite": "chair-empty",
@@ -237,7 +254,8 @@
    ],
    "place": {
     "path": "paths/lift-134866491-down.geojson"
-   }
+   },
+   "lift": "Alpenglow"
   },
   {
    "sprite": "chair",
@@ -250,7 +268,8 @@
    ],
    "place": {
     "path": "paths/lift-134866492-up.geojson"
-   }
+   },
+   "lift": "Rainbow Chair"
   },
   {
    "sprite": "chair-empty",
@@ -263,7 +282,8 @@
    ],
    "place": {
     "path": "paths/lift-134866492-down.geojson"
-   }
+   },
+   "lift": "Rainbow Chair"
   },
   {
    "sprite": "chair",
@@ -276,7 +296,8 @@
    ],
    "place": {
     "path": "paths/lift-551301328-up.geojson"
-   }
+   },
+   "lift": "Cloudchaser"
   },
   {
    "sprite": "chair-empty",
@@ -289,7 +310,8 @@
    ],
    "place": {
     "path": "paths/lift-551301328-down.geojson"
-   }
+   },
+   "lift": "Cloudchaser"
   },
   {
    "sprite": "chair",
@@ -302,7 +324,8 @@
    ],
    "place": {
     "path": "paths/lift-910655535-up.geojson"
-   }
+   },
+   "lift": "Early Riser"
   },
   {
    "sprite": "chair-empty",
@@ -315,7 +338,8 @@
    ],
    "place": {
     "path": "paths/lift-910655535-down.geojson"
-   }
+   },
+   "lift": "Early Riser"
   }
  ],
  "generated": "life/osm-scenes.js"
