@@ -24,7 +24,8 @@
    ],
    "place": {
     "path": "paths/run-163902395.geojson"
-   }
+   },
+   "run": "Devil's Backbone"
   },
   {
    "sprite": [
@@ -45,7 +46,8 @@
    ],
    "place": {
     "path": "paths/run-163902396.geojson"
-   }
+   },
+   "run": "Bushwacker"
   },
   {
    "sprite": [
@@ -66,7 +68,8 @@
    ],
    "place": {
     "path": "paths/run-163902402.geojson"
-   }
+   },
+   "run": "Sparks Lake Run"
   },
   {
    "sprite": [
@@ -87,7 +90,8 @@
    ],
    "place": {
     "path": "paths/run-163902406.geojson"
-   }
+   },
+   "run": "Huckleberry Picker"
   },
   {
    "sprite": [
@@ -108,7 +112,8 @@
    ],
    "place": {
     "path": "paths/run-163902407.geojson"
-   }
+   },
+   "run": "Snapshot Alley"
   },
   {
    "sprite": [
@@ -129,7 +134,8 @@
    ],
    "place": {
     "path": "paths/run-163902410.geojson"
-   }
+   },
+   "run": "Shorty"
   },
   {
    "sprite": [
@@ -150,7 +156,8 @@
    ],
    "place": {
     "path": "paths/run-163902411.geojson"
-   }
+   },
+   "run": "Downunder West"
   },
   {
    "sprite": [
@@ -171,7 +178,8 @@
    ],
    "place": {
     "path": "paths/run-163902416.geojson"
-   }
+   },
+   "run": "Brookie's Run"
   },
   {
    "sprite": [
@@ -192,7 +200,8 @@
    ],
    "place": {
     "path": "paths/run-163902417.geojson"
-   }
+   },
+   "run": "Osprey Way"
   },
   {
    "sprite": [
@@ -213,7 +222,8 @@
    ],
    "place": {
     "path": "paths/run-209483172.geojson"
-   }
+   },
+   "run": "Atkeson's Zoom"
   },
   {
    "sprite": [
@@ -234,7 +244,8 @@
    ],
    "place": {
     "path": "paths/run-209712006.geojson"
-   }
+   },
+   "run": "Boomerang"
   },
   {
    "sprite": [
@@ -255,7 +266,8 @@
    ],
    "place": {
     "path": "paths/run-219484677.geojson"
-   }
+   },
+   "run": "Red Liftline"
   },
   {
    "sprite": [
@@ -276,7 +288,8 @@
    ],
    "place": {
     "path": "paths/run-341109680.geojson"
-   }
+   },
+   "run": "Little Canyon"
   },
   {
    "sprite": [
@@ -297,7 +310,8 @@
    ],
    "place": {
     "path": "paths/run-341109681.geojson"
-   }
+   },
+   "run": "Canyon"
   },
   {
    "sprite": [
@@ -318,7 +332,8 @@
    ],
    "place": {
     "path": "paths/run-341109682.geojson"
-   }
+   },
+   "run": "Grotto"
   },
   {
    "sprite": [
@@ -339,7 +354,8 @@
    ],
    "place": {
     "path": "paths/run-341109683.geojson"
-   }
+   },
+   "run": "Tippy Toe"
   },
   {
    "sprite": [
@@ -360,7 +376,8 @@
    ],
    "place": {
     "path": "paths/run-766516487.geojson"
-   }
+   },
+   "run": "West Catchline"
   },
   {
    "sprite": [
@@ -381,7 +398,8 @@
    ],
    "place": {
     "path": "paths/run-775110284.geojson"
-   }
+   },
+   "run": "Wallaby"
   },
   {
    "sprite": [
@@ -402,7 +420,8 @@
    ],
    "place": {
     "path": "paths/run-775110285.geojson"
-   }
+   },
+   "run": "Old Outback"
   },
   {
    "sprite": [
@@ -423,7 +442,8 @@
    ],
    "place": {
     "path": "paths/run-775110301.geojson"
-   }
+   },
+   "run": "East Catchline"
   },
   {
    "sprite": [
@@ -444,7 +464,8 @@
    ],
    "place": {
     "path": "paths/run-775110302.geojson"
-   }
+   },
+   "run": "Sunrise Getback"
   },
   {
    "sprite": [
@@ -465,7 +486,8 @@
    ],
    "place": {
     "path": "paths/run-775110303.geojson"
-   }
+   },
+   "run": "East Catchline"
   },
   {
    "sprite": [
@@ -486,7 +508,8 @@
    ],
    "place": {
     "path": "paths/run-1305477684.geojson"
-   }
+   },
+   "run": "Sparks Lake Run"
   },
   {
    "sprite": [
@@ -507,7 +530,8 @@
    ],
    "place": {
     "path": "paths/run-1305626015.geojson"
-   }
+   },
+   "run": "Snapshot Bowl"
   },
   {
    "sprite": [
@@ -528,7 +552,8 @@
    ],
    "place": {
     "path": "paths/run-1305626016.geojson"
-   }
+   },
+   "run": "Devil's East"
   },
   {
    "sprite": [
@@ -549,7 +574,8 @@
    ],
    "place": {
     "path": "paths/run-1305626017.geojson"
-   }
+   },
+   "run": "Devil's West"
   },
   {
    "sprite": [
@@ -570,7 +596,8 @@
    ],
    "place": {
     "path": "paths/run-1436863803.geojson"
-   }
+   },
+   "run": "Turkey Bowl"
   },
   {
    "sprite": [
@@ -591,7 +618,8 @@
    ],
    "place": {
     "path": "paths/run-1436863806.geojson"
-   }
+   },
+   "run": "Modo"
   },
   {
    "sprite": [
@@ -612,7 +640,8 @@
    ],
    "place": {
     "path": "paths/run-1436863807.geojson"
-   }
+   },
+   "run": "Triple Nipple"
   }
  ],
  "generated": "life/osm-scenes.js"

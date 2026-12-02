@@ -69,5 +69,5 @@ const top = project(43.9792, -121.6886, 2764);
 assert.ok(top.x > meta.x && top.x < meta.x + meta.width * meta.cell && top.y > meta.y && top.y < meta.y + meta.height * meta.cell, "the summit is on the light map");
 const html = readFileSync(new URL("../site/index.html", import.meta.url), "utf8");
 assert.ok(html.includes('src="live/sky.js"'), "the sky is on the page");
-assert.ok(html.includes("canvas:not(.edge):not(.sky)"), "dark mode does not dim the sky twice");
+assert.ok(/canvas:not\([^)]*\.sky[^)]*\) \{ filter/.test(html), "dark mode does not dim the sky twice");
 console.log("live: ok");

@@ -122,9 +122,10 @@ export function makeScenes(data) {
     get count() { return scenes.length; },
     list: () => scenes.map((s) => ({ id: s.id, season: s.when?.season ?? "both", figures: s.actors.reduce((n, a) => n + a.figures.length, 0), credit: s.credit })),
     /**
-     * Draws the scenes that are on. env: { season, always, on, share }. share (Live only,
-     * site/live/rules.js) maps a scene id to the part of its people that are out, 0 to 1.
-     * Returns the number of figures drawn.
+     * Draws the scenes that are on. env: { season, always, on, live, share }. Returns the number of
+     * figures drawn. live, when the resort's report is in, says which lifts stand still (`stopped`)
+     * and which runs have nobody on them (`empty`), by the actor's `lift` or `run` name. share (Live
+     * only, site/live/rules.js) maps a scene id to the part of its people that are out, 0 to 1.
      */
     draw(ctx, view, clock, env) {
       if (!scenes.length || env.on === false) return 0;
@@ -134,13 +135,15 @@ export function makeScenes(data) {
         const share = env.always ? 1 : env.share?.[scene.id] ?? 1;
         if (!(share > 0)) continue;
         for (const actor of scene.actors) {
+          if (env.live?.empty(actor)) continue;
+          const at_t = env.live?.stopped(actor) ? 0 : t; // A stopped lift's chairs hang where they are.
           // Figures start at random points, so the first n of them are as good a crowd as all.
           const out = share >= 1 ? actor.figures.length : Math.ceil(actor.figures.length * share);
           for (let k = 0; k < out; k++) {
             const one = actor.figures[k];
             const sprite = one.sprite;
             if (view.z < (sprite.minZoom ?? 0.3) * (view.dpr ?? 1)) continue;
-            const at = place(actor, one, t);
+            const at = place(actor, one, at_t);
             if (!view.onScreen(at.x, at.y, 30)) continue;
             // A sled goes down on its own frames and comes back up on the walking ones, if it has them.
             const frames = at.down === false && sprite.back ? sprite.back : sprite.frames;
