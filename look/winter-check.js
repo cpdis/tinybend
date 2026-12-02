@@ -43,12 +43,12 @@ const SHADE_FLOOR = 95; // Snow in the wb look's blue shadow goes down to about 
  * the shade rule cut those failures from 69 to 10 while summer tiles (blue-violet shadows on
  * dark ground and green) still scored 0.00 to 0.08 snow.
  */
-export function isSnow(r, g, b) {
+export function isSnow(r, g, b, shade = true) {
   const max = Math.max(r, g, b);
   const min = Math.min(r, g, b);
   const light = 0.2126 * r + 0.7152 * g + 0.0722 * b;
   if (light >= 165) return max - min < 0.18 * max || (b >= r && b >= g);
-  return light >= SHADE_FLOOR && b >= r + 8 && b >= g + 4 && r <= g + 6; // Blue, not violet.
+  return shade && light >= SHADE_FLOOR && b >= r + 8 && b >= g + 4 && r <= g + 6; // Blue, not violet.
 }
 
 /**
@@ -76,7 +76,9 @@ export async function judgeWinter(summerInput, winterInput, kinds = null) {
   const open = land.filter((i) => !summerCanopy(i));
   const snow = share(open.length >= n * 0.1 ? open : land, (i) => isSnow(...at(i)));
   const riverLight = river.length ? river.reduce((s, i) => s + light(i), 0) / river.length : null;
-  const roadSnow = share(roads, (i) => isSnow(...at(i)));
+  // Ploughed asphalt is drawn wet and blue-grey, the colour of snow in shade, so roads count
+  // only light snow (the 2026-12-02 rerun without this flagged 827 roads instead of 119).
+  const roadSnow = share(roads, (i) => isSnow(...at(i), false));
   // Canopy kept: forest buried under snow scores high on snow, so it is caught here instead.
   // Conifer crowns are dark green in summer and must stay dark in winter.
   const canopyCells = all.filter((i) => { const [r, g, b] = at(i, summerCells); return g > r && g > b && lightOf(r, g, b) < 110; });

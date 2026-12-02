@@ -128,7 +128,11 @@ const paleCell = (i) => {
   const p = ((r * CELL + 4) * width + c * CELL + 4) * 3;
   return 0.2126 * drawing[p] + 0.7152 * drawing[p + 1] + 0.0722 * drawing[p + 2] > WINTER_PALE;
 };
-const flat = open.map((o, i) => (o && (!nearObject[i] || (winter && paleCell(i))) ? 1 : 0));
+// A narrow river is all shore: with SHORE cells kept on each bank, nothing in the middle is
+// left to repaint, and where the model drew it white it stayed white (13 winter-v1 tiles,
+// 2026-12-02). So in winter, pale cells are repainted up to one cell from the bank.
+const nearBank = winter ? grow(land, 1) : null;
+const flat = open.map((o, i) => ((o && (!nearObject[i] || (winter && paleCell(i)))) || (winter && water[i] && !nearBank[i] && paleCell(i)) ? 1 : 0));
 
 // 5. The water's tone follows the render, not the model. The render's water changes smoothly
 // with depth and never in window-sized patches. So blur the render, round its brightness to
