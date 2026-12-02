@@ -268,6 +268,20 @@ Each entry covers the date, the plan step, what was tried, what failed and why, 
 
 **In plain words.** To teach a model to paint snow, we need examples: a summer picture next to the same picture after a snowstorm. Google's image model made 219 of them from our finished summer map. Town looked right the first time. On the mountain, told that deep snow buries small things, it buried whole forests, so we rewrote that one sentence and redrew the bad ones. That fixed most of them, and we left the last six out. The winter model now has 212 good examples.
 
+## 2026-12-01: the winter pilot LoRA
+
+- **Step.** Winter step 3: train the winter model, which takes a summer drawing and paints snow on it.
+- **Terms.**
+  - **Control and target.** Each training pair is a summer crop of the finished map (the control) and Gemini's winter repaint of it (the target). The model learns the change from one to the other.
+  - **Caption.** A fixed sentence, "repaint the image as <winter bend pixel art>", with a made-up token the LoRA ties the winter style to.
+- **Run.** `modal_app/train.py` on one H100: FLUX.2 klein 4B, rank 32, 2,000 steps on the 212 winter pairs, a sample of 7 held-out frames every 250 steps. 25.8 minutes, $1.74.
+- **What the checkpoints show.** Every step keeps the summer drawing's outlines, so the toggle can line up. From 250 to 1,750 the river near Mirror Pond is often painted white. At 2,000 the forest stands with snow on the crowns, car parks and main roads are ploughed grey, the creek and most of the river stay dark. At every step the pond's still stretch reads as frozen, and at 2,000 a road in Shevlin Park keeps a bare brown strip.
+- **Pick.** Step 2,000, copied whole to `/loras/winter-v1-s0-2000/`. The pond is left to the winter water repaint (step 5), which paints open water by map data, not by what the model drew.
+- **Cost.** $1.74 on Modal (`runs/ledger.tsv`).
+- **Images.** `writeup/images/winter-pilot/winter-v1-s0.webp` (7 frames by checkpoint) and `frames/` (one larger sheet per frame).
+
+**In plain words.** We trained a second small add-on, this time to turn a summer drawing into a winter one, from 212 before-and-after examples. It took 26 minutes on a rented GPU for under two dollars. The last saved copy drew snow best and kept every road and roof where summer had it. It still freezes one pond that stays open in real life, and a later step fixes that from map data.
+
 ## 2026-12-01: the winter map
 
 - **Step.** Winter step 4: repaint the whole summer map as winter with the winter LoRA, area by area, the same way summer was drawn.

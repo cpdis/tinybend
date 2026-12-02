@@ -13,6 +13,10 @@
 //    that differ), the same tests the teacher drawings passed. Tiles on the map's edge are part
 //    black, which those tests would misread, so they are counted and left to the eye.
 //
+// Winter: --against <summer-drawn-folder> judges each tile against the published summer tile it
+// repaints, with look/winter-check.js (outlines, snow on land, river dark, ploughed roads clear,
+// forest standing), instead of against the render.
+//
 // Writes <out>/tile-check.tsv (one row per judged tile), <out>/summary.json and, when any tile
 // fails, <out>/flagged.webp: the worst failures, each as its render beside its drawing, for a
 // person to decide which areas, if any, need a patch redraw.
@@ -20,6 +24,8 @@ import { createRequire } from "node:module";
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { judge } from "./check.js";
+import { groundKinds, judgeWinter } from "./winter-check.js";
+import { demSurface } from "./surface.js";
 
 const sharp = createRequire(new URL("../render/", import.meta.url))("sharp");
 
@@ -27,7 +33,10 @@ const BIG = { limitInputPixels: false };
 const SHEET_MAX = 60; // Failures shown on the contact sheet.
 const THUMB = 256; // Size of each picture on it.
 
-const [sheetsFolder, drawnFolder, tilesFolder, outFolder] = process.argv.slice(2);
+const args = process.argv.slice(2);
+const against = args.includes("--against") ? args.splice(args.indexOf("--against"), 2)[1] : null;
+const [sheetsFolder, drawnFolder, tilesFolder, outFolder] = args;
+const surface = against ? await demSurface() : null;
 const index = JSON.parse(readFileSync(join(sheetsFolder, "index.json"), "utf8"));
 const layout = JSON.parse(readFileSync(join(tilesFolder, "tiles.json"), "utf8"));
 const TILE = layout.tile;
@@ -37,7 +46,11 @@ mkdirSync(outFolder, { recursive: true });
 
 const problems = []; // Structural faults, as sentences.
 const expected = new Set(); // "col,row" of every full-size tile the mask calls for.
-const rows = ["col\trow\tx\ty\trender green\tdrawing green\tkept\tgained\tlayout\tinvented\terased\tmismatch\tverdict"];
+const rows = [
+  against
+    ? "col\trow\tx\ty\tsnow\triver light\troad snow\tcanopy\tinvented\terased\tmismatch\tverdict"
+    : "col\trow\tx\ty\trender green\tdrawing green\tkept\tgained\tlayout\tinvented\terased\tmismatch\tverdict",
+];
 const failed = [];
 let edge = 0;
 
@@ -46,7 +59,8 @@ for (const [sheetCol, sheetRow] of index.sheets) {
   const inner = { left: index.margin, top: index.margin, width: index.sheet, height: index.sheet };
   const size = { width: index.sheet, height: index.sheet };
   const mask = await sharp(join(sheetsFolder, `${name}.mask.png`), BIG).extractChannel(0).extract(inner).raw().toBuffer();
-  const render = await sharp(join(sheetsFolder, `${name}.render.png`), BIG).removeAlpha().extract(inner).raw().toBuffer();
+  // What each tile is judged against: the render, or in winter the summer drawing.
+  const render = await sharp(against ? join(against, `${name}.png`) : join(sheetsFolder, `${name}.render.png`), BIG).removeAlpha().extract(inner).raw().toBuffer();
   const drawing = await sharp(join(drawnFolder, `${name}.png`), BIG).removeAlpha().extract(inner).raw().toBuffer();
   /** One tile of a sheet's raw pixels, as a PNG for check.js. */
   const cut = (pixels, c, r) =>
@@ -74,10 +88,16 @@ for (const [sheetCol, sheetRow] of index.sheets) {
         edge++;
         continue;
       }
-      const j = await judge(await cut(render, c, r), await cut(drawing, c, r));
       const [x, y] = [layout.x + col * TILE, layout.y + row * TILE];
+      const f = (v) => (v === null ? "-" : v.toFixed(2));
+      const j = against
+        ? await judgeWinter(await cut(render, c, r), await cut(drawing, c, r), await groundKinds({ x, y, size: TILE }, surface))
+        : await judge(await cut(render, c, r), await cut(drawing, c, r));
       const verdict = j.faults.join(", ") || "ok";
-      rows.push([col, row, x, y, j.renderGreen.toFixed(2), j.drawingGreen.toFixed(2), j.kept.toFixed(2), j.gained.toFixed(2), j.match.toFixed(2), j.outline.invented, j.outline.erased, j.outline.mismatch, verdict].join("\t"));
+      const scores = against
+        ? [f(j.snow), j.riverLight === null ? "-" : j.riverLight.toFixed(0), f(j.roadSnow), f(j.canopy)]
+        : [j.renderGreen.toFixed(2), j.drawingGreen.toFixed(2), j.kept.toFixed(2), j.gained.toFixed(2), j.match.toFixed(2)];
+      rows.push([col, row, x, y, ...scores, j.outline.invented, j.outline.erased, j.outline.mismatch, verdict].join("\t"));
       if (j.faults.length) {
         const badCells = j.outline.invented + j.outline.erased + j.outline.mismatch;
         failed.push({ col, row, x, y, faults: j.faults, score: j.faults.length * 100 + badCells, render: await cut(render, c, r), drawing: await cut(drawing, c, r) });
