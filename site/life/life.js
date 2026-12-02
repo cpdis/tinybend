@@ -112,8 +112,10 @@ async function start({ viewer, layout, settled }) {
     last = now;
     const dpr = window.devicePixelRatio || 1;
     const w = viewer.canvas.clientWidth, h = viewer.canvas.clientHeight;
-    const a = viewer.viewport.imageToViewerElementCoordinates(new OpenSeadragon.Point(0, 0));
-    const b = viewer.viewport.imageToViewerElementCoordinates(new OpenSeadragon.Point(1000, 0));
+    // The first image's own transform: the viewport's warns on every call once winter lies over it.
+    const item = viewer.world.getItemAt(0);
+    const a = item.imageToViewerElementCoordinates(new OpenSeadragon.Point(0, 0));
+    const b = item.imageToViewerElementCoordinates(new OpenSeadragon.Point(1000, 0));
     const z = ((b.x - a.x) / 1000) * dpr; // Device pixels per map pixel.
     window.tinybendLife.lastZ = z / dpr;
     const ax = a.x * dpr, ay = a.y * dpr;
