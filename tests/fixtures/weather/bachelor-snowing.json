@@ -1,0 +1,5 @@
+{"at":"2026-12-02T11:00:00Z","ok":true,
+ "town":{"snowDepth":0,"season":"summer","code":61,"falling":"rain","intensity":0.35,"tempF":38,"cloud":90,"wind":6,"day":true},
+ "bachelor":{"snowDepth":1.4,"season":"winter","code":73,"falling":"snow","intensity":0.65,"tempF":21,"cloud":100,"wind":14,"day":true},
+ "metar":{"station":"KBDN","raw":"KBDN 021053Z 18006KT 10SM -RA OVC035 03/01 A3002","fog":false},
+ "credit":"Weather: Open-Meteo (CC BY 4.0) and NOAA aviationweather.gov"}
