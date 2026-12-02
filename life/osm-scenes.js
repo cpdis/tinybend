@@ -65,6 +65,7 @@ function chain(list) {
 
 /** A point every `step` metres along a line, each with its ground height. */
 function densify(line, step, ground, lift = 0) {
+  step = Math.max(step, lengthOf(line) / 1800); // The checker's cap is 2,000 points a path.
   const out = [];
   for (let i = 1; i < line.length; i++) {
     const [a, b] = [line[i - 1], line[i]], n = Math.max(1, Math.ceil(metresBetween(a, b) / step));
@@ -185,7 +186,8 @@ export async function osmScenes(osmFolder = join(HERE, "out/osm")) {
     const pts = e?.geometry ?? e?.members?.flatMap((m) => m.geometry ?? []);
     return pts?.length ? centroid(pts.map((g) => [g.lat, g.lon])) : null;
   };
-  const riverbend = park("Riverbend Park"), drake = park("Drake Park");
+  // Riverbend Park's polygon may be missing or named otherwise; its put-in is on the west bank by the footbridge.
+  const riverbend = park("Riverbend Park") ?? park("Riverbend Community Park") ?? [44.0453, -121.3224], drake = park("Drake Park") ?? [44.0595, -121.3185];
   const river = chain(city.filter((w) => w.tags.waterway === "river" && /deschutes/i.test(w.tags.name ?? "")))[0];
   if (river && riverbend && drake) {
     // OSM draws a river's ways downstream; the Deschutes runs north through town.
