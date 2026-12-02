@@ -12,8 +12,10 @@ import { createRequire } from "node:module";
 const sharp = createRequire(new URL("../render/", import.meta.url))("sharp");
 
 const GRID = 256; // Both images are compared on this grid, so a shape that moved a few pixels still matches.
-const KEPT_FLOOR = 0.6; // A drawing that keeps less than this share of the render's green fails the check.
-const GAINED_LIMIT = 0.12; // A drawing that turns more than this share of the frame from dry ground to green fails.
+// The limits are Bend's, set on the 8,110 full summer tiles (2026-12-01): about 4% fail, against 17%
+// with Perth's (kept 0.6, gained 0.12, 5 faulty outline cells of any kind).
+const KEPT_FLOOR = 0.4; // A drawing that keeps less than this share of the render's green fails. Tiles: 1st percentile 0.34, median 0.90.
+const GAINED_LIMIT = 0.2; // A drawing that turns more than this share of the frame from dry ground to green fails. Tiles: 99th percentile 0.23.
 const MIN_GREEN = 0.02; // Below this share of green in the render, the kept share is noise and isn't judged.
 const MATCH_GRID = 64; // Layout is compared on a coarse grid, so restyling doesn't count against a drawing.
 const FLAT_SPREAD = 5; // Brightness spread (0 to 255) below which a render has no layout to match.
@@ -85,7 +87,9 @@ const CELL = 32; // The outline test splits the 256 grid into 8 x 8 cells of thi
 const QUIET = 3; // Mean edge strength below which a cell of the render counts as plain, such as open water.
 const BUSY = 10; // Mean edge strength above which a cell of the drawing counts as detailed.
 const CELL_MATCH = 0.1; // Edge-map correlation below which a detailed cell shows other shapes than the render.
-const CELL_LIMIT = 5; // Faulty cells allowed, of 64. On 32 judged quarters, bad drawings had 7 to 33 and good ones 0 to 3.
+// Faulty cells, of 64, at which a drawing fails. Perth failed at 5 of any kind (on 32 judged quarters, bad drawings
+// had 7 to 33 and good ones 0 to 3). Bend's tiles: mismatch 99th percentile 9, erased 99th percentile 12, invented at most 1.
+const OUTLINE_LIMITS = { invented: 5, erased: 10, mismatch: 8 };
 
 /** Edge strength per pixel, lightly blurred so an outline that moved a pixel or two still lines up. */
 async function edgeMap(path) {
@@ -115,7 +119,7 @@ async function edgeMap(path) {
  * - erased: the render is detailed there and the drawing is plain.
  * - mismatch: both are detailed, with different shapes.
  */
-async function outlineFaults(renderPath, drawingPath) {
+export async function outlineFaults(renderPath, drawingPath) {
   const [a, b] = [await edgeMap(renderPath), await edgeMap(drawingPath)];
   const faults = { invented: 0, erased: 0, mismatch: 0 };
   for (let cy = 0; cy < GRID; cy += CELL) {
@@ -187,7 +191,7 @@ export async function judge(renderInput, drawingInput) {
   if (renderGreen >= MIN_GREEN && kept < KEPT_FLOOR) faults.push("lost green");
   if (gained > GAINED_LIMIT) faults.push("gained green");
   if (match < MATCH_FLOOR) faults.push("different scene");
-  if (outline.invented + outline.erased + outline.mismatch >= CELL_LIMIT) faults.push("outlines differ");
+  if (Object.keys(OUTLINE_LIMITS).some((k) => outline[k] >= OUTLINE_LIMITS[k])) faults.push("outlines differ");
   return { renderGreen, drawingGreen, kept, gained, match, outline, faults };
 }
 

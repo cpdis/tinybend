@@ -16,7 +16,7 @@ const ENLARGE = 2; // The teacher redraws at this zoom and copies the photo less
 const [renders, out] = process.argv.slice(2);
 mkdirSync(out, { recursive: true });
 
-const shots = readdirSync(renders).filter((f) => f.endsWith(".json") && !/\.(water|ground)\.json$/.test(f));
+const shots = readdirSync(renders).filter((f) => f.endsWith(".json") && !/\.(water|ground|clear)\.json$/.test(f));
 for (const file of shots) {
   const meta = JSON.parse(readFileSync(join(renders, file), "utf8"));
   const half = meta.window.size / 2;

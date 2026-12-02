@@ -2,7 +2,7 @@
 full-resolution crops around chosen areas' joins. Runs on CPU next to the data, so the
 9,472 px area pictures never leave Modal. Writes nothing to the Volume.
 
-    modal run -m modal_app.overview --version v1 --width 4096 --joins v1_city_c3_r0,v1_city_c3_r2
+    modal run -m modal_app.overview --version winter-v1 --width 4096 --joins v1_city_c3_r0,v1_city_c3_r2
 """
 import modal
 
@@ -21,7 +21,8 @@ def build(version: str, width: int, joins: list[str]) -> dict:
 
     Image.MAX_IMAGE_PIXELS = None
     areas = Path("/vol/areas")
-    order = json.loads((areas / f"map-{version}.order.json").read_text())
+    # Only areas drawn so far, so a run that stopped part way can still be looked at.
+    order = [n for n in json.loads((areas / f"map-{version}.order.json").read_text()) if (areas / f"{n}.json").exists()]
     meta = {n: json.loads((areas / f"{n}.json").read_text()) for n in order}
     out: dict = {"areas": len(order)}
 
@@ -101,7 +102,7 @@ def main(version: str = "v1", width: int = 4096, joins: str = "", outdir: str = 
 
     result = build.remote(version, width, [j for j in joins.split(",") if j])
     Path(outdir).mkdir(parents=True, exist_ok=True)
-    Path(outdir, f"summer-{version}-overview.webp").write_bytes(result["overview"])
+    Path(outdir, f"{version}-overview.webp").write_bytes(result["overview"])
     for name, data in result["crops"].items():
         Path(outdir, f"join-{name}.webp").write_bytes(data)
     print(f"{result['areas']} areas, scale {result['scale']:.4f}; {len(result['crops'])} join crops")

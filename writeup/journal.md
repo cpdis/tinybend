@@ -204,3 +204,116 @@ Each entry covers the date, the plan step, what was tried, what failed and why, 
 - **Images.** `writeup/images/site/chart-layers.webp` (the four baked charts on their own), `chart-summer-light.webp`, `chart-summer-dark.webp`, `chart-winter-light.webp`, `chart-winter-dark.webp` (the whole map zoomed out in each theme) and `chart-rim.webp` (the drawing's edge dissolving into the chart).
 
 **In plain words.** We only drew two patches of Bend, so around them there was nothing. Now the page fills that space with a map of the real ground, made from free satellite height data and coloured to match each season, seen from the same tilted angle as the drawing so that the mountains line up. Where the drawing stops, its edge breaks into dots and fades into that map.
+
+## 2026-12-01: the winter look
+
+- **Step.** Winter, step 1: choose how winter is drawn, before any winter training.
+- **Terms.**
+  - **Repaint.** Winter is not drawn from Google's render. The teacher gets the finished summer drawing and paints snow onto it, keeping every outline, so summer and winter line up pixel for pixel when the viewer switches season.
+  - **Clear-ground sentence.** A second generated sentence per quarter, beside the water sentence. It says how deep the snow is (from the ground's height: a few inches in town, more than a metre on Bachelor) and which ground stays clear: ploughed main roads and car parks from OpenStreetMap, and rock too steep to hold snow from the terrain model. It names no place.
+  - **Open and frozen water.** Rivers and streams stay open; lakes and ponds freeze. OpenStreetMap's tags decide, with two lists in `cities/bend.json` to override them.
+- **Frames.** The same four windows as the summer look: downtown and Mirror Pond, pine forest, the rimrock canyon, Bachelor's summit. `look/map-shots.js` cut each one out of the published summer map, so the teacher repainted exactly the pixels the winter model will later repaint.
+- **What went wrong first.** The list of water that would freeze included Mirror Pond: OpenStreetMap tags it a reservoir, not part of the river. It is a dammed stretch of the Deschutes and stays open in winter, so its id went into `openStillWater`. After the fix, downtown's two upper quarters say the water "flows and stays open".
+- **Variants.** Five ways to light the same snow:
+  - **wa:** summer's hard sun, with cool white snow and blue-violet shadows. This is the control.
+  - **wb:** a cloudless, very cold day, with saturated cyan-blue shadows.
+  - **wc:** overcast, with no cast shadows.
+  - **wd:** a low, warm sun, with cream light and violet shade.
+  - **we:** wa with deeper, rounded snow.
+
+  Each variant changes only its light paragraph. No image other than the summer drawing goes into any call.
+- **Numbers.** 80 drawings (4 frames × 4 quarters × 5 variants, at 2K), 0 failed, $10.87. Flat share falls from the summer drawing to every winter variant (downtown 0.47 to about 0.25, forest 0.45 to 0.24–0.30, rimrock 0.54 to 0.34–0.37, Bachelor 0.81 to 0.56–0.69). The snow adds fine texture: twig masses, tyre tracks, snow caps. The variants differ by at most 0.06 except wd on Bachelor, so the pick was by eye, as in summer.
+- **Faults seen.**
+  - wc froze Mirror Pond white, against its prompt.
+  - wd added a small village, with houses, roads and trees, to Bachelor's bare summit.
+  - we painted part of the river white.
+  - wa drew one forest quarter's pines as bare grey twigs.
+  - Every variant shows tone steps where the Bachelor summit's quarters meet. This is the drift between quarters seen in summer.
+- **Pick.** Colin chose **wb, bluebird cold** (`WINTER_TEACHER_VARIANT` in `look/prompts.js`). It looks the least like summer. The river and pond stay open, and the forest stays clean. Its cyan is strongest on the summit.
+- **Where it ran.** Colin's Mac, with the Gemini key of the project's own Google Cloud project. Drawings are backed up on the Modal Volume at `/pairs/winter-look-quarters` and `/pairs/winter-look`.
+- **Images.** `writeup/images/winter-look/<frame>.webp`. Each row shows the summer drawing, then wa to we.
+
+**In plain words.** To make a winter map that lines up exactly with the summer one, we don't draw winter from scratch: we take the finished summer drawing and paint snow on it. First we needed to decide what that snow looks like. Google's image model repainted four test pieces of the map in five kinds of winter light, from overcast grey to a warm low sun. Colin picked the crisp, very cold blue day. Along the way we caught one error in the map data: Mirror Pond was tagged as a lake that would freeze. It is part of the river and stays open, so we fixed it before any training.
+
+## 2026-12-01: the winter teacher pairs
+
+- **Step.** Winter, step 2: the example drawings the winter model learns from.
+- **Terms.**
+  - **Teacher pair.** One input and one target. For winter the input is a crop of the finished summer map, and the target is Gemini's snowy repaint of it. The winter model learns to turn the first into the second.
+  - **Fix variant.** A second prompt, tried only on drawings that came out wrong, as summer's H was.
+- **Frames.** 219, all cut from the published summer map (`look/map-shots.js` on all 526 shots), so the model learns from exactly the pixels it will repaint:
+  - 89 summer hard frames.
+  - 56 winter hard frames: 8 each of main roads, car parks, ponds, river, big roofs, houses and lawns (`places/hard.js --winter`).
+  - 59 general frames.
+  - 15 landmarks, each one whole frame.
+- **Sentences.**
+  - **Snow depth:** a few inches on 168 frames, knee deep on 11, more than a metre on 40.
+  - **Cleared ground:** ploughed roads on 79 frames, car parks on 42.
+  - **Water:** open river on 21 frames, frozen ponds on 11, drained canals on 13.
+- **First pass.** 219 drawings with wb, $29.74, 0 failed calls. Town came out well. 28 were wrong by eye:
+  - 19 Bachelor forest frames under deep snow. The sentence said "every small shape is buried", and Gemini buried the forest too: blank snow, bare twigs or lone clumps, with buildings invented in two.
+  - 5 frames got invented cyan pools, because wb's shadow colour read as water.
+  - 4 had wrong water or moved shapes.
+  
+  The outline check flagged 39, but most town flags were only the snow turning light and dark areas around.
+- **Fix.** Variant **wf**: wb with a deeper blue shadow that doesn't read as water, plus a paragraph that keeps every conifer standing at its size. The deep-snow sentence now says trees, buildings and rock "still stand at full size". 28 redrawn, $3.81: 20 fixed, 2 borderline, 6 still wrong. Colin left the 6 out (`places/set-winter-v1-rejected.json`), leaving **212 pairs**, and approved 13 of 15 landmarks for winter. Pine Marten's lodge was redrawn, and OSU Cascades still showed pale pools.
+- **Cost.** $33.55 for 247 drawings, under the $40 cap.
+- **Images.** In `writeup/images/winter-teacher/`:
+  - `inputs.webp`: 24 sample inputs.
+  - `pairs-all.webp`: all 219 pairs.
+  - `landmarks.webp` and `landmarks-fix-wf.webp`: the landmarks, before and after the fix.
+  - `failures.webp`: the 28 faulty pairs.
+  - `fix-wf.webp`: each faulty frame as summer, wb and wf.
+  - `failures.tsv`: the faults and what wf did.
+
+**In plain words.** To teach a model to paint snow, we need examples: a summer picture next to the same picture after a snowstorm. Google's image model made 219 of them from our finished summer map. Town looked right the first time. On the mountain, told that deep snow buries small things, it buried whole forests, so we rewrote that one sentence and redrew the bad ones. That fixed most of them, and we left the last six out. The winter model now has 212 good examples.
+
+## 2026-12-01: the winter pilot LoRA
+
+- **Step.** Winter step 3: train the winter model, which takes a summer drawing and paints snow on it.
+- **Terms.**
+  - **Control and target.** Each training pair is a summer crop of the finished map (the control) and Gemini's winter repaint of it (the target). The model learns the change from one to the other.
+  - **Caption.** A fixed sentence, "repaint the image as <winter bend pixel art>", with a made-up token the LoRA ties the winter style to.
+- **Run.** `modal_app/train.py` on one H100: FLUX.2 klein 4B, rank 32, 2,000 steps on the 212 winter pairs, a sample of 7 held-out frames every 250 steps. 25.8 minutes, $1.74.
+- **What the checkpoints show.** Every step keeps the summer drawing's outlines, so the toggle can line up. From 250 to 1,750 the river near Mirror Pond is often painted white. At 2,000 the forest stands with snow on the crowns, car parks and main roads are ploughed grey, the creek and most of the river stay dark. At every step the pond's still stretch reads as frozen, and at 2,000 a road in Shevlin Park keeps a bare brown strip.
+- **Pick.** Step 2,000, copied whole to `/loras/winter-v1-s0-2000/`. The pond is left to the winter water repaint (step 5), which paints open water by map data, not by what the model drew.
+- **Cost.** $1.74 on Modal (`runs/ledger.tsv`).
+- **Images.** `writeup/images/winter-pilot/winter-v1-s0.webp` (7 frames by checkpoint) and `frames/` (one larger sheet per frame).
+
+**In plain words.** We trained a second small add-on, this time to turn a summer drawing into a winter one, from 212 before-and-after examples. It took 26 minutes on a rented GPU for under two dollars. The last saved copy drew snow best and kept every road and roof where summer had it. It still freezes one pond that stays open in real life, and a later step fixes that from map data.
+
+## 2026-12-01: the winter map
+
+- **Step.** Winter step 4: repaint the whole summer map as winter with the winter LoRA, area by area, the same way summer was drawn.
+- **Terms.**
+  - **Repaint.** The model's input is not Google's render but the finished summer drawing, cut back into the same 2,048 px shots (`/renders/bend-summer-map`). So every roof, road and tree stays where summer put it, and the toggle between seasons doesn't shimmer.
+  - **Join guard.** After each wave, the run reads every new area's join step (see the summer map entry) and stops before the next wave if one is over 8.
+- **The draw.** The same 56 areas, seeds and waves as summer, with `winter-v1-s0-2000`. It took three runs, because the join guard stopped the first two:
+  - Run 1, 20 areas, stopped on `bachelor_c1_r-1` at 11.8.
+  - Run 2, 27 areas, stopped on `bachelor_c-2_r1` at 9.2 and `city_c3_r2` at 8.6.
+  - Run 3, the last 9 areas, no stop. 0 areas failed in all.
+- **Joins.** Most areas joined at 0.0 to 2.5 levels. The 9 higher ones (4.0 to 12.6) are all small edge areas, drawn in 2 to 12 minutes because most of each lies past the map. Splitting each join by neighbour showed where the steps come from:
+  - `bachelor_c1_r-1` joins the Bachelor seed at 1.0. Its 11.8 comes from the east-edge area `bachelor_c2_r-1`, which on its 0.6 km strip of real forest drew more snow than the area beside it. That strip is the one real seam. It will be patched as a new area, so nothing drawn is overwritten.
+  - The other high joins are mostly on ground past the last shot, where the summer source is flat fill and the model drew grey or pale blur. That ground is cut away when the map is made into tiles.
+- **What shows.** Town reads well under snow: Mirror Pond and the river stay dark and open, downtown streets and the parkway are clear, lawns and golf courses go white. Bachelor's summit and runs are white, the forest stays standing with snow between the trees. Some rectangular tone blocks on Bachelor come straight from the summer map's own photo patchwork.
+- **Cost.** $78.25 on Modal by its billing report ($29.00 + $42.16 + $7.09), close to summer's $77.20. Checking the joins and making the overview cost $0.03.
+- **Images.** In `writeup/images/draw/`: `winter-v1-overview.webp` (town and Bachelor side by side) and `join-winter-*.webp` (the high joins, winter left and summer source right).
+
+**In plain words.** We took the finished summer map and had the winter model paint snow over it, one big square at a time, on rented graphics cards, for about $78. A safety check stopped the job twice when a square didn't blend into its neighbour. Each time the cause was a sliver at the map's edge, mostly ground no one will see, so we let it carry on. One thin strip of forest on the mountain's east edge does show a seam, and it will get a small redraw of its own.
+
+## 2026-12-02: winter water, tiles and the winter tile check
+
+- **Step.** Winter step 5: make the finished winter drawing into tiles, the same way as summer, and check them against the summer tiles.
+- **The seam patch first.** `map_run.py patch` draws one finished area again under a new name, pinned to every neighbour except the ones named, and lays it last in the drawing order. `bachelor_c1_r-1` was redrawn without the east-edge area it had pinned to. It now joins at 1.4 instead of 11.8, and the pale band is gone. Near its south edge a little summer red-brown ground shows through the snow. $1.16. Nothing on the Volume was overwritten.
+- **Sheets.** The 56 areas plus the patch, cut into the same 56 sheets as summer, with the summer map as the "render" under each.
+- **Water.** In winter only open water is repainted: the river, and Mirror Pond, which OSM tags as a reservoir and `cities/bend.json` keeps open. Frozen ponds and drained canals stay as drawn, under snow. The first try learned its colours from every water cell, including the white ice the model had drawn on Mirror Pond, and painted the pond milky grey with a white end. The repaint now learns only from dark cells, and also repaints drawn ice inside open water. Mirror Pond is now dark and open, with summer's shallows kept as a lighter tone. 11 shared tones.
+- **Tiles.** 11,861 tiles in 10 zooms, 1.1 GB, laid out exactly as summer's (`tiles.json` is byte for byte the same), so the viewer can swap seasons tile for tile.
+- **The winter tile check.** `look/tile-check.js --against <summer sheets>` judges each full-size winter tile against the summer tile it repaints with `look/winter-check.js`: outlines, snow on land, river dark, ploughed roads clear, forest standing.
+  - 0 structural faults.
+  - 5,755 of 8,110 judged tiles pass (71%). 2,189 are flagged "too little snow", 119 "snow on ploughed roads", 33 "forest buried", 14 "outlines differ" and 13 "snow on the river" (25 before the water fix).
+  - The 60 worst, side by side with summer, show no broken, blank or misplaced tile. "Too little snow" is mostly dense forest, where snow between crowns sits in blue shadow that the test doesn't count as snow. Its limit was tuned on teacher frames, which have less forest per frame than a Bachelor tile. "Snow on ploughed roads" is mostly car parks drawn with a snow edge. A few river tiles are drawn pale grey; they are left for now.
+- **Where it ran.** Colin's Mac, $0. Sheets 9 minutes, water 89 minutes, tiles 10 minutes, check 12 minutes.
+- **Published.** `scripts/r2 publish` copied the pyramid to `tinybend-tiles/winter-v1/` in 201 seconds: 11,862 files (tiles plus `tiles.json`), 1,143,060,823 bytes, 0 differences from the Mac by checksum. Like v1, it can't be overwritten.
+- **Images.** In `writeup/images/winter-tiles/`: `tiles-overview.webp` (zoom 5), `mirror-pond-summer-winter-water.webp` (summer, winter as drawn, winter after the water repaint), `flagged.webp` and `flagged.tsv` (the 60 worst flags, summer left, winter right), `summary.json`. In `writeup/images/draw/`: `winter-v1-patch-bachelor-east.webp` (before and after the patch).
+
+**In plain words.** We fixed the one bad seam by redrawing that square, then cut the winter map into the same small squares as summer. The winter model had frozen a pond that stays open in real life, so a script repainted open water from map data, after we stopped it learning the colour of the ice. A checker compared all 8,110 full squares with their summer twins. None were broken; most of its complaints were snowy forest it couldn't see as snow. The winter map is now published beside the summer one.

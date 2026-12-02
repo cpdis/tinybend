@@ -13,9 +13,11 @@
 // every sheet must use the same colours, or the water steps at each sheet's edge. So --learn
 // only adds the picture's water colours to tones.json, and --tones repaints with that file.
 // --mask <mask.png> names a picture that is black past the map's edge. Nothing there is water.
+// --winter repaints only water that stays open in winter (the river, and still water listed in
+// openStillWater). Frozen ponds and drained canals are snow-covered ground, left as drawn.
 import { createRequire } from "node:module";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { waterLookup } from "./osm-water.js";
+import { waterLookup, winterWaterLookup } from "./osm-water.js";
 import { demSurface } from "./surface.js";
 
 const sharp = createRequire(new URL("../render/", import.meta.url))("sharp");
@@ -32,12 +34,15 @@ const STEP = 8; // Brightness levels per tone: smaller gives more, narrower band
 // blue-violet filler, and every such cell was repainted whole. Bend has no sea. Its dark water
 // is the Deschutes in canyon shadow, where that rule would paint over rocks and rafts, so it
 // was taken out.
+const WINTER_PALE = 110; // Brightness above which a winter water cell is ice or snow, not water.
 const MIN_CELLS = 40; // A tone needs this many cells of evidence before it is used.
 
 const args = process.argv.slice(2);
 /** The value after a flag, taken out of the arguments. */
 const flag = (name) => (args.includes(name) ? args.splice(args.indexOf(name), 2)[1] : null);
 const [learnPath, tonesPath, maskPath] = [flag("--learn"), flag("--tones"), flag("--mask")];
+const winter = args.includes("--winter");
+if (winter) args.splice(args.indexOf("--winter"), 1);
 const [renderPath, drawingPath, xArg, yArg, outPath] = args;
 const [x0, y0] = [Number(xArg), Number(yArg)];
 const { data: render, info } = await sharp(renderPath).removeAlpha().greyscale().raw().toBuffer({ resolveWithObject: true });
@@ -48,7 +53,10 @@ const at = (c, r) => r * cols + c;
 
 // 1. Which cells are water, from the map data, through the camera. A drawn area has no depth
 // pass, so each cell's ground point comes from the DEM (look/surface.js).
-const isWater = await waterLookup();
+const isWater = winter ? await (async () => {
+  const { lookup } = await winterWaterLookup();
+  return (lat, lon) => lookup(lat, lon) === "open";
+})() : await waterLookup();
 const surface = await demSurface();
 const inMap = maskPath ? await sharp(maskPath).extractChannel(0).resize(cols, rows, { kernel: "nearest" }).raw().toBuffer() : null;
 const water = new Uint8Array(cols * rows);
@@ -113,7 +121,14 @@ for (let br = 0; br < rows; br += BLOCK) {
 }
 const nearObject = grow(object, KEEP);
 
-const flat = open.map((o, i) => (o && !nearObject[i] ? 1 : 0));
+// In winter, open water the model drew pale is drawn ice, not a boat or shallows, so it is
+// repainted too. Cell centres are tested, as in the colour learning below.
+const paleCell = (i) => {
+  const [c, r] = [i % cols, Math.floor(i / cols)];
+  const p = ((r * CELL + 4) * width + c * CELL + 4) * 3;
+  return 0.2126 * drawing[p] + 0.7152 * drawing[p + 1] + 0.0722 * drawing[p + 2] > WINTER_PALE;
+};
+const flat = open.map((o, i) => (o && (!nearObject[i] || (winter && paleCell(i))) ? 1 : 0));
 
 // 5. The water's tone follows the render, not the model. The render's water changes smoothly
 // with depth and never in window-sized patches. So blur the render, round its brightness to
@@ -128,6 +143,9 @@ for (let r = 0; r < rows; r++) {
   for (let c = 0; c < cols; c++) {
     if (!learns || !flat[at(c, r)]) continue;
     const i = (r * CELL + 4) * width + c * CELL + 4;
+    // In winter the model sometimes draws open water frozen. Pale cells are ice or snow, not
+    // the water's colour, and would turn the whole repaint milky, so they teach nothing.
+    if (winter && 0.2126 * drawing[i * 3] + 0.7152 * drawing[i * 3 + 1] + 0.0722 * drawing[i * 3 + 2] > WINTER_PALE) continue;
     const entry = sums.get(level(i)) ?? [0, 0, 0, 0];
     for (let k = 0; k < 3; k++) entry[k] += drawing[i * 3 + k];
     entry[3]++;

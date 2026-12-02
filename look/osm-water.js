@@ -119,3 +119,56 @@ export async function waterLookup(osm) {
   const linesAt = byBand(lines, south, north, ([, , half]) => half / M_PER_DEG_LAT);
   return (lat, lon) => insideAny(outlinesAt(lat), lat, lon) || nearLine(linesAt(lat), lat, lon);
 }
+
+// Winter (2026-12-01). The river keeps flowing, so river water stays open; still water freezes
+// and takes snow. OSM tags tell most of them apart. cities/bend.json can force either way by OSM
+// id ("way/123"): frozenPonds for open-tagged water that freezes, openStillWater for still water
+// that stays open (a pond with a strong current through it). Irrigation canals are drained from
+// about October to April, so in winter a canal is an empty channel, not water.
+const OPEN_TAGS = new Set(["river", "stream", "rapids"]);
+
+/** "open", "frozen" or "canal" for one water polygon. */
+function winterState(el) {
+  const ref = `${el.type}/${el.id}`;
+  if ((city.frozenPonds ?? []).includes(ref)) return "frozen";
+  if ((city.openStillWater ?? []).includes(ref)) return "open";
+  const t = el.tags ?? {};
+  if (t.water === "canal") return "canal";
+  return OPEN_TAGS.has(t.water) || t.waterway === "riverbank" ? "open" : "frozen";
+}
+
+/** The elements whose outline a ray running due west from the point crosses an odd number of times. */
+function insideWhich(segments, lat, lon) {
+  const odd = new Set();
+  for (const [a, b, element] of segments) {
+    if (a.lat > lat === b.lat > lat) continue;
+    const x = a.lon + ((lat - a.lat) / (b.lat - a.lat)) * (b.lon - a.lon);
+    if (x < lon) odd.has(element) ? odd.delete(element) : odd.add(element);
+  }
+  return odd;
+}
+
+/**
+ * Returns winterWater(lat, lon): "open" (flowing water), "frozen" (still water under ice and
+ * snow), "canal" (a drained canal bed) or null (land), and a list of the still water it froze,
+ * for a person to check against the frozenPonds and openStillWater lists.
+ */
+export async function winterWaterLookup(osm) {
+  const data = osm ?? (await fetchWater());
+  const { outlines, lines } = toSegments(data);
+  const [south, , north] = BBOX.split(",").map(Number);
+  const outlinesAt = byBand(outlines, south, north);
+  const linesAt = byBand(lines, south, north, ([, , half]) => half / M_PER_DEG_LAT);
+  const states = data.elements.map((el) => (el.type === "way" && (el.tags?.waterway === "canal" || el.tags?.waterway === "ditch") && el.tags?.natural !== "water" ? "canal" : winterState(el)));
+  const frozen = data.elements
+    .map((el, i) => states[i] === "frozen" && { ref: `${el.type}/${el.id}`, name: el.tags?.name ?? "", water: el.tags?.water ?? "" })
+    .filter(Boolean);
+  const lookup = (lat, lon) => {
+    const inside = [...insideWhich(outlinesAt(lat), lat, lon)].map((i) => states[i]);
+    if (inside.includes("open")) return "open";
+    if (inside.includes("frozen")) return "frozen";
+    if (inside.length) return "canal";
+    return nearLine(linesAt(lat), lat, lon) ? "canal" : null;
+  };
+  return { lookup, frozen };
+}

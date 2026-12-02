@@ -11,6 +11,9 @@ overlaps. The job can be stopped and started again: finished areas are never red
 /areas/map-<version>.order.json on the Volume lists the finished areas in the order they were
 drawn. The assembler needs that order.
 
+`patch` draws one finished area again under a new name (<area>_p1), pinned to every neighbour
+but the ones named, and puts it last in the order, to mend a seam a neighbour left inside it.
+
 Two guards stop a run early. The run has a budget in dollars, and a wave that could pass it is
 not started. The budget comes from Modal itself: the job reads this month's usage and charges
 with `modal billing summary`, takes them from --usage-limit and --spend-limit (typed in from
@@ -166,3 +169,45 @@ def run(lora: str, usage_limit: float, spend_limit: float, budget: float = 0, ma
     print(draw_map.remote(lora, waves, limit, version, renders, after, budget, time.strftime("%Y%m%d-%H%M%S")))
     after_usage, after_charges, _ = room(usage_limit, spend_limit)
     print(f"This run cost ${after_usage - usage:.2f} by Modal's own figures (they can lag by some minutes). Usage is now ${after_usage:.2f}, charges ${after_charges:.2f}.")
+
+
+@app.function(volumes={"/vol": volume}, timeout=3 * 60 * 60)
+def patch_area(version: str, area: str, leave_out: list[str], lora: str, renders: str, seed: int) -> str:
+    """Draws one area again under a new name, and puts it last in the drawing order.
+
+    A seam inside a finished area comes from a neighbour whose pixels it pinned to. The new
+    picture is pinned to every neighbour except those in leave_out, so the seam's side is
+    drawn fresh and every other join is kept. Laid last, it covers all of the old area's own
+    pixels. Nothing on the Volume is overwritten: the old area stays in the order, under it.
+    """
+    import json
+    from pathlib import Path
+
+    areas = Path("/vol/areas")
+    order_path = areas / f"map-{version}.order.json"
+    order = json.loads(order_path.read_text())
+    at = json.loads((areas / f"{area}.json").read_text())
+    n = 1
+    while f"{area}_p{n}" in order or (areas / f"{area}_p{n}.json").exists():
+        n += 1
+    name = f"{area}_p{n}"
+    others = [{"name": o, **json.loads((areas / f"{o}.json").read_text())} for o in order if o != area and o not in leave_out]
+    pin = [o["name"] for o in others if pins({"name": name, **at}, [o])]
+    result = draw.remote(name, lora, "klein", at["x"], at["y"], at["size"], 25, seed, ",".join(pin), renders)
+    volume.reload()
+    order = json.loads(order_path.read_text())
+    order.append(name)
+    order_path.write_text(json.dumps(order))
+    log_path = areas / f"map-{version}.patches.json"
+    log = json.loads(log_path.read_text()) if log_path.exists() else []
+    log.append({"patch": name, "area": area, "left_out": leave_out, "pinned_to": pin, "seed": seed})
+    log_path.write_text(json.dumps(log, indent=1))
+    volume.commit()
+    return result
+
+
+@app.local_entrypoint()
+def patch(version: str, area: str, leave_out: str, lora: str, renders: str, seed: int = 1):
+    """modal run -m modal_app.map_run::patch --version winter-v1 --area winter-v1_bachelor_c1_r-1
+    --leave-out winter-v1_bachelor_c2_r-1 --lora winter-v1-s0-2000 --renders bend-summer-map"""
+    print(patch_area.remote(version, area, [n for n in leave_out.split(",") if n], lora, renders, seed))

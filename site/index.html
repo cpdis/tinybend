@@ -38,6 +38,15 @@ function tilesBase(asked) {
   return TILES;
 }
 const base = tilesBase(new URLSearchParams(location.search).get("tiles"));
+// The winter map: a second LoRA's repaint of the summer map, on the same grid, so its tiles lie
+// exactly over summer's (its tiles.json is the same). ?winter=<url> points it elsewhere, as ?tiles=.
+// With ?tiles= and no ?winter=, there is no winter map and the switch changes only the colours.
+const WINTER_TILES = "https://tiles.tinybend.city/winter-v1";
+const winterBase = (() => {
+  const asked = new URLSearchParams(location.search).get("winter");
+  if (asked) return tilesBase(asked) === TILES ? null : tilesBase(asked);
+  return base === TILES ? WINTER_TILES : null;
+})();
 
 // The view a visit opens on: downtown, Mirror Pond and the Old Mill, in map pixels (0.293 m each).
 const HOME = { x: -700, y: 1000, width: 15000, height: 9000 };
@@ -445,7 +454,7 @@ const opening = (() => {
 <dialog class="about card" id="about-dialog">
   <h2>Tiny Bend</h2>
   <p>Bend, Oregon, and Mt. Bachelor, drawn as one big pixel-art picture. A small image model, trained on Bend, redrew renders of the town's 3D model one block at a time.</p>
-  <p>The switch at the top changes the season. The summer map is drawn. Winter is being painted over it now, and until it's done the winter switch changes the colours around the map but not the map itself.</p>
+  <p>The switch at the top changes the season. Winter is the summer map painted over by a second small model: the morning after a big storm, with the river running open and the main roads ploughed.</p>
   <p>Made by <a href="https://x.com/cpdis" target="_blank" rel="noopener">@cpdis</a>.</p>
   <p><small>3D model: Google. Map data © OpenStreetMap contributors. Relief: Copernicus DEM GLO-30, © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018, provided under COPERNICUS by the European Union and ESA. Type: Parkly and Cartridge by SimpleBits.</small></p>
   <form method="dialog"><button class="btn" type="submit">Close</button></form>
@@ -513,8 +522,7 @@ function setSeason(season) {
   root.dataset.season = season;
   store.set("tb-season", season);
   syncChrome();
-  // Only the summer map is drawn so far. When winter tiles are published, the map changes here too.
-  if (season === "winter") toast("The winter map is still being painted. For now only the colours change.", 3600);
+  window.tinybend?.showSeason?.(season);
 }
 // Light and dark follow the device, and follow it live while the page is open, until someone
 // presses the button. That choice lasts for this visit only (Colin, 2026-12-01).
@@ -681,10 +689,43 @@ Promise.resolve(base === TILES ? LAYOUT : fetch(`${base}/tiles.json`).then((repl
     },
   });
   const tilePlan = window.tinybendTiles.attach(viewer, layout);
+
+  // Winter lies over summer as a second image, faded in and out with the season. While it is
+  // hidden it loads nothing (OpenSeadragon skips a see-through image's tiles), so a summer visit
+  // costs no winter downloads. Summer stays underneath, loaded, so the fade has both ends.
+  let winter = null, fadeRun = 0;
+  function showSeason(season) {
+    if (!winterBase) return;
+    const target = season === "winter" ? 1 : 0;
+    const fade = (item) => {
+      const run = ++fadeRun, from = item.getOpacity(), t0 = performance.now(), ms = calm.matches ? 0 : FADE.season;
+      const step = (now) => {
+        if (run !== fadeRun) return;
+        const t = ms ? Math.min(1, (now - t0) / ms) : 1;
+        item.setOpacity(from + (target - from) * (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2));
+        if (t < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    };
+    if (winter) return fade(winter);
+    if (!target) return;
+    viewer.addTiledImage({
+      tileSource: {
+        width: side, height: side, tileSize: layout.tile, minLevel: 0, maxLevel: layout.maxZoom,
+        getTileUrl: (zoom, col, row) => `${winterBase}/${zoom}/${col}/${row}.${layout.format}`,
+        downloadTileStart: window.tinybendTiles.download,
+      },
+      index: 1,
+      // A visit that opens in winter shows it at once; a switch fades it in.
+      opacity: viewer.world.getItemCount() && root.style.getPropertyValue("--fade") === "0ms" ? 1 : 0,
+      success: (e) => { winter = e.item; fade(winter); },
+    });
+  }
   let settle;
   const settled = new Promise((done) => { settle = done; });
   setTimeout(() => settle(), 8000);
-  window.tinybend = { viewer, layout, settled, setSeason, setTheme };
+  window.tinybend = { viewer, layout, settled, setSeason, setTheme, showSeason };
+  viewer.addOnceHandler("open", () => { if (root.dataset.season === "winter") showSeason("winter"); });
   dispatchEvent(new Event("tinybend:ready"));
 
   const toViewport = (x, y) => new OpenSeadragon.Point((x - layout.x) / side, (y - layout.y) / side);

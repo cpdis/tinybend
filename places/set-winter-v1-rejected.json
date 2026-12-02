@@ -1,0 +1,19 @@
+{
+  "note": "Colin, 2026-12-01 (\"agreed\"): winter frames left out of training. Each still failed by eye after the wf redraw. Pine Marten Lodge and OSU-Cascades are also out as landmarks (not approved for winter in bend.json).",
+  "reasons": {
+    "gen-g11-q_-177_54": "wf draws shadows where the crowns were",
+    "gen-g19-q_-158_68": "wf invents sparse trees and a fence",
+    "gen-g7-q_-174_58": "sparse pines still drawn as bare twig mounds",
+    "hard-rapids-q_-28_39": "open river painted white-grey",
+    "lm-pine-marten-lodge": "lodge and roads redrawn (outline check 20 of 64 cells)",
+    "hard-quarry-q_-26_-19": "roads and trees moved"
+  },
+  "rejected": [
+    "gen-g11-q_-177_54",
+    "gen-g19-q_-158_68",
+    "gen-g7-q_-174_58",
+    "hard-rapids-q_-28_39",
+    "lm-pine-marten-lodge",
+    "hard-quarry-q_-26_-19"
+  ]
+}

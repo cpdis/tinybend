@@ -4,6 +4,7 @@
 //   node look/water.js render/out/phase1
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 import { waterLookup } from "./osm-water.js";
 import { shotSurface } from "./surface.js";
@@ -23,7 +24,7 @@ const REGIONS = [
 const hex = ([r, g, b]) => `#${[r, g, b].map((v) => v.toString(16).padStart(2, "0")).join("")}`;
 
 /** Turn the render's colours on water into a sentence: one tone if even, its real range if not. */
-function colourSentence(samples) {
+export function colourSentence(samples) {
   const byLight = samples
     .map((rgb) => ({ rgb, light: 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2] }))
     .sort((a, b) => a.light - b.light);
@@ -82,12 +83,18 @@ async function describe(isWater, surface, window, renderPath) {
   };
 }
 
-const dir = process.argv[2];
-const isWater = await waterLookup();
-for (const file of readdirSync(dir).filter((f) => f.endsWith(".json") && !/\.(water|ground)\.json$/.test(f))) {
-  const meta = JSON.parse(readFileSync(join(dir, file), "utf8"));
-  const surface = await shotSurface(dir, meta);
-  const result = { ...(await describe(isWater, surface.at, meta.window, join(dir, `${meta.id}.png`))), surface: surface.source };
-  writeFileSync(join(dir, `${meta.id}.water.json`), JSON.stringify(result, null, 2));
-  console.log(`${meta.id}: ${result.sentence}`);
+// A frame's sidecar, not one of the sentence files written beside it.
+export const isSidecar = (f) => f.endsWith(".json") && !/\.(water|ground|clear)\.json$/.test(f);
+
+// look/clear.js imports colourSentence, so the run is only when this file is the one started.
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const dir = process.argv[2];
+  const isWater = await waterLookup();
+  for (const file of readdirSync(dir).filter(isSidecar)) {
+    const meta = JSON.parse(readFileSync(join(dir, file), "utf8"));
+    const surface = await shotSurface(dir, meta);
+    const result = { ...(await describe(isWater, surface.at, meta.window, join(dir, `${meta.id}.png`))), surface: surface.source };
+    writeFileSync(join(dir, `${meta.id}.water.json`), JSON.stringify(result, null, 2));
+    console.log(`${meta.id}: ${result.sentence}`);
+  }
 }

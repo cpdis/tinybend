@@ -15,7 +15,7 @@ import modal
 from .common import volume
 from .joint import CELL, SOFT, STRIDE, WINDOW
 from .plan import SHOT, shots_under
-from .train import CAPTION, MODELS, image as train_image
+from .train import MODELS, caption_for, train_set_for, image as train_image
 
 app = modal.App("tinybend-sample")
 
@@ -158,6 +158,12 @@ def draw(name: str, lora: str, model: str, x: int, y: int, size: int, steps: int
             had = content_mask(at["x"], at["y"], at["size"], at.get("renders", "bend")).crop(inside)
             pinned.paste(piece, (box[0] - x, box[1] - y), ImageChops.multiply(Image.open(own).convert("L").crop(inside), had) if own.exists() else had)
             mask.paste(had, (box[0] - x, box[1] - y), had)
+        if lora.startswith("winter"):
+            # Winter's render is the summer map, darker than snow. Outside the pins it would
+            # pull the pinned winter edge darker when encoded, as black once pulled it lighter,
+            # so there the pinned picture is smeared out from the winter neighbours' own colours
+            # (PLAN.md, Gemini review decision 2). Pixels inside the pins are not changed.
+            pinned = fill_outside(pinned, mask)
         pinned_path, mask_path = f"/tmp/{name}.pinned.png", f"/tmp/{name}.mask.png"
         pinned.save(pinned_path)
         mask.save(mask_path)
@@ -175,7 +181,7 @@ def draw(name: str, lora: str, model: str, x: int, y: int, size: int, steps: int
                     "device": "cuda:0",
                     "network": {"type": "lora", "linear": 32, "linear_alpha": 32, "pretrained_lora_path": f"/vol/loras/{lora}/{lora}.safetensors"},
                     "save": {"dtype": "float16", "save_every": 100000},
-                    "datasets": [{"folder_path": "/vol/train/v1/target", "control_path": ["/vol/train/v1/control"], "caption_ext": "txt", "resolution": [512]}],
+                    "datasets": [{"folder_path": f"/vol/train/{train_set_for(lora)}/target", "control_path": [f"/vol/train/{train_set_for(lora)}/control"], "caption_ext": "txt", "resolution": [512]}],
                     "train": {"batch_size": 1, "steps": 0, "train_unet": True, "train_text_encoder": False, "noise_scheduler": "flowmatch", "optimizer": "adamw8bit", "lr": 1e-4, "dtype": "bf16", "cache_text_embeddings": True, "force_first_sample": True},
                     "model": {**MODELS[model], "quantize": False},
                     "sample": {
@@ -183,7 +189,7 @@ def draw(name: str, lora: str, model: str, x: int, y: int, size: int, steps: int
                         "sample_every": 100000,
                         "width": size,
                         "height": size,
-                        "samples": [{"prompt": CAPTION, "ctrl_img_1": str(render_path)}],
+                        "samples": [{"prompt": caption_for(lora), "ctrl_img_1": str(render_path)}],
                         "neg": "",
                         "seed": seed,
                         "walk_seed": False,
