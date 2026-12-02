@@ -71,7 +71,10 @@ function densify(line, step, ground, lift = 0) {
     const [a, b] = [line[i - 1], line[i]], n = Math.max(1, Math.ceil(metresBetween(a, b) / step));
     for (let k = i === 1 ? 0 : 1; k <= n; k++) out.push([a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n]);
   }
-  return out.map(([lat, lon]) => { const h = ground(lat, lon); return h === null ? null : [lat, lon, h + lift]; }).filter(Boolean);
+  // Many short OSM segments can still pass the cap: keep every k-th point, and both ends.
+  const k = Math.ceil(out.length / 1900);
+  const thin = k > 1 ? out.filter((_, i) => i % k === 0 || i === out.length - 1) : out;
+  return thin.map(([lat, lon]) => { const h = ground(lat, lon); return h === null ? null : [lat, lon, h + lift]; }).filter(Boolean);
 }
 
 /** The same line moved `metres` to its right (looking along it). */
