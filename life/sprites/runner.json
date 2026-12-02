@@ -1,0 +1,16 @@
+{
+  "id": "runner",
+  "grain": "person",
+  "note": "3 x 6, facing right. One sprite pixel is about 0.44 m, so the figure is about 1.8 m tall after the tilt.",
+  "stride": 1.1,
+  "frames": [
+    [".h.", "ttt", "ttt", "sss", "h.h", "..h"],
+    [".h.", "ttt", "ttt", "sss", "h.h", "h.."]
+  ],
+  "colours": { "h": "#d9a47e", "t": "#f4f4f0", "s": "#1d1d22" },
+  "vary": {
+    "h": ["#f1c7a6", "#d9a47e", "#a8714f", "#6e4a33", "#e9b98f"],
+    "t": ["#ff5a7a", "#ff8a1f", "#c6f03a", "#2fd0e0", "#f4f4f0", "#1d1d22", "#7a5cff", "#ffd21f", "#e8473f", "#2a7de1"],
+    "s": ["#1d1d22", "#23314f", "#3a3a40"]
+  }
+}

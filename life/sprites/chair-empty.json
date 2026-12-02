@@ -1,0 +1,20 @@
+{
+ "id": "chair-empty",
+ "grain": "chair",
+ "note": "5 x 6: an empty lift chair coming back down.",
+ "stride": 100,
+ "minZoom": 0.12,
+ "frames": [
+  [
+   "..k..",
+   "..k..",
+   "..k..",
+   "k...k",
+   "kkkkk",
+   "....."
+  ]
+ ],
+ "colours": {
+  "k": "#2b2925"
+ }
+}

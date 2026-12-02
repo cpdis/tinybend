@@ -429,6 +429,9 @@ const opening = (() => {
   <button class="btn square" type="button" id="whole" aria-label="Whole map" title="Whole map">
     <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M1 3h4v11h-4zM6 2h4v11h-4zM11 3h4v11h-4z"/></svg>
   </button>
+  <button class="btn square" type="button" id="life" aria-label="Life on the map" aria-pressed="true" title="Life on the map">
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M7 1h3v3h-3zM6 5h4v1h2v2h-2v-1h-1v3h1v1h1v4h-2v-3h-2v1h-1v2h-2v-3h1v-1h1v-3h-1v1h-2v-2h2v-1h1z"/></svg>
+  </button>
   <button class="btn square" type="button" id="minimap-toggle" aria-label="Minimap" aria-pressed="true" title="Minimap">
     <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M1 2h14v12h-14zM3 4v8h10v-8zM5 6h4v3h-4z"/></svg>
   </button>
@@ -446,7 +449,7 @@ const opening = (() => {
   <div class="strip" id="strip"></div>
 </section>
 
-<div class="credit">3D model: Google · Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors</div>
+<div class="credit">3D model: Google · Map data and life’s routes © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors</div>
 
 <div class="toast card" id="toast" role="status" aria-live="polite"></div>
 <div class="loading card" id="loading" aria-hidden="true"><span>Drawing the map</span><i></i><i></i><i></i></div>
@@ -456,12 +459,13 @@ const opening = (() => {
   <p>Bend, Oregon, and Mt. Bachelor, drawn as one big pixel-art picture. A small image model, trained on Bend, redrew renders of the town's 3D model one block at a time.</p>
   <p>The switch at the top changes the season. Winter is the summer map painted over by a second small model: the morning after a big storm, with the river running open and the main roads ploughed.</p>
   <p>Made by <a href="https://x.com/cpdis" target="_blank" rel="noopener">@cpdis</a>.</p>
-  <p><small>3D model: Google. Map data © OpenStreetMap contributors. Relief: Copernicus DEM GLO-30, © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018, provided under COPERNICUS by the European Union and ESA. Type: Parkly and Cartridge by SimpleBits.</small></p>
+  <p><small>3D model: Google. Map data © OpenStreetMap contributors. Relief: Copernicus DEM GLO-30, © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018, provided under COPERNICUS by the European Union and ESA. Type: Parkly and Cartridge by SimpleBits. Life on the map: routes from OpenStreetMap (ODbL), heights from USGS 3DEP; the people are made up, placed where people go.</small></p>
   <form method="dialog"><button class="btn" type="submit">Close</button></form>
 </dialog>
 
 <!-- OpenSeadragon 4.1.0 (BSD, vendor/openseadragon-LICENSE.txt). The hash is the published file's. -->
 <script type="module" src="edge/edge.js"></script>
+<script type="module" src="life/life.js"></script>
 <script src="vendor/openseadragon-4.1.0.min.js" integrity="sha512-VKBuvrXdP1AXvfs+m4l3ZNZSI4PFJF0K0hGJJZ4RiNRkvFMO4IwFRHkoTc7xsdZhMgkLn+Ioq4elndAZicBcRQ=="></script>
 <script>
 // The Places strip: short names and centres in map pixels, from places/landmark-frames.json
@@ -820,6 +824,11 @@ Promise.resolve(base === TILES ? LAYOUT : fetch(`${base}/tiles.json`).then((repl
     $("minimap-toggle").setAttribute("aria-pressed", String(on));
   }
   showMinimap(store.get("tb-minimap") !== "off");
+  // Life on the map (site/life/): the figures load once the opening view is sharp. The button
+  // shows whether they are on, and turns them off and on for this device.
+  const lifeButton = $("life");
+  addEventListener("tinybend:life", (e) => lifeButton.setAttribute("aria-pressed", String(e.detail.on)));
+  lifeButton.addEventListener("click", () => window.tinybendLife?.toggle());
   $("minimap-toggle").addEventListener("click", () => { const on = mini.hidden; showMinimap(on); store.set("tb-minimap", on ? "on" : "off"); });
   if (document.fullscreenEnabled) {
     $("fullscreen").addEventListener("click", () => (document.fullscreenElement ? document.exitFullscreen() : root.requestFullscreen()));

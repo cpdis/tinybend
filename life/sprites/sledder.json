@@ -1,0 +1,80 @@
+{
+ "id": "sledder",
+ "grain": "person",
+ "note": "5 x 4 going down: a sitter on a bright sled. Coming back up, 5 x 6: walking, pulling the sled. Drawn by hand.",
+ "stride": 1.2,
+ "frames": [
+  [
+   "..h..",
+   ".jj..",
+   ".jjll",
+   "sssss"
+  ],
+  [
+   "..h..",
+   ".jj..",
+   ".jjll",
+   "ssss."
+  ]
+ ],
+ "back": [
+  [
+   "...h.",
+   "..jjj",
+   ".ojjj",
+   "o.ll.",
+   "o.l.l",
+   "sss.."
+  ],
+  [
+   "...h.",
+   "..jjj",
+   ".ojjj",
+   "o.ll.",
+   "o..l.",
+   "sss.."
+  ]
+ ],
+ "colours": {
+  "h": "#e8473f",
+  "j": "#2a7de1",
+  "l": "#1d1d22",
+  "s": "#ff5a7a",
+  "o": "#2b2925"
+ },
+ "vary": {
+  "h": [
+   "#e8473f",
+   "#ffd21f",
+   "#2a7de1",
+   "#f4f4f0",
+   "#7a5cff"
+  ],
+  "j": [
+   "#e8473f",
+   "#2a7de1",
+   "#ffd21f",
+   "#ff8a1f",
+   "#7a5cff",
+   "#2fd0e0",
+   "#c6f03a",
+   "#ff5a7a",
+   "#1d1d22",
+   "#0d6b3a"
+  ],
+  "l": [
+   "#1d1d22",
+   "#23314f",
+   "#3a3a40",
+   "#5a4a3a"
+  ],
+  "s": [
+   "#ff5a7a",
+   "#e8473f",
+   "#2fd0e0",
+   "#ffd21f",
+   "#2a7de1",
+   "#c6f03a"
+  ]
+ }
+}

@@ -1,0 +1,62 @@
+{
+ "id": "paddleboarder",
+ "grain": "person",
+ "note": "6 x 6: standing on a board, the paddle swapping sides. Drawn by hand.",
+ "stride": 1.4,
+ "minZoom": 0.15,
+ "frames": [
+  [
+   ".h..p.",
+   "jjj.p.",
+   ".jjp..",
+   ".ll...",
+   ".l.l..",
+   "bbbbbb"
+  ],
+  [
+   "ph....",
+   "pjjj..",
+   ".pjj..",
+   ".ll...",
+   ".l.l..",
+   "bbbbbb"
+  ]
+ ],
+ "colours": {
+  "h": "#d9a47e",
+  "j": "#2fd0e0",
+  "l": "#1d1d22",
+  "p": "#2b2925",
+  "b": "#f4f4f0"
+ },
+ "vary": {
+  "h": [
+   "#f1c7a6",
+   "#d9a47e",
+   "#a8714f",
+   "#6e4a33",
+   "#e9b98f"
+  ],
+  "j": [
+   "#2fd0e0",
+   "#ffd21f",
+   "#ff5a7a",
+   "#f4f4f0",
+   "#e8473f",
+   "#7a5cff"
+  ],
+  "l": [
+   "#1d1d22",
+   "#23314f",
+   "#3a3a40",
+   "#5a4a3a"
+  ],
+  "b": [
+   "#f4f4f0",
+   "#ffd21f",
+   "#2fd0e0",
+   "#ff8a1f",
+   "#e8473f"
+  ]
+ }
+}

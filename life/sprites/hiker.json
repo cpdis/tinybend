@@ -1,0 +1,60 @@
+{
+ "id": "hiker",
+ "grain": "person",
+ "note": "4 x 6, walking to the right with a pack. Slow stride.",
+ "stride": 0.7,
+ "frames": [
+  [
+   "..h.",
+   "pttt",
+   "ptt.",
+   ".ss.",
+   ".s.s",
+   ".s.s"
+  ],
+  [
+   "..h.",
+   "pttt",
+   "ptt.",
+   ".ss.",
+   "..s.",
+   "..s."
+  ]
+ ],
+ "colours": {
+  "h": "#d9a47e",
+  "t": "#4c7a57",
+  "p": "#cf5f28",
+  "s": "#5a4a3a"
+ },
+ "vary": {
+  "h": [
+   "#f1c7a6",
+   "#d9a47e",
+   "#a8714f",
+   "#6e4a33",
+   "#e9b98f"
+  ],
+  "t": [
+   "#4c7a57",
+   "#e8473f",
+   "#2a7de1",
+   "#ffd21f",
+   "#f4f4f0",
+   "#7a5cff"
+  ],
+  "p": [
+   "#cf5f28",
+   "#e8473f",
+   "#1d1d22",
+   "#2a7de1",
+   "#ffd21f"
+  ],
+  "s": [
+   "#1d1d22",
+   "#23314f",
+   "#3a3a40",
+   "#5a4a3a"
+  ]
+ }
+}
