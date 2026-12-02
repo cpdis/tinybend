@@ -1,0 +1,128 @@
+// The Live season: real weather over the map (PLAN.md, "Live snow and weather").
+//
+// Every 15 minutes it asks /api/weather (site/api/weather.mjs, cached at Vercel's edge) for snow
+// depth and what is falling at one point downtown and one at West Village. Each box then shows
+// its own season: snow on the ground shows the winter map there. Snow or rain falls on the
+// screen over the box where it is falling, as whole-pixel flakes and streaks, and fog lays a
+// haze over town. The title card says the weather.
+//
+// ?weather=<url> reads another file instead (on this computer only, for tests and previews).
+const params = new URLSearchParams(location.search);
+const local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+const SOURCE = local && params.get("weather") ? params.get("weather") : "/api/weather";
+const EVERY = 15 * 60e3;
+const root = document.documentElement;
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+
+const state = { boxes: null, report: null };
+window.tinybendWeather = state;
+
+const WORDS = { snow: "snowing", rain: "raining", fog: "foggy" };
+function describe(box) {
+  if (!box) return "";
+  const parts = [];
+  if (Number.isFinite(box.tempF)) parts.push(`${box.tempF}°F`);
+  if (box.falling) parts.push(WORDS[box.falling]);
+  else if (box.snowDepth >= 0.03) parts.push(`${Math.round(box.snowDepth * 39.37)} in of snow`);
+  return parts.join(", ");
+}
+
+async function refresh() {
+  try {
+    const reply = await fetch(SOURCE, { cache: "no-cache" });
+    const report = reply.ok ? await reply.json() : null;
+    if (!report?.town || !report?.bachelor) return;
+    state.report = report;
+    state.boxes = { town: report.town.season, bachelor: report.bachelor.season };
+    if (report.metar?.fog && !report.town.falling) report.town.falling = "fog";
+    dispatchEvent(new CustomEvent("tinybend:weather", { detail: state }));
+    const line = document.getElementById("weather-line");
+    if (line) {
+      line.textContent = root.dataset.mode === "live" ? `Town ${describe(report.town)} · Bachelor ${describe(report.bachelor)}` : "";
+      line.title = report.credit ?? "";
+    }
+  } catch {}
+}
+
+// ---- What falls ------------------------------------------------------------------------------
+// One canvas over the map. Each box gets its own particles, drawn only on its side of the gap.
+const FLAKES = 260, DROPS = 220;
+let canvas = null, ctx = null;
+const seeds = Array.from({ length: FLAKES + DROPS }, (_, i) => { let s = (i + 1) * 9301 % 233280; const r = () => (s = (s * 9301 + 49297) % 233280) / 233280; return [r(), r(), r(), r()]; });
+
+function start({ viewer, layout }) {
+  canvas = document.createElement("canvas");
+  canvas.className = "weather";
+  Object.assign(canvas.style, { position: "absolute", inset: "0", width: "100%", height: "100%", pointerEvents: "none", imageRendering: "pixelated", transition: "opacity 2s linear" });
+  viewer.canvas.appendChild(canvas);
+  ctx = canvas.getContext("2d");
+  const t0 = performance.now();
+  let last = 0;
+  const frame = (now) => {
+    requestAnimationFrame(frame);
+    if (now - last < 33) return; // 30 frames a second is plenty for weather.
+    last = now;
+    const dpr = window.devicePixelRatio || 1, w = Math.round(viewer.canvas.clientWidth * dpr), h = Math.round(viewer.canvas.clientHeight * dpr);
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    ctx.clearRect(0, 0, w, h);
+    const report = state.report;
+    if (root.dataset.mode !== "live" || !report) return;
+    // The gap's screen x: Bachelor is to its left, town to its right.
+    const split = viewer.viewport.imageToViewerElementCoordinates(new OpenSeadragon.Point(window.tinybend.SPLIT - layout.x, 0)).x * dpr;
+    const t = calm.matches ? 0 : (now - t0) / 1000;
+    for (const [name, box] of [["bachelor", report.bachelor], ["town", report.town]]) {
+      if (!box?.falling) continue;
+      const [x0, x1] = name === "bachelor" ? [0, Math.min(w, split)] : [Math.max(0, split), w];
+      if (x1 <= x0) continue;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(x0, 0, x1 - x0, h);
+      ctx.clip();
+      draw(box, w, h, t, dpr);
+      ctx.restore();
+    }
+  };
+  requestAnimationFrame(frame);
+}
+
+function draw(box, w, h, t, dpr) {
+  const u = Math.max(1, Math.round(2 * dpr)), share = Math.max(0.35, box.intensity || 0.35), wind = Math.min(1.5, (box.wind ?? 5) / 12);
+  if (box.falling === "fog") {
+    ctx.fillStyle = root.dataset.theme === "dark" ? "rgba(40, 48, 64, 0.35)" : "rgba(235, 238, 242, 0.45)";
+    ctx.fillRect(0, 0, w, h);
+    return;
+  }
+  if (box.falling === "snow") {
+    ctx.fillStyle = "#f4f6fa";
+    const n = Math.round(FLAKES * share);
+    for (let i = 0; i < n; i++) {
+      const [a, b, c, d] = seeds[i];
+      const fall = 30 + c * 40, sway = Math.sin(t * (0.6 + d) + a * 6.28) * 12 * dpr;
+      const y = ((b * h + t * fall * dpr) % h + h) % h;
+      const x = ((a * w + t * wind * 25 * dpr + sway) % w + w) % w;
+      const s = d > 0.7 ? u * 2 : u, px = Math.round(x / u) * u, py = Math.round(y / u) * u;
+      // A cool shade under each flake, so it still reads over snow.
+      ctx.fillStyle = "rgba(70, 92, 128, 0.45)";
+      ctx.fillRect(px, py + s, s, u);
+      ctx.fillStyle = "#f4f6fa";
+      ctx.fillRect(px, py, s, s);
+    }
+    return;
+  }
+  ctx.fillStyle = root.dataset.theme === "dark" ? "rgba(170, 190, 220, 0.55)" : "rgba(90, 110, 150, 0.5)";
+  const n = Math.round(DROPS * share);
+  for (let i = 0; i < n; i++) {
+    const [a, b, c] = seeds[FLAKES + i];
+    const fall = 420 + c * 200;
+    const y = ((b * h + t * fall * dpr) % h + h) % h;
+    const x = ((a * w + t * wind * 60 * dpr) % w + w) % w;
+    for (let k = 0; k < 4; k++) ctx.fillRect(Math.round((x + k * wind * u) / u) * u, Math.round((y + k * u * 2) / u) * u, u, u * 2);
+  }
+}
+
+if (window.tinybend?.viewer) start(window.tinybend);
+else addEventListener("tinybend:ready", () => start(window.tinybend), { once: true });
+refresh();
+setInterval(refresh, EVERY);
+// The line in the title card says the weather only in Live.
+new MutationObserver(() => { const line = document.getElementById("weather-line"); if (line && state.report) line.textContent = root.dataset.mode === "live" ? `Town ${describe(state.report.town)} · Bachelor ${describe(state.report.bachelor)}` : ""; }).observe(root, { attributes: true, attributeFilter: ["data-mode"] });

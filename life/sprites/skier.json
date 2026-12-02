@@ -1,0 +1,66 @@
+{
+ "id": "skier",
+ "grain": "person",
+ "note": "5 x 6, skiing to the right: helmet, jacket, dark trousers, poles swapping, skis. Drawn by hand.",
+ "stride": 2.4,
+ "frames": [
+  [
+   "..h..",
+   ".jjj.",
+   "ojjj.",
+   ".ll..",
+   ".l.l.",
+   "kkkkk"
+  ],
+  [
+   "..h..",
+   ".jjjo",
+   ".jjj.",
+   ".ll..",
+   ".l.l.",
+   "kkkkk"
+  ]
+ ],
+ "colours": {
+  "h": "#e8473f",
+  "j": "#2a7de1",
+  "l": "#1d1d22",
+  "k": "#ffd21f",
+  "o": "#2b2925"
+ },
+ "vary": {
+  "h": [
+   "#e8473f",
+   "#f4f4f0",
+   "#1d1d22",
+   "#2a7de1",
+   "#ffd21f",
+   "#ff5a7a"
+  ],
+  "j": [
+   "#e8473f",
+   "#2a7de1",
+   "#ffd21f",
+   "#ff8a1f",
+   "#7a5cff",
+   "#2fd0e0",
+   "#c6f03a",
+   "#ff5a7a",
+   "#1d1d22",
+   "#0d6b3a"
+  ],
+  "l": [
+   "#1d1d22",
+   "#23314f",
+   "#3a3a40",
+   "#5a4a3a"
+  ],
+  "k": [
+   "#ffd21f",
+   "#e8473f",
+   "#1d1d22",
+   "#2fd0e0",
+   "#f4f4f0"
+  ]
+ }
+}

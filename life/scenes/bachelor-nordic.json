@@ -1,0 +1,257 @@
+{
+ "id": "bachelor-nordic",
+ "when": {
+  "season": "winter"
+ },
+ "credit": "Routes from OpenStreetMap (ODbL); heights from USGS 3DEP. The people are made up.",
+ "actors": [
+  {
+   "sprite": "nordic-skier",
+   "count": 12,
+   "motion": "shuttle",
+   "speed": [
+    2.5,
+    4.5
+   ],
+   "spread": 1.5,
+   "place": {
+    "path": "paths/nordic-0.geojson"
+   }
+  },
+  {
+   "sprite": "nordic-skier",
+   "count": 12,
+   "motion": "shuttle",
+   "speed": [
+    2.5,
+    4.5
+   ],
+   "spread": 1.5,
+   "place": {
+    "path": "paths/nordic-1.geojson"
+   }
+  },
+  {
+   "sprite": "nordic-skier",
+   "count": 12,
+   "motion": "shuttle",
+   "speed": [
+    2.5,
+    4.5
+   ],
+   "spread": 1.5,
+   "place": {
+    "path": "paths/nordic-2.geojson"
+   }
+  },
+  {
+   "sprite": "nordic-skier",
+   "count": 12,
+   "motion": "shuttle",
+   "speed": [
+    2.5,
+    4.5
+   ],
+   "spread": 1.5,
+   "place": {
+    "path": "paths/nordic-3.geojson"
+   }
+  },
+  {
+   "sprite": "nordic-skier",
+   "count": 12,
+   "motion": "shuttle",
+   "speed": [
+    2.5,
+    4.5
+   ],
+   "spread": 1.5,
+   "place": {
+    "path": "paths/nordic-4.geojson"
+   }
+  },
+  {
+   "sprite": "nordic-skier",
+   "count": 12,
+   "motion": "shuttle",
+   "speed": [
+    2.5,
+    4.5
+   ],
+   "spread": 1.5,
+   "place": {
+    "path": "paths/nordic-5.geojson"
+   }
+  },
+  {
+   "sprite": "nordic-skier",
+   "count": 10,
+   "motion": "shuttle",
+   "speed": [
+    2.5,
+    4.5
+   ],
+   "spread": 1.5,
+   "place": {
+    "path": "paths/nordic-6.geojson"
+   }
+  },
+  {
+   "sprite": "nordic-skier",
+   "count": 7,
+   "motion": "shuttle",
+   "speed": [
+    2.5,
+    4.5
+   ],
+   "spread": 1.5,
+   "place": {
+    "path": "paths/nordic-7.geojson"
+   }
+  },
+  {
+   "sprite": "nordic-skier",
+   "count": 5,
+   "motion": "shuttle",
+   "speed": [
+    2.5,
+    4.5
+   ],
+   "spread": 1.5,
+   "place": {
+    "path": "paths/nordic-8.geojson"
+   }
+  },
+  {
+   "sprite": "nordic-skier",
+   "count": 4,
+   "motion": "shuttle",
+   "speed": [
+    2.5,
+    4.5
+   ],
+   "spread": 1.5,
+   "place": {
+    "path": "paths/nordic-9.geojson"
+   }
+  },
+  {
+   "sprite": "nordic-skier",
+   "count": 4,
+   "motion": "shuttle",
+   "speed": [
+    2.5,
+    4.5
+   ],
+   "spread": 1.5,
+   "place": {
+    "path": "paths/nordic-10.geojson"
+   }
+  },
+  {
+   "sprite": "nordic-skier",
+   "count": 4,
+   "motion": "shuttle",
+   "speed": [
+    2.5,
+    4.5
+   ],
+   "spread": 1.5,
+   "place": {
+    "path": "paths/nordic-11.geojson"
+   }
+  },
+  {
+   "sprite": "nordic-skier",
+   "count": 4,
+   "motion": "shuttle",
+   "speed": [
+    2.5,
+    4.5
+   ],
+   "spread": 1.5,
+   "place": {
+    "path": "paths/nordic-12.geojson"
+   }
+  },
+  {
+   "sprite": "nordic-skier",
+   "count": 4,
+   "motion": "shuttle",
+   "speed": [
+    2.5,
+    4.5
+   ],
+   "spread": 1.5,
+   "place": {
+    "path": "paths/nordic-13.geojson"
+   }
+  },
+  {
+   "sprite": "nordic-skier",
+   "count": 3,
+   "motion": "shuttle",
+   "speed": [
+    2.5,
+    4.5
+   ],
+   "spread": 1.5,
+   "place": {
+    "path": "paths/nordic-14.geojson"
+   }
+  },
+  {
+   "sprite": "nordic-skier",
+   "count": 3,
+   "motion": "shuttle",
+   "speed": [
+    2.5,
+    4.5
+   ],
+   "spread": 1.5,
+   "place": {
+    "path": "paths/nordic-15.geojson"
+   }
+  },
+  {
+   "sprite": "nordic-skier",
+   "count": 3,
+   "motion": "shuttle",
+   "speed": [
+    2.5,
+    4.5
+   ],
+   "spread": 1.5,
+   "place": {
+    "path": "paths/nordic-16.geojson"
+   }
+  },
+  {
+   "sprite": "nordic-skier",
+   "count": 2,
+   "motion": "shuttle",
+   "speed": [
+    2.5,
+    4.5
+   ],
+   "spread": 1.5,
+   "place": {
+    "path": "paths/nordic-17.geojson"
+   }
+  },
+  {
+   "sprite": "nordic-skier",
+   "count": 1,
+   "motion": "shuttle",
+   "speed": [
+    2.5,
+    4.5
+   ],
+   "spread": 1.5,
+   "place": {
+    "path": "paths/nordic-18.geojson"
+   }
+  }
+ ],
+ "generated": "life/osm-scenes.js"
+}

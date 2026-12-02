@@ -1,0 +1,50 @@
+{
+ "id": "floater",
+ "grain": "person",
+ "note": "5 x 3: someone sitting in an inner tube, drifting. Drawn by hand.",
+ "stride": 1.5,
+ "minZoom": 0.15,
+ "frames": [
+  [
+   ".h...",
+   "rhjrr",
+   "rrrr."
+  ],
+  [
+   ".h...",
+   "rhjrr",
+   ".rrrr"
+  ]
+ ],
+ "colours": {
+  "h": "#d9a47e",
+  "j": "#ff5a7a",
+  "r": "#1d1d22"
+ },
+ "vary": {
+  "h": [
+   "#f1c7a6",
+   "#d9a47e",
+   "#a8714f",
+   "#6e4a33",
+   "#e9b98f"
+  ],
+  "j": [
+   "#ff5a7a",
+   "#2fd0e0",
+   "#ffd21f",
+   "#f4f4f0",
+   "#e8473f",
+   "#7a5cff"
+  ],
+  "r": [
+   "#1d1d22",
+   "#1d1d22",
+   "#ffd21f",
+   "#ff5a7a",
+   "#2a7de1",
+   "#c6f03a",
+   "#f4f4f0"
+  ]
+ }
+}

@@ -1,0 +1,16 @@
+{
+  "id": "kayak",
+  "grain": "boat",
+  "note": "6 x 3 at the boat grain (about 1.2 m a sprite pixel): a paddler in a bright hull, paddle swapping sides.",
+  "minZoom": 0.15,
+  "stride": 3,
+  "frames": [
+    ["..h...", "p.t...", "yyyyyy"],
+    ["..h...", "..t.p.", "yyyyyy"]
+  ],
+  "colours": { "h": "#d9a47e", "t": "#f4f4f0", "p": "#2b2925", "y": "#ffd21f" },
+  "vary": {
+    "t": ["#f4f4f0", "#e8473f", "#2a7de1", "#1d1d22"],
+    "y": ["#ffd21f", "#e8473f", "#ff8a1f", "#c6f03a", "#2fd0e0"]
+  }
+}

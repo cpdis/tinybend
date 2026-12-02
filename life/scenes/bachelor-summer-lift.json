@@ -1,0 +1,36 @@
+{
+ "id": "bachelor-summer-lift",
+ "when": {
+  "season": "summer"
+ },
+ "credit": "Routes from OpenStreetMap (ODbL); heights from USGS 3DEP. The people are made up.",
+ "actors": [
+  {
+   "sprite": "chair",
+   "count": 44,
+   "motion": "run",
+   "even": true,
+   "speed": [
+    4.5,
+    4.5
+   ],
+   "place": {
+    "path": "paths/lift-40016034-up.geojson"
+   }
+  },
+  {
+   "sprite": "chair-empty",
+   "count": 44,
+   "motion": "run",
+   "even": true,
+   "speed": [
+    4.5,
+    4.5
+   ],
+   "place": {
+    "path": "paths/lift-40016034-down.geojson"
+   }
+  }
+ ],
+ "generated": "life/osm-scenes.js"
+}

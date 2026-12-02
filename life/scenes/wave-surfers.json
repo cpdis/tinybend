@@ -1,0 +1,23 @@
+{
+ "id": "wave-surfers",
+ "when": {
+  "season": "summer"
+ },
+ "credit": "Routes from OpenStreetMap (ODbL); heights from USGS 3DEP. The people are made up.",
+ "actors": [
+  {
+   "sprite": "surfer",
+   "count": 3,
+   "motion": "wander",
+   "spread": 2.5,
+   "place": {
+    "point": [
+     44.050088,
+     -121.321275,
+     1077
+    ]
+   }
+  }
+ ],
+ "generated": "life/osm-scenes.js"
+}

@@ -1,0 +1,122 @@
+{
+ "id": "river-trail-winter",
+ "when": {
+  "season": "winter"
+ },
+ "credit": "Routes from OpenStreetMap (ODbL); heights from USGS 3DEP. The people are made up.",
+ "actors": [
+  {
+   "sprite": [
+    "walker",
+    "runner"
+   ],
+   "count": 16,
+   "motion": "shuttle",
+   "speed": [
+    1.1,
+    3
+   ],
+   "spread": 1.2,
+   "place": {
+    "path": "paths/river-trail-0.geojson"
+   }
+  },
+  {
+   "sprite": [
+    "walker",
+    "runner"
+   ],
+   "count": 11,
+   "motion": "shuttle",
+   "speed": [
+    1.1,
+    3
+   ],
+   "spread": 1.2,
+   "place": {
+    "path": "paths/river-trail-1.geojson"
+   }
+  },
+  {
+   "sprite": [
+    "walker",
+    "runner"
+   ],
+   "count": 5,
+   "motion": "shuttle",
+   "speed": [
+    1.1,
+    3
+   ],
+   "spread": 1.2,
+   "place": {
+    "path": "paths/river-trail-2.geojson"
+   }
+  },
+  {
+   "sprite": [
+    "walker",
+    "runner"
+   ],
+   "count": 8,
+   "motion": "shuttle",
+   "speed": [
+    1.1,
+    3
+   ],
+   "spread": 1.2,
+   "place": {
+    "path": "paths/river-trail-3.geojson"
+   }
+  },
+  {
+   "sprite": [
+    "walker",
+    "runner"
+   ],
+   "count": 4,
+   "motion": "shuttle",
+   "speed": [
+    1.1,
+    3
+   ],
+   "spread": 1.2,
+   "place": {
+    "path": "paths/river-trail-4.geojson"
+   }
+  },
+  {
+   "sprite": [
+    "walker",
+    "runner"
+   ],
+   "count": 2,
+   "motion": "shuttle",
+   "speed": [
+    1.1,
+    3
+   ],
+   "spread": 1.2,
+   "place": {
+    "path": "paths/river-trail-5.geojson"
+   }
+  },
+  {
+   "sprite": [
+    "walker",
+    "runner"
+   ],
+   "count": 2,
+   "motion": "shuttle",
+   "speed": [
+    1.1,
+    3
+   ],
+   "spread": 1.2,
+   "place": {
+    "path": "paths/river-trail-6.geojson"
+   }
+  }
+ ],
+ "generated": "life/osm-scenes.js"
+}

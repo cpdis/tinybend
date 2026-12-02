@@ -133,6 +133,8 @@ The map has two drawn states, bare summer and fresh-storm winter. With the seaso
 - **Night.** Lit windows, street lights and the lodges' and car parks' lights (Bachelor has no night skiing) reflect off snow: the winter tiles get a brighter night glow than summer's.
 - Manual override stays: the toggle picks Summer, Winter or Live, and `?season=` links to one.
 
+**First step done 2026-12-02** (Colin asked for options; this is the recommended first one): the switch has Live, the default. `site/api/weather.mjs` (Vercel function, edge-cached 15 minutes) reads Open-Meteo's snow depth and weather code at downtown and West Village and Bend Municipal's METAR; at 3 cm of snow or more a box shows the winter map, clipped to that box (split at map x = -52,000), and its life follows. Snow and rain fall over the box where they are falling, fog hazes town, and the title card says the weather. $0. Still to do from this section: the melt-order in-between state, the chart's snowline, satellite cloud, night glow.
+
 ### Checks for winter
 
 Winter gets its own check, not `look/check.js`'s summer tests (lost green, brightness, outlines would reject good snow; decided 2026-11-28, review item 3):
@@ -219,6 +221,8 @@ The season toggle switches both the tiles and the life:
 | Mountain bikers on singletrack (OSM `mtb:scale`), and Bachelor's bike park on its lifts | Snowploughs on the arterials; cars slower and in tyre tracks |
 | Golfers; hikers on Bachelor's summit trail | Falling snow when the METAR reports snow |
 | Fourth of July fireworks over Pilot Butte | New Year's Eve; any winter event Colin names |
+
+**Seasonal people, done 2026-12-02** (journal): Perth's scene engine (`site/life/scenes.js`), 15 scenes and 2,575 figures built from OSM by `life/osm-scenes.js`, heights from USGS 3DEP bare earth (`life/ground.js`), $0. Summer: floaters Riverbend to Drake Park, kayaks and paddleboards on Mirror Pond, surfers on the wave, runners on the river trail and Pilot Butte, riders on Phil's and the bike park, hikers on the summit trail, Pine Marten's chair. Winter: skiers and snowboarders on every downhill run, chairs on every chairlift, Nordic skiers, walkers on the river trail. Still to do: sledders (OSM has no sled hill in either box), golfers, fireworks, snowploughs (need cars first), and hiding figures behind trees (no depth tiles yet).
 
 The season toggle offers Summer, Winter and Live (the default, from real snow depth; see "Live snow and weather"), with `?season=summer|winter|live`. Switching crossfades the two tile sets without moving the view. US holidays replace Australian event days.
 

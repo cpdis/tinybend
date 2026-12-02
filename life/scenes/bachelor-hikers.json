@@ -1,0 +1,23 @@
+{
+ "id": "bachelor-hikers",
+ "when": {
+  "season": "summer"
+ },
+ "credit": "Routes from OpenStreetMap (ODbL); heights from USGS 3DEP. The people are made up.",
+ "actors": [
+  {
+   "sprite": "hiker",
+   "count": 29,
+   "motion": "shuttle",
+   "speed": [
+    0.6,
+    1.1
+   ],
+   "spread": 1,
+   "place": {
+    "path": "paths/summit-0.geojson"
+   }
+  }
+ ],
+ "generated": "life/osm-scenes.js"
+}

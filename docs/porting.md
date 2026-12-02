@@ -22,7 +22,8 @@ row says what to change. Delete a row when its PR lands.
 `site/` was started 2026-12-01 with the viewer only: `index.html` (new, Bend's four themes),
 `tileplan.js` (Perth's, renamed `tinybendTiles`), OpenSeadragon and `vercel.json` (trimmed).
 `site/edge/` came over 2026-12-01 (four themes, crossfade, Bend's chart).
-Still in Perth only, brought over later in the site phase: `site/life/`, `labels/`,
+`site/life/scenes.js` came over 2026-12-02 (scenes only, with Bend's seasons; `life/context.md`).
+Still in Perth only, brought over later in the site phase: the rest of `site/life/` (traffic, planes, sky, cloud, depth), `labels/`,
 `landmarks/`, `agent/`, `api/`, `online.js`, `ui-sound/`, the OG image, `presence/`, and the
 other site tests. `ships/` stays behind (no ferries in Bend). Perth's frames, place lists, style reference
 and landmark overrides were left out on purpose.

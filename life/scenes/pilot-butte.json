@@ -1,0 +1,27 @@
+{
+ "id": "pilot-butte",
+ "when": {
+  "season": "summer"
+ },
+ "credit": "Routes from OpenStreetMap (ODbL); heights from USGS 3DEP. The people are made up.",
+ "actors": [
+  {
+   "sprite": [
+    "walker",
+    "runner",
+    "hiker"
+   ],
+   "count": 19,
+   "motion": "shuttle",
+   "speed": [
+    0.9,
+    3
+   ],
+   "spread": 1,
+   "place": {
+    "path": "paths/pilot-butte-0.geojson"
+   }
+  }
+ ],
+ "generated": "life/osm-scenes.js"
+}

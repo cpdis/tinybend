@@ -1,0 +1,322 @@
+{
+ "id": "bachelor-lifts",
+ "when": {
+  "season": "winter"
+ },
+ "credit": "Routes from OpenStreetMap (ODbL); heights from USGS 3DEP. The people are made up.",
+ "actors": [
+  {
+   "sprite": "chair",
+   "count": 43,
+   "motion": "run",
+   "even": true,
+   "speed": [
+    4.5,
+    4.5
+   ],
+   "place": {
+    "path": "paths/lift-40016027-up.geojson"
+   }
+  },
+  {
+   "sprite": "chair-empty",
+   "count": 43,
+   "motion": "run",
+   "even": true,
+   "speed": [
+    4.5,
+    4.5
+   ],
+   "place": {
+    "path": "paths/lift-40016027-down.geojson"
+   }
+  },
+  {
+   "sprite": "chair",
+   "count": 35,
+   "motion": "run",
+   "even": true,
+   "speed": [
+    4.5,
+    4.5
+   ],
+   "place": {
+    "path": "paths/lift-40016031-up.geojson"
+   }
+  },
+  {
+   "sprite": "chair-empty",
+   "count": 35,
+   "motion": "run",
+   "even": true,
+   "speed": [
+    4.5,
+    4.5
+   ],
+   "place": {
+    "path": "paths/lift-40016031-down.geojson"
+   }
+  },
+  {
+   "sprite": "chair",
+   "count": 44,
+   "motion": "run",
+   "even": true,
+   "speed": [
+    4.5,
+    4.5
+   ],
+   "place": {
+    "path": "paths/lift-40016034-up.geojson"
+   }
+  },
+  {
+   "sprite": "chair-empty",
+   "count": 44,
+   "motion": "run",
+   "even": true,
+   "speed": [
+    4.5,
+    4.5
+   ],
+   "place": {
+    "path": "paths/lift-40016034-down.geojson"
+   }
+  },
+  {
+   "sprite": "chair",
+   "count": 77,
+   "motion": "run",
+   "even": true,
+   "speed": [
+    4.5,
+    4.5
+   ],
+   "place": {
+    "path": "paths/lift-40016036-up.geojson"
+   }
+  },
+  {
+   "sprite": "chair-empty",
+   "count": 77,
+   "motion": "run",
+   "even": true,
+   "speed": [
+    4.5,
+    4.5
+   ],
+   "place": {
+    "path": "paths/lift-40016036-down.geojson"
+   }
+  },
+  {
+   "sprite": "chair",
+   "count": 65,
+   "motion": "run",
+   "even": true,
+   "speed": [
+    4.5,
+    4.5
+   ],
+   "place": {
+    "path": "paths/lift-40016037-up.geojson"
+   }
+  },
+  {
+   "sprite": "chair-empty",
+   "count": 65,
+   "motion": "run",
+   "even": true,
+   "speed": [
+    4.5,
+    4.5
+   ],
+   "place": {
+    "path": "paths/lift-40016037-down.geojson"
+   }
+  },
+  {
+   "sprite": "chair",
+   "count": 53,
+   "motion": "run",
+   "even": true,
+   "speed": [
+    4.5,
+    4.5
+   ],
+   "place": {
+    "path": "paths/lift-40016463-up.geojson"
+   }
+  },
+  {
+   "sprite": "chair-empty",
+   "count": 53,
+   "motion": "run",
+   "even": true,
+   "speed": [
+    4.5,
+    4.5
+   ],
+   "place": {
+    "path": "paths/lift-40016463-down.geojson"
+   }
+  },
+  {
+   "sprite": "chair",
+   "count": 18,
+   "motion": "run",
+   "even": true,
+   "speed": [
+    4.5,
+    4.5
+   ],
+   "place": {
+    "path": "paths/lift-40016465-up.geojson"
+   }
+  },
+  {
+   "sprite": "chair-empty",
+   "count": 18,
+   "motion": "run",
+   "even": true,
+   "speed": [
+    4.5,
+    4.5
+   ],
+   "place": {
+    "path": "paths/lift-40016465-down.geojson"
+   }
+  },
+  {
+   "sprite": "chair",
+   "count": 37,
+   "motion": "run",
+   "even": true,
+   "speed": [
+    4.5,
+    4.5
+   ],
+   "place": {
+    "path": "paths/lift-134866490-up.geojson"
+   }
+  },
+  {
+   "sprite": "chair-empty",
+   "count": 37,
+   "motion": "run",
+   "even": true,
+   "speed": [
+    4.5,
+    4.5
+   ],
+   "place": {
+    "path": "paths/lift-134866490-down.geojson"
+   }
+  },
+  {
+   "sprite": "chair",
+   "count": 10,
+   "motion": "run",
+   "even": true,
+   "speed": [
+    4.5,
+    4.5
+   ],
+   "place": {
+    "path": "paths/lift-134866491-up.geojson"
+   }
+  },
+  {
+   "sprite": "chair-empty",
+   "count": 10,
+   "motion": "run",
+   "even": true,
+   "speed": [
+    4.5,
+    4.5
+   ],
+   "place": {
+    "path": "paths/lift-134866491-down.geojson"
+   }
+  },
+  {
+   "sprite": "chair",
+   "count": 31,
+   "motion": "run",
+   "even": true,
+   "speed": [
+    4.5,
+    4.5
+   ],
+   "place": {
+    "path": "paths/lift-134866492-up.geojson"
+   }
+  },
+  {
+   "sprite": "chair-empty",
+   "count": 31,
+   "motion": "run",
+   "even": true,
+   "speed": [
+    4.5,
+    4.5
+   ],
+   "place": {
+    "path": "paths/lift-134866492-down.geojson"
+   }
+  },
+  {
+   "sprite": "chair",
+   "count": 64,
+   "motion": "run",
+   "even": true,
+   "speed": [
+    4.5,
+    4.5
+   ],
+   "place": {
+    "path": "paths/lift-551301328-up.geojson"
+   }
+  },
+  {
+   "sprite": "chair-empty",
+   "count": 64,
+   "motion": "run",
+   "even": true,
+   "speed": [
+    4.5,
+    4.5
+   ],
+   "place": {
+    "path": "paths/lift-551301328-down.geojson"
+   }
+  },
+  {
+   "sprite": "chair",
+   "count": 6,
+   "motion": "run",
+   "even": true,
+   "speed": [
+    4.5,
+    4.5
+   ],
+   "place": {
+    "path": "paths/lift-910655535-up.geojson"
+   }
+  },
+  {
+   "sprite": "chair-empty",
+   "count": 6,
+   "motion": "run",
+   "even": true,
+   "speed": [
+    4.5,
+    4.5
+   ],
+   "place": {
+    "path": "paths/lift-910655535-down.geojson"
+   }
+  }
+ ],
+ "generated": "life/osm-scenes.js"
+}

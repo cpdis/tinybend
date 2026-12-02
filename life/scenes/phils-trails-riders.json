@@ -1,0 +1,283 @@
+{
+ "id": "phils-trails-riders",
+ "when": {
+  "season": "summer"
+ },
+ "credit": "Routes from OpenStreetMap (ODbL); heights from USGS 3DEP. The people are made up.",
+ "actors": [
+  {
+   "sprite": "mountain-biker",
+   "count": 12,
+   "motion": "shuttle",
+   "speed": [
+    3.5,
+    7
+   ],
+   "spread": 0.6,
+   "place": {
+    "path": "paths/phils-ticket-to-ride.geojson"
+   }
+  },
+  {
+   "sprite": "mountain-biker",
+   "count": 12,
+   "motion": "shuttle",
+   "speed": [
+    3.5,
+    7
+   ],
+   "spread": 0.6,
+   "place": {
+    "path": "paths/phils-ben-s-trail.geojson"
+   }
+  },
+  {
+   "sprite": "mountain-biker",
+   "count": 12,
+   "motion": "shuttle",
+   "speed": [
+    3.5,
+    7
+   ],
+   "spread": 0.6,
+   "place": {
+    "path": "paths/phils-kent-s-trail.geojson"
+   }
+  },
+  {
+   "sprite": "mountain-biker",
+   "count": 12,
+   "motion": "shuttle",
+   "speed": [
+    3.5,
+    7
+   ],
+   "spread": 0.6,
+   "place": {
+    "path": "paths/phils-kgb.geojson"
+   }
+  },
+  {
+   "sprite": "mountain-biker",
+   "count": 12,
+   "motion": "shuttle",
+   "speed": [
+    3.5,
+    7
+   ],
+   "spread": 0.6,
+   "place": {
+    "path": "paths/phils-marvin-s-garden.geojson"
+   }
+  },
+  {
+   "sprite": "mountain-biker",
+   "count": 12,
+   "motion": "shuttle",
+   "speed": [
+    3.5,
+    7
+   ],
+   "spread": 0.6,
+   "place": {
+    "path": "paths/phils-deschutes-river-trail.geojson"
+   }
+  },
+  {
+   "sprite": "mountain-biker",
+   "count": 10,
+   "motion": "shuttle",
+   "speed": [
+    3.5,
+    7
+   ],
+   "spread": 0.6,
+   "place": {
+    "path": "paths/phils-cod-paint-it-black.geojson"
+   }
+  },
+  {
+   "sprite": "mountain-biker",
+   "count": 8,
+   "motion": "shuttle",
+   "speed": [
+    3.5,
+    7
+   ],
+   "spread": 0.6,
+   "place": {
+    "path": "paths/phils-tumalo-creek-trail.geojson"
+   }
+  },
+  {
+   "sprite": "mountain-biker",
+   "count": 6,
+   "motion": "shuttle",
+   "speed": [
+    3.5,
+    7
+   ],
+   "spread": 0.6,
+   "place": {
+    "path": "paths/phils-haul-road-trail.geojson"
+   }
+  },
+  {
+   "sprite": "mountain-biker",
+   "count": 6,
+   "motion": "shuttle",
+   "speed": [
+    3.5,
+    7
+   ],
+   "spread": 0.6,
+   "place": {
+    "path": "paths/phils-mrazek.geojson"
+   }
+  },
+  {
+   "sprite": "mountain-biker",
+   "count": 6,
+   "motion": "shuttle",
+   "speed": [
+    3.5,
+    7
+   ],
+   "spread": 0.6,
+   "place": {
+    "path": "paths/phils-mtb.geojson"
+   }
+  },
+  {
+   "sprite": "mountain-biker",
+   "count": 6,
+   "motion": "shuttle",
+   "speed": [
+    3.5,
+    7
+   ],
+   "spread": 0.6,
+   "place": {
+    "path": "paths/phils-expressway.geojson"
+   }
+  },
+  {
+   "sprite": "mountain-biker",
+   "count": 5,
+   "motion": "shuttle",
+   "speed": [
+    3.5,
+    7
+   ],
+   "spread": 0.6,
+   "place": {
+    "path": "paths/phils-elv.geojson"
+   }
+  },
+  {
+   "sprite": "mountain-biker",
+   "count": 5,
+   "motion": "shuttle",
+   "speed": [
+    3.5,
+    7
+   ],
+   "spread": 0.6,
+   "place": {
+    "path": "paths/phils-lower-mrazek.geojson"
+   }
+  },
+  {
+   "sprite": "mountain-biker",
+   "count": 4,
+   "motion": "shuttle",
+   "speed": [
+    3.5,
+    7
+   ],
+   "spread": 0.6,
+   "place": {
+    "path": "paths/phils-marvin-s-garden-cod.geojson"
+   }
+  },
+  {
+   "sprite": "mountain-biker",
+   "count": 4,
+   "motion": "shuttle",
+   "speed": [
+    3.5,
+    7
+   ],
+   "spread": 0.6,
+   "place": {
+    "path": "paths/phils-cod.geojson"
+   }
+  },
+  {
+   "sprite": "mountain-biker",
+   "count": 4,
+   "motion": "shuttle",
+   "speed": [
+    3.5,
+    7
+   ],
+   "spread": 0.6,
+   "place": {
+    "path": "paths/phils-shevlin-loop-trail.geojson"
+   }
+  },
+  {
+   "sprite": "mountain-biker",
+   "count": 4,
+   "motion": "shuttle",
+   "speed": [
+    3.5,
+    7
+   ],
+   "spread": 0.6,
+   "place": {
+    "path": "paths/phils-manzanita-trail.geojson"
+   }
+  },
+  {
+   "sprite": "mountain-biker",
+   "count": 4,
+   "motion": "shuttle",
+   "speed": [
+    3.5,
+    7
+   ],
+   "spread": 0.6,
+   "place": {
+    "path": "paths/phils-tetherow-loop.geojson"
+   }
+  },
+  {
+   "sprite": "mountain-biker",
+   "count": 3,
+   "motion": "shuttle",
+   "speed": [
+    3.5,
+    7
+   ],
+   "spread": 0.6,
+   "place": {
+    "path": "paths/phils-cod-rockstacker.geojson"
+   }
+  },
+  {
+   "sprite": "mountain-biker",
+   "count": 3,
+   "motion": "shuttle",
+   "speed": [
+    3.5,
+    7
+   ],
+   "spread": 0.6,
+   "place": {
+    "path": "paths/phils-phil-s-shevlin-park-connector.geojson"
+   }
+  }
+ ],
+ "generated": "life/osm-scenes.js"
+}
