@@ -217,7 +217,12 @@ async function start({ viewer, layout, settled }) {
     showLive();
     redraw();
   });
-  const showing = (name) => state.on && state.data && name === season;
+  // Live mode (site/weather.js) can show each box in its own season: summer in town and winter
+  // on Bachelor. Then both layers show, each drawing only the boxes in its season.
+  let boxes = root.dataset.mode === "live" ? window.tinybendWeather?.boxes ?? null : null;
+  const seasons = () => (boxes ? new Set([boxes.town, boxes.bachelor]) : new Set([season]));
+  const showing = (name) => Boolean(state.on && state.data && seasons().has(name));
+  const featuresFor = (name) => (boxes ? state.data[name].filter((f) => boxes[f.a === "b" ? "bachelor" : "town"] === name) : state.data[name]);
 
   function draw() {
     const now = performance.now();
@@ -245,7 +250,7 @@ async function start({ viewer, layout, settled }) {
       // Zoomed right out the lines would be a scribble over the drawing: they come in from about
       // a fiftieth of full size, hairlines first, then two pixels wide once there is room.
       const fine = zCss > 0.05;
-      L.hit = zCss < 0.018 ? [] : rasterize(buf, W, H, state.data[name], name, toArt, fine, hot, zCss < 0.035, (f) => statusNow(f, name));
+      L.hit = zCss < 0.018 ? [] : rasterize(buf, W, H, featuresFor(name), name, toArt, fine, hot, zCss < 0.035, (f) => statusNow(f, name));
       L.toArt = toArt; L.art = art;
       ctx.putImageData(L.img, 0, 0);
       labelsFor(L, name, zCss, dpr, w, h);
@@ -269,7 +274,7 @@ async function start({ viewer, layout, settled }) {
     // Lifts first, then runs, then the rest (Nordic and summer trails want more room).
     const rank = { lift: 0, run: 1, bowl: 1, park: 1, mtb: 2 };
     const room = { lift: 90, run: 140, bowl: 140, park: 140, mtb: 160 };
-    const list = state.data[name].filter((f) => f.name && f.length * zCss > (room[f.k] ?? 220)).sort((p, q) => (rank[p.k] ?? 3) - (rank[q.k] ?? 3) || q.length - p.length);
+    const list = featuresFor(name).filter((f) => f.name && f.length * zCss > (room[f.k] ?? 220)).sort((p, q) => (rank[p.k] ?? 3) - (rank[q.k] ?? 3) || q.length - p.length);
     const seen = new Set();
     for (const f of list) {
       const [ax, ay] = L.toArt(f.mid[0], f.mid[1]), x = ax * L.art, y = ay * L.art;
@@ -302,13 +307,14 @@ async function start({ viewer, layout, settled }) {
   for (const ev of ["resize", "open"]) viewer.addHandler(ev, redraw);
 
   function sync(fading) {
-    const next = root.dataset.season === "winter" ? "winter" : "summer";
-    if (fading && next !== season) layers[season].until = performance.now() + 4600;
-    season = next;
+    const before = seasons();
+    season = root.dataset.season === "winter" ? "winter" : "summer";
+    const after = seasons();
+    if (fading) for (const name of before) if (!after.has(name)) layers[name].until = performance.now() + 4600;
     for (const [name, L] of Object.entries(layers)) for (const c of [L.lines, L.labels]) c.style.opacity = showing(name) ? "1" : "0";
     if (legend) {
       legend.hidden = !state.on;
-      legend.dataset.season = season;
+      legend.dataset.season = after.size > 1 ? "both" : [...after][0];
     }
     hideTip();
     redraw();
@@ -316,6 +322,7 @@ async function start({ viewer, layout, settled }) {
     if (fading) setTimeout(redraw, 4700);
   }
   new MutationObserver(() => sync(true)).observe(root, { attributes: true, attributeFilter: ["data-season"] });
+  addEventListener("tinybend:boxes", (e) => { boxes = e.detail; sync(true); });
 
   async function load() {
     state.loading ??= fetch(new URL("./trails.json", import.meta.url)).then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status)))).then(decode);
@@ -342,14 +349,18 @@ async function start({ viewer, layout, settled }) {
   // Hover (or tap) for a name.
   function hideTip() { if (tip) tip.hidden = true; if (hot) { hot = null; redraw(); } }
   function pick(clientX, clientY) {
-    if (!showing(season)) return hideTip();
-    const L = layers[season], r = viewer.canvas.getBoundingClientRect();
-    const x = (clientX - r.left) / L.art, y = (clientY - r.top) / L.art;
-    const f = nearest(L.hit, x, y, 5);
+    const shown = [...seasons()].filter(showing);
+    if (!shown.length) return hideTip();
+    const r = viewer.canvas.getBoundingClientRect();
+    let f = null, fSeason = season;
+    for (const name of shown) {
+      const L = layers[name], hit = nearest(L.hit, (clientX - r.left) / L.art, (clientY - r.top) / L.art, 5);
+      if (hit) { f = hit; fSeason = name; }
+    }
     if (f !== hot) { hot = f; redraw(); }
     if (!tip) return;
     if (!f) { tip.hidden = true; return; }
-    const now = statusNow(f, season);
+    const now = statusNow(f, fSeason);
     const kind = (f.l && f.k !== "lift" && f.k !== "park" && f.k !== "uphill" ? `${WORDS[f.l]} · ${WORDS[f.k]}` : WORDS[f.k]) + (now ? ` · ${now === "open" ? "open now" : "closed today"}` : "");
     tip.replaceChildren(Object.assign(document.createElement("b"), { textContent: f.name || WORDS[f.k] }), Object.assign(document.createElement("small"), { textContent: f.name ? kind : "" }));
     tip.hidden = false;

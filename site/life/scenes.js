@@ -13,6 +13,7 @@
 const PX = 1 / 0.293; // Map pixels to a metre across the screen.
 const TILT = Math.SQRT1_2; // A metre away from the camera covers this much of one up the screen.
 export const MAX_SCENES = 80, MAX_FIGURES = 4000;
+const SPLIT = -52000; // Map x of the gap: Bachelor's box is west of it (site/index.html).
 
 /** A small seeded generator: the same scene looks the same for everyone. */
 function seeded(text) {
@@ -23,9 +24,10 @@ function seeded(text) {
 }
 
 /** Is a scene on now? `when` may give season (summer or winter), hours [from, to], days (0 is Sunday) and months. */
-export function active(when, clock, env) {
+export function active(when, clock, env, box = "town") {
   if (!when) return true;
   if (when.season && when.season !== env.season) return false; // The season is the switch's, never the calendar's.
+  if (env.boxes && when.season && env.boxes[box] !== when.season) return false; // Live: each box its own.
   if (env.always) return true;
   const h = clock.hour;
   if (when.hours) { const [a, b] = when.hours; if (a <= b ? h < a || h >= b : h < a && h >= b) return false; }
@@ -88,6 +90,7 @@ export function makeScenes(data) {
   let total = 0;
   const scenes = (data?.scenes ?? []).slice(0, MAX_SCENES).map((scene) => ({
     ...scene,
+    box: (scene.actors[0]?.pts?.[0] ?? 0) < SPLIT ? "bachelor" : "town",
     actors: scene.actors.map((spec, k) => {
       const actor = { ...spec }, names = [].concat(actor.sprite), list = names.map((n) => sprites[n]).filter(Boolean);
       if (list.length !== names.length || !actor.pts?.length) return null;
@@ -127,7 +130,7 @@ export function makeScenes(data) {
       if (!scenes.length || env.on === false) return 0;
       const t = clock.hour * 3600, items = [];
       for (const scene of scenes) {
-        if (!active(scene.when, clock, env)) continue;
+        if (!active(scene.when, clock, env, scene.box)) continue;
         for (const actor of scene.actors) {
           if (env.live?.empty(actor)) continue;
           const at_t = env.live?.stopped(actor) ? 0 : t; // A stopped lift's chairs hang where they are.

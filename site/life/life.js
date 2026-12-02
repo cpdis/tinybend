@@ -59,17 +59,24 @@ async function start({ viewer, layout, settled }) {
     canvases[season] = { canvas: c, ctx: c.getContext("2d"), shown: 0, until: 0 };
   }
   // Which canvases are showing. A switch keeps drawing the old season until its fade is over.
-  let season = null;
+  // Live (site/weather.js) can show both at once: summer in town and winter on Bachelor.
+  let season = null, boxes = null, shown = new Set();
   const sync = () => {
-    const now = performance.now(), next = root.dataset.season === "winter" ? "winter" : "summer";
-    if (next === season) return;
+    const now = performance.now();
+    const next = boxes ? new Set(Object.values(boxes)) : new Set([root.dataset.season === "winter" ? "winter" : "summer"]);
+    const key = [...next].sort().join();
+    if (key === [...shown].sort().join() && state.on === sync.on) return;
+    sync.on = state.on;
     for (const [name, c] of Object.entries(canvases)) {
-      c.canvas.style.opacity = name === next && state.on ? "1" : "0";
-      if (name === season) c.until = now + 4600; // The old one fades out while it moves.
+      c.canvas.style.opacity = next.has(name) && state.on ? "1" : "0";
+      if (shown.has(name) && !next.has(name)) c.until = now + 4600; // The old one fades out while it moves.
     }
-    season = next;
+    shown = next;
+    season = [...next][0];
   };
   new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ["data-season"] });
+  addEventListener("tinybend:boxes", (e) => { boxes = e.detail; sync(); });
+  if (root.dataset.mode === "live" && window.tinybendWeather?.boxes) boxes = window.tinybendWeather.boxes;
   sync();
 
   // Mt. Bachelor today (site/live/bachelor.js): chairs turn only on lifts that are open, and
@@ -93,8 +100,7 @@ async function start({ viewer, layout, settled }) {
     toggle(on = !state.on) {
       state.on = on;
       store.set("tb-life", on ? "on" : "off");
-      canvases[season].canvas.style.opacity = on ? "1" : "0";
-      canvases[season].until = on ? 0 : performance.now() + 4600;
+      for (const name of shown) { canvases[name].canvas.style.opacity = on ? "1" : "0"; canvases[name].until = on ? 0 : performance.now() + 4600; }
       dispatchEvent(new CustomEvent("tinybend:life", { detail: { on } }));
       return on;
     },
@@ -122,7 +128,7 @@ async function start({ viewer, layout, settled }) {
     // Reduced motion: everyone stands where they were when the page loaded.
     const clock = calm.matches ? (frozen ??= bendNow()) : bendNow();
     for (const [name, c] of Object.entries(canvases)) {
-      const live = (name === season && state.on) || now < c.until;
+      const live = (shown.has(name) && state.on) || now < c.until;
       if (c.canvas.width !== Math.round(w * dpr) || c.canvas.height !== Math.round(h * dpr)) { c.canvas.width = Math.round(w * dpr); c.canvas.height = Math.round(h * dpr); }
       else if (!live && !c.shown) continue;
       const ctx = c.ctx;
@@ -137,7 +143,7 @@ async function start({ viewer, layout, settled }) {
         unit: (kind) => Math.max(1, Math.round(z * (GRAIN[kind] ?? 2.2))),
         onScreen(cx, cy, margin = 50) { const sx = this.x(cx), sy = this.y(cy); return sx > -margin && sy > -margin && sx < this.w + margin && sy < this.h + margin; },
       };
-      c.shown = scenes.draw(ctx, view, clock, { season: name, always: state.always, on: true, live: live[name] });
+      c.shown = scenes.draw(ctx, view, clock, { season: name, boxes, always: state.always, on: true, live: live[name] });
     }
   }
   requestAnimationFrame(frame);

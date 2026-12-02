@@ -240,7 +240,7 @@ export async function buildTrails(osmFolder, { ground } = {}) {
 
   // Encode: whole map pixels, each part as [x0, y0, dx1, dy1, ...], so the file stays small.
   const names = [...new Set(features.map((f) => f.name).filter(Boolean))].sort();
-  const out = { note: "Baked by trails/build-trails.js. Map pixels (camera space); each part is [x0, y0, dx, dy, ...].", credit: CREDIT, hidden, names, summer: [], winter: [] };
+  const out = { note: "Baked by trails/build-trails.js. Map pixels (camera space); each part is [x0, y0, dx, dy, ...]; a is the box (c town, b Bachelor).", credit: CREDIT, hidden, names, summer: [], winter: [] };
   for (const f of features) {
     const parts = [];
     for (const p of f.parts) {
@@ -249,7 +249,7 @@ export async function buildTrails(osmFolder, { ground } = {}) {
       for (let i = 1; i < p.length; i++) flat.push(xs[i] - xs[i - 1], ys[i] - ys[i - 1]);
       parts.push(flat);
     }
-    const item = { k: f.kind, parts };
+    const item = { k: f.kind, a: f.area === "bachelor" ? "b" : "c", parts }; // a: which box, for Live's per-box seasons.
     if (f.level) item.l = f.level;
     if (f.name) item.n = names.indexOf(f.name);
     out[f.season].push(item);
