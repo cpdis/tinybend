@@ -1,0 +1,69 @@
+{
+ "id": "snowboarder",
+ "grain": "person",
+ "note": "5 x 6, riding to the right, side-on, arms out on the turn. Drawn by hand.",
+ "stride": 2.6,
+ "frames": [
+  [
+   "..h..",
+   ".jjj.",
+   ".jjj.",
+   ".lll.",
+   ".l.l.",
+   "bbbbb"
+  ],
+  [
+   "..h..",
+   "jjjjj",
+   ".jjj.",
+   ".lll.",
+   ".l.l.",
+   "bbbbb"
+  ]
+ ],
+ "colours": {
+  "h": "#1d1d22",
+  "j": "#ff8a1f",
+  "l": "#23314f",
+  "b": "#7a5cff"
+ },
+ "vary": {
+  "h": [
+   "#1d1d22",
+   "#f4f4f0",
+   "#4c7a57",
+   "#cf5f28",
+   "#e8473f"
+  ],
+  "j": [
+   "#e8473f",
+   "#2a7de1",
+   "#ffd21f",
+   "#ff8a1f",
+   "#7a5cff",
+   "#2fd0e0",
+   "#c6f03a",
+   "#ff5a7a",
+   "#1d1d22",
+   "#0d6b3a",
+   "#cf5f28",
+   "#4c7a57"
+  ],
+  "l": [
+   "#1d1d22",
+   "#23314f",
+   "#3a3a40",
+   "#5a4a3a",
+   "#4c7a57",
+   "#a8714f"
+  ],
+  "b": [
+   "#7a5cff",
+   "#e8473f",
+   "#1d1d22",
+   "#2fd0e0",
+   "#c6f03a",
+   "#ff5a7a"
+  ]
+ }
+}

@@ -1,0 +1,16 @@
+{
+ "id": "test-mix",
+ "when": { "season": "summer", "hours": [6, 20] },
+ "credit": "Made-up places near downtown, for the tests only",
+ "actors": [
+  { "sprite": ["runner", "walker"], "count": 20, "motion": "shuttle", "speed": [2, 3.5], "spread": 1,
+    "place": { "path": [[44.0560, -121.3160, 1084], [44.0580, -121.3150, 1085], [44.0600, -121.3140, 1086]] } },
+  { "sprite": "skier", "count": 10, "motion": "run", "speed": [8, 12], "weave": [5, 30],
+    "place": { "path": [[44.0600, -121.3200, 1120], [44.0570, -121.3190, 1090]] } },
+  { "sprite": "sledder", "count": 6, "motion": "sled", "back": 0.2, "speed": [4, 6],
+    "place": { "path": [[44.0610, -121.3100, 1100], [44.0608, -121.3095, 1090]] } },
+  { "sprite": "chair", "count": 8, "motion": "run", "even": true, "speed": [4.5, 4.5],
+    "place": { "path": [[44.0550, -121.3100, 1085], [44.0580, -121.3080, 1110]], "lift": 8 } },
+  { "sprite": "kayak", "count": 5, "motion": "wander", "spread": 5, "place": { "points": [[44.0590, -121.3170, 1080]] } }
+ ]
+}

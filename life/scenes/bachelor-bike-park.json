@@ -1,0 +1,218 @@
+{
+ "id": "bachelor-bike-park",
+ "when": {
+  "season": "summer"
+ },
+ "credit": "Routes from OpenStreetMap (ODbL); heights from USGS 3DEP. The people are made up.",
+ "actors": [
+  {
+   "sprite": "mountain-biker",
+   "count": 10,
+   "motion": "run",
+   "speed": [
+    4,
+    8
+   ],
+   "spread": 1,
+   "place": {
+    "path": "paths/bike-park-0.geojson"
+   }
+  },
+  {
+   "sprite": "mountain-biker",
+   "count": 10,
+   "motion": "run",
+   "speed": [
+    4,
+    8
+   ],
+   "spread": 1,
+   "place": {
+    "path": "paths/bike-park-1.geojson"
+   }
+  },
+  {
+   "sprite": "mountain-biker",
+   "count": 10,
+   "motion": "run",
+   "speed": [
+    4,
+    8
+   ],
+   "spread": 1,
+   "place": {
+    "path": "paths/bike-park-2.geojson"
+   }
+  },
+  {
+   "sprite": "mountain-biker",
+   "count": 10,
+   "motion": "run",
+   "speed": [
+    4,
+    8
+   ],
+   "spread": 1,
+   "place": {
+    "path": "paths/bike-park-3.geojson"
+   }
+  },
+  {
+   "sprite": "mountain-biker",
+   "count": 10,
+   "motion": "run",
+   "speed": [
+    4,
+    8
+   ],
+   "spread": 1,
+   "place": {
+    "path": "paths/bike-park-4.geojson"
+   }
+  },
+  {
+   "sprite": "mountain-biker",
+   "count": 10,
+   "motion": "run",
+   "speed": [
+    4,
+    8
+   ],
+   "spread": 1,
+   "place": {
+    "path": "paths/bike-park-5.geojson"
+   }
+  },
+  {
+   "sprite": "mountain-biker",
+   "count": 10,
+   "motion": "run",
+   "speed": [
+    4,
+    8
+   ],
+   "spread": 1,
+   "place": {
+    "path": "paths/bike-park-6.geojson"
+   }
+  },
+  {
+   "sprite": "mountain-biker",
+   "count": 10,
+   "motion": "run",
+   "speed": [
+    4,
+    8
+   ],
+   "spread": 1,
+   "place": {
+    "path": "paths/bike-park-7.geojson"
+   }
+  },
+  {
+   "sprite": "mountain-biker",
+   "count": 10,
+   "motion": "run",
+   "speed": [
+    4,
+    8
+   ],
+   "spread": 1,
+   "place": {
+    "path": "paths/bike-park-8.geojson"
+   }
+  },
+  {
+   "sprite": "mountain-biker",
+   "count": 6,
+   "motion": "run",
+   "speed": [
+    4,
+    8
+   ],
+   "spread": 1,
+   "place": {
+    "path": "paths/bike-park-9.geojson"
+   }
+  },
+  {
+   "sprite": "mountain-biker",
+   "count": 4,
+   "motion": "run",
+   "speed": [
+    4,
+    8
+   ],
+   "spread": 1,
+   "place": {
+    "path": "paths/bike-park-10.geojson"
+   }
+  },
+  {
+   "sprite": "mountain-biker",
+   "count": 4,
+   "motion": "run",
+   "speed": [
+    4,
+    8
+   ],
+   "spread": 1,
+   "place": {
+    "path": "paths/bike-park-11.geojson"
+   }
+  },
+  {
+   "sprite": "mountain-biker",
+   "count": 4,
+   "motion": "run",
+   "speed": [
+    4,
+    8
+   ],
+   "spread": 1,
+   "place": {
+    "path": "paths/bike-park-12.geojson"
+   }
+  },
+  {
+   "sprite": "mountain-biker",
+   "count": 3,
+   "motion": "run",
+   "speed": [
+    4,
+    8
+   ],
+   "spread": 1,
+   "place": {
+    "path": "paths/bike-park-13.geojson"
+   }
+  },
+  {
+   "sprite": "mountain-biker",
+   "count": 3,
+   "motion": "run",
+   "speed": [
+    4,
+    8
+   ],
+   "spread": 1,
+   "place": {
+    "path": "paths/bike-park-14.geojson"
+   }
+  },
+  {
+   "sprite": "mountain-biker",
+   "count": 2,
+   "motion": "run",
+   "speed": [
+    4,
+    8
+   ],
+   "spread": 1,
+   "place": {
+    "path": "paths/bike-park-15.geojson"
+   }
+  }
+ ],
+ "generated": "life/osm-scenes.js"
+}

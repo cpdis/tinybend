@@ -1,0 +1,47 @@
+{
+ "id": "surfer",
+ "grain": "person",
+ "note": "5 x 6: riding a standing wave, arms out, wetsuit. Drawn by hand.",
+ "stride": 0.6,
+ "minZoom": 0.15,
+ "frames": [
+  [
+   "..h..",
+   ".jjj.",
+   "j.j.j",
+   ".lll.",
+   "l...l",
+   "bbbbb"
+  ],
+  [
+   "..h..",
+   "jjjj.",
+   "..j.j",
+   ".lll.",
+   "l...l",
+   "bbbbb"
+  ]
+ ],
+ "colours": {
+  "h": "#d9a47e",
+  "j": "#1d1d22",
+  "l": "#1d1d22",
+  "b": "#ffd21f"
+ },
+ "vary": {
+  "h": [
+   "#f1c7a6",
+   "#d9a47e",
+   "#a8714f",
+   "#6e4a33",
+   "#e9b98f"
+  ],
+  "b": [
+   "#ffd21f",
+   "#f4f4f0",
+   "#e8473f",
+   "#2fd0e0",
+   "#ff8a1f"
+  ]
+ }
+}

@@ -1,0 +1,50 @@
+{
+ "id": "chair",
+ "grain": "chair",
+ "note": "5 x 6: a lift chair going up, two riders, skis dangling. The hanger is near-black, like the map's outlines.",
+ "stride": 100,
+ "minZoom": 0.12,
+ "frames": [
+  [
+   "..k..",
+   "..k..",
+   ".h.h.",
+   "kjkjk",
+   "kkkkk",
+   ".l.l."
+  ]
+ ],
+ "colours": {
+  "k": "#2b2925",
+  "h": "#e8473f",
+  "j": "#2a7de1",
+  "l": "#ffd21f"
+ },
+ "vary": {
+  "h": [
+   "#e8473f",
+   "#f4f4f0",
+   "#1d1d22",
+   "#2a7de1",
+   "#ffd21f"
+  ],
+  "j": [
+   "#e8473f",
+   "#2a7de1",
+   "#ffd21f",
+   "#ff8a1f",
+   "#7a5cff",
+   "#2fd0e0",
+   "#c6f03a",
+   "#ff5a7a",
+   "#1d1d22",
+   "#0d6b3a"
+  ],
+  "l": [
+   "#ffd21f",
+   "#e8473f",
+   "#1d1d22",
+   "#7a5cff"
+  ]
+ }
+}

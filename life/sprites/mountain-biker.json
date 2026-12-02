@@ -1,0 +1,65 @@
+{
+ "id": "mountain-biker",
+ "grain": "person",
+ "note": "7 x 6, riding to the right on knobby tyres: helmet, loose jersey, shorts. Drawn by hand.",
+ "stride": 2.1,
+ "frames": [
+  [
+   "...e...",
+   "...h...",
+   "..ttb..",
+   ".bbkbb.",
+   "ww.k.ww",
+   "ww...ww"
+  ],
+  [
+   "...e...",
+   "...h...",
+   "..ttb..",
+   ".bbkbb.",
+   "ww.b.ww",
+   "ww.k.ww"
+  ]
+ ],
+ "colours": {
+  "e": "#1d1d22",
+  "h": "#d9a47e",
+  "t": "#cf5f28",
+  "b": "#4c7a57",
+  "k": "#16171a",
+  "w": "#26282b"
+ },
+ "vary": {
+  "e": [
+   "#1d1d22",
+   "#f4f4f0",
+   "#e8473f",
+   "#4c7a57",
+   "#ffd21f"
+  ],
+  "h": [
+   "#f1c7a6",
+   "#d9a47e",
+   "#a8714f",
+   "#6e4a33"
+  ],
+  "t": [
+   "#cf5f28",
+   "#4c7a57",
+   "#23314f",
+   "#e8473f",
+   "#ffd21f",
+   "#7a5cff",
+   "#2fd0e0",
+   "#5a4a3a"
+  ],
+  "b": [
+   "#4c7a57",
+   "#e8473f",
+   "#1d1d22",
+   "#ff8a1f",
+   "#2a7de1",
+   "#9aa3ad"
+  ]
+ }
+}

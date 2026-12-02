@@ -1,0 +1,16 @@
+{
+  "id": "walker",
+  "grain": "person",
+  "note": "3 x 6, facing right, long trousers. Slower stride than the runner.",
+  "stride": 0.7,
+  "frames": [
+    [".h.", "ttt", "ttt", "sss", "s.s", "s.s"],
+    [".h.", "ttt", "ttt", "sss", ".s.", ".s."]
+  ],
+  "colours": { "h": "#d9a47e", "t": "#f4f4f0", "s": "#23314f" },
+  "vary": {
+    "h": ["#f1c7a6", "#d9a47e", "#a8714f", "#6e4a33", "#e9b98f"],
+    "t": ["#e8473f", "#2a7de1", "#f4f4f0", "#ffd21f", "#4c7a57", "#cf5f28", "#7a5cff"],
+    "s": ["#1d1d22", "#23314f", "#5a4a3a", "#3a3a40"]
+  }
+}
