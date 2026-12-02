@@ -22,7 +22,7 @@ const AIRNOW = "https://www.airnowapi.org/aq/observation/latLong/current/";
 // winter while Wickiup refills). The whitewater park and Drake Park run on what is left after
 // the two canals in south Bend, so site/live/rules.js sets its floater thresholds with that in mind.
 export const GAUGE = "14064500";
-const USGS_NEW = `https://api.waterdata.usgs.gov/ogcapi/v0/collections/latest-continuous/items?f=json&monitoring_location_id=USGS-${GAUGE}&parameter_code=00060`;
+const USGS_NEW = `https://api.waterdata.usgs.gov/ogcapi/v0/collections/latest-continuous/items?f=json&limit=100&monitoring_location_id=USGS-${GAUGE}&parameter_code=00060`;
 const USGS_OLD = `https://waterservices.usgs.gov/nwis/iv/?format=json&sites=${GAUGE}&parameterCd=00060&siteStatus=all`;
 
 /** WMO weather code to what falls: "snow", "rain", "fog" or null. */
@@ -63,15 +63,19 @@ export function boxFrom(answer) {
 const json = (fetcher, url) => fetcher(url).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 const number = (v) => (v === null || v === undefined || v === "" ? null : Number.isFinite(+v) ? +v : null);
 
-/** The gauge's latest flow from either USGS service: { cfs, time } or null. */
-export function flowFrom(fresh, legacy) {
-  // api.waterdata.usgs.gov (OGC API): features[].properties { time, value }.
-  const latest = (fresh?.features ?? []).map((f) => f?.properties ?? {}).filter((p) => number(p.value) !== null).sort((a, b) => String(b.time).localeCompare(String(a.time)))[0];
+export const STALE_DAYS = 3; // An older reading is a retired series, not today's river.
+const recent = (time, now) => Number.isFinite(Date.parse(time)) && now - Date.parse(time) < STALE_DAYS * 864e5;
+
+/** The gauge's latest flow from either USGS service, if it is recent: { cfs, time } or null. */
+export function flowFrom(fresh, legacy, now = Date.now()) {
+  // api.waterdata.usgs.gov (OGC API): features[].properties { time, value }. A site can carry
+  // retired series too (14064500 has one ending in 1991), so only a recent reading counts.
+  const latest = (fresh?.features ?? []).map((f) => f?.properties ?? {}).filter((p) => number(p.value) !== null && number(p.value) >= 0 && recent(p.time, now)).sort((a, b) => Date.parse(b.time) - Date.parse(a.time))[0];
   if (latest) return { cfs: number(latest.value), time: latest.time };
   // waterservices.usgs.gov (being retired): value.timeSeries[0].values[0].value[-1].
   const values = legacy?.value?.timeSeries?.[0]?.values?.[0]?.value ?? [];
   const last = values.at(-1);
-  if (last && number(last.value) !== null && number(last.value) >= 0) return { cfs: number(last.value), time: last.dateTime };
+  if (last && number(last.value) !== null && number(last.value) >= 0 && recent(last.dateTime, now)) return { cfs: number(last.value), time: last.dateTime };
   return null;
 }
 
