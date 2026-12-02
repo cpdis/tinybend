@@ -199,9 +199,10 @@ const opening = (() => {
   button { font: inherit; color: inherit; }
   [hidden] { display: none !important; }
   /* Night dims the drawing a little. It stays the same drawing in either mode. */
-  /* Dark mode dims the drawing only. The chart around it (edge/edge.js) has its own night colours. */
-  #map .openseadragon-canvas > canvas:not(.edge, .trails) { transition: filter var(--fade, 4000ms); }
-  :root[data-theme="dark"] #map .openseadragon-canvas > canvas:not(.edge, .trails) { filter: brightness(0.78) saturate(0.9); }
+  /* Dark mode dims the drawing only. The chart around it (edge/edge.js) has its own night colours,
+     and Live's sky (live/sky.js) has its own night. */
+  #map .openseadragon-canvas > canvas:not(.edge, .trails, .sky) { transition: filter var(--fade, 4000ms); }
+  :root[data-theme="dark"] #map .openseadragon-canvas > canvas:not(.edge, .trails, .sky) { filter: brightness(0.78) saturate(0.9); }
 
   /* The chunky card every control sits on. In winter, pixel snow piles up on its top edge. */
   .card, .btn {
@@ -530,6 +531,7 @@ const opening = (() => {
 <script type="module" src="edge/edge.js"></script>
 <script type="module" src="life/life.js"></script>
 <script type="module" src="weather.js"></script>
+<script type="module" src="live/sky.js"></script>
 <script type="module" src="trails/trails.js"></script>
 <script type="module" src="ale-trail/ale-trail.js"></script>
 <script src="vendor/openseadragon-4.1.0.min.js" integrity="sha512-VKBuvrXdP1AXvfs+m4l3ZNZSI4PFJF0K0hGJJZ4RiNRkvFMO4IwFRHkoTc7xsdZhMgkLn+Ioq4elndAZicBcRQ=="></script>
