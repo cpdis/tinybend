@@ -1,0 +1,129 @@
+{
+ "id": "river-trail-runners",
+ "when": {
+  "season": "summer"
+ },
+ "credit": "Routes from OpenStreetMap (ODbL); heights from USGS 3DEP. The people are made up.",
+ "actors": [
+  {
+   "sprite": [
+    "runner",
+    "runner",
+    "walker"
+   ],
+   "count": 40,
+   "motion": "shuttle",
+   "speed": [
+    1.2,
+    3.6
+   ],
+   "spread": 1.2,
+   "place": {
+    "path": "paths/river-trail-0.geojson"
+   }
+  },
+  {
+   "sprite": [
+    "runner",
+    "runner",
+    "walker"
+   ],
+   "count": 33,
+   "motion": "shuttle",
+   "speed": [
+    1.2,
+    3.6
+   ],
+   "spread": 1.2,
+   "place": {
+    "path": "paths/river-trail-1.geojson"
+   }
+  },
+  {
+   "sprite": [
+    "runner",
+    "runner",
+    "walker"
+   ],
+   "count": 15,
+   "motion": "shuttle",
+   "speed": [
+    1.2,
+    3.6
+   ],
+   "spread": 1.2,
+   "place": {
+    "path": "paths/river-trail-2.geojson"
+   }
+  },
+  {
+   "sprite": [
+    "runner",
+    "runner",
+    "walker"
+   ],
+   "count": 22,
+   "motion": "shuttle",
+   "speed": [
+    1.2,
+    3.6
+   ],
+   "spread": 1.2,
+   "place": {
+    "path": "paths/river-trail-3.geojson"
+   }
+  },
+  {
+   "sprite": [
+    "runner",
+    "runner",
+    "walker"
+   ],
+   "count": 13,
+   "motion": "shuttle",
+   "speed": [
+    1.2,
+    3.6
+   ],
+   "spread": 1.2,
+   "place": {
+    "path": "paths/river-trail-4.geojson"
+   }
+  },
+  {
+   "sprite": [
+    "runner",
+    "runner",
+    "walker"
+   ],
+   "count": 5,
+   "motion": "shuttle",
+   "speed": [
+    1.2,
+    3.6
+   ],
+   "spread": 1.2,
+   "place": {
+    "path": "paths/river-trail-5.geojson"
+   }
+  },
+  {
+   "sprite": [
+    "runner",
+    "runner",
+    "walker"
+   ],
+   "count": 5,
+   "motion": "shuttle",
+   "speed": [
+    1.2,
+    3.6
+   ],
+   "spread": 1.2,
+   "place": {
+    "path": "paths/river-trail-6.geojson"
+   }
+  }
+ ],
+ "generated": "life/osm-scenes.js"
+}

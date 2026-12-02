@@ -1,0 +1,23 @@
+{
+ "id": "river-floaters",
+ "when": {
+  "season": "summer"
+ },
+ "credit": "Routes from OpenStreetMap (ODbL); heights from USGS 3DEP. The people are made up.",
+ "actors": [
+  {
+   "sprite": "floater",
+   "count": 70,
+   "motion": "run",
+   "speed": [
+    0.6,
+    1.1
+   ],
+   "spread": 7,
+   "place": {
+    "path": "paths/float-riverbend-drake.geojson"
+   }
+  }
+ ],
+ "generated": "life/osm-scenes.js"
+}

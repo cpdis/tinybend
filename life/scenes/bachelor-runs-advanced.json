@@ -1,0 +1,619 @@
+{
+ "id": "bachelor-runs-advanced",
+ "when": {
+  "season": "winter"
+ },
+ "credit": "Routes from OpenStreetMap (ODbL); heights from USGS 3DEP. The people are made up.",
+ "actors": [
+  {
+   "sprite": [
+    "skier",
+    "skier",
+    "snowboarder"
+   ],
+   "count": 11,
+   "motion": "run",
+   "speed": [
+    8,
+    14
+   ],
+   "spread": 6,
+   "weave": [
+    5,
+    30
+   ],
+   "place": {
+    "path": "paths/run-163902395.geojson"
+   }
+  },
+  {
+   "sprite": [
+    "skier",
+    "skier",
+    "snowboarder"
+   ],
+   "count": 7,
+   "motion": "run",
+   "speed": [
+    8,
+    14
+   ],
+   "spread": 6,
+   "weave": [
+    5,
+    30
+   ],
+   "place": {
+    "path": "paths/run-163902396.geojson"
+   }
+  },
+  {
+   "sprite": [
+    "skier",
+    "skier",
+    "snowboarder"
+   ],
+   "count": 9,
+   "motion": "run",
+   "speed": [
+    8,
+    14
+   ],
+   "spread": 6,
+   "weave": [
+    5,
+    30
+   ],
+   "place": {
+    "path": "paths/run-163902402.geojson"
+   }
+  },
+  {
+   "sprite": [
+    "skier",
+    "skier",
+    "snowboarder"
+   ],
+   "count": 1,
+   "motion": "run",
+   "speed": [
+    8,
+    14
+   ],
+   "spread": 6,
+   "weave": [
+    5,
+    30
+   ],
+   "place": {
+    "path": "paths/run-163902406.geojson"
+   }
+  },
+  {
+   "sprite": [
+    "skier",
+    "skier",
+    "snowboarder"
+   ],
+   "count": 5,
+   "motion": "run",
+   "speed": [
+    8,
+    14
+   ],
+   "spread": 6,
+   "weave": [
+    5,
+    30
+   ],
+   "place": {
+    "path": "paths/run-163902407.geojson"
+   }
+  },
+  {
+   "sprite": [
+    "skier",
+    "skier",
+    "snowboarder"
+   ],
+   "count": 3,
+   "motion": "run",
+   "speed": [
+    8,
+    14
+   ],
+   "spread": 6,
+   "weave": [
+    5,
+    30
+   ],
+   "place": {
+    "path": "paths/run-163902410.geojson"
+   }
+  },
+  {
+   "sprite": [
+    "skier",
+    "skier",
+    "snowboarder"
+   ],
+   "count": 6,
+   "motion": "run",
+   "speed": [
+    8,
+    14
+   ],
+   "spread": 6,
+   "weave": [
+    5,
+    30
+   ],
+   "place": {
+    "path": "paths/run-163902411.geojson"
+   }
+  },
+  {
+   "sprite": [
+    "skier",
+    "skier",
+    "snowboarder"
+   ],
+   "count": 8,
+   "motion": "run",
+   "speed": [
+    8,
+    14
+   ],
+   "spread": 6,
+   "weave": [
+    5,
+    30
+   ],
+   "place": {
+    "path": "paths/run-163902416.geojson"
+   }
+  },
+  {
+   "sprite": [
+    "skier",
+    "skier",
+    "snowboarder"
+   ],
+   "count": 16,
+   "motion": "run",
+   "speed": [
+    8,
+    14
+   ],
+   "spread": 6,
+   "weave": [
+    5,
+    30
+   ],
+   "place": {
+    "path": "paths/run-163902417.geojson"
+   }
+  },
+  {
+   "sprite": [
+    "skier",
+    "skier",
+    "snowboarder"
+   ],
+   "count": 9,
+   "motion": "run",
+   "speed": [
+    8,
+    14
+   ],
+   "spread": 6,
+   "weave": [
+    5,
+    30
+   ],
+   "place": {
+    "path": "paths/run-209483172.geojson"
+   }
+  },
+  {
+   "sprite": [
+    "skier",
+    "skier",
+    "snowboarder"
+   ],
+   "count": 7,
+   "motion": "run",
+   "speed": [
+    8,
+    14
+   ],
+   "spread": 6,
+   "weave": [
+    5,
+    30
+   ],
+   "place": {
+    "path": "paths/run-209712006.geojson"
+   }
+  },
+  {
+   "sprite": [
+    "skier",
+    "skier",
+    "snowboarder"
+   ],
+   "count": 6,
+   "motion": "run",
+   "speed": [
+    8,
+    14
+   ],
+   "spread": 6,
+   "weave": [
+    5,
+    30
+   ],
+   "place": {
+    "path": "paths/run-219484677.geojson"
+   }
+  },
+  {
+   "sprite": [
+    "skier",
+    "skier",
+    "snowboarder"
+   ],
+   "count": 2,
+   "motion": "run",
+   "speed": [
+    8,
+    14
+   ],
+   "spread": 6,
+   "weave": [
+    5,
+    30
+   ],
+   "place": {
+    "path": "paths/run-341109680.geojson"
+   }
+  },
+  {
+   "sprite": [
+    "skier",
+    "skier",
+    "snowboarder"
+   ],
+   "count": 1,
+   "motion": "run",
+   "speed": [
+    8,
+    14
+   ],
+   "spread": 6,
+   "weave": [
+    5,
+    30
+   ],
+   "place": {
+    "path": "paths/run-341109681.geojson"
+   }
+  },
+  {
+   "sprite": [
+    "skier",
+    "skier",
+    "snowboarder"
+   ],
+   "count": 4,
+   "motion": "run",
+   "speed": [
+    8,
+    14
+   ],
+   "spread": 6,
+   "weave": [
+    5,
+    30
+   ],
+   "place": {
+    "path": "paths/run-341109682.geojson"
+   }
+  },
+  {
+   "sprite": [
+    "skier",
+    "skier",
+    "snowboarder"
+   ],
+   "count": 6,
+   "motion": "run",
+   "speed": [
+    8,
+    14
+   ],
+   "spread": 6,
+   "weave": [
+    5,
+    30
+   ],
+   "place": {
+    "path": "paths/run-341109683.geojson"
+   }
+  },
+  {
+   "sprite": [
+    "skier",
+    "skier",
+    "snowboarder"
+   ],
+   "count": 24,
+   "motion": "run",
+   "speed": [
+    8,
+    14
+   ],
+   "spread": 6,
+   "weave": [
+    5,
+    30
+   ],
+   "place": {
+    "path": "paths/run-766516487.geojson"
+   }
+  },
+  {
+   "sprite": [
+    "skier",
+    "skier",
+    "snowboarder"
+   ],
+   "count": 6,
+   "motion": "run",
+   "speed": [
+    8,
+    14
+   ],
+   "spread": 6,
+   "weave": [
+    5,
+    30
+   ],
+   "place": {
+    "path": "paths/run-775110284.geojson"
+   }
+  },
+  {
+   "sprite": [
+    "skier",
+    "skier",
+    "snowboarder"
+   ],
+   "count": 4,
+   "motion": "run",
+   "speed": [
+    8,
+    14
+   ],
+   "spread": 6,
+   "weave": [
+    5,
+    30
+   ],
+   "place": {
+    "path": "paths/run-775110285.geojson"
+   }
+  },
+  {
+   "sprite": [
+    "skier",
+    "skier",
+    "snowboarder"
+   ],
+   "count": 21,
+   "motion": "run",
+   "speed": [
+    8,
+    14
+   ],
+   "spread": 6,
+   "weave": [
+    5,
+    30
+   ],
+   "place": {
+    "path": "paths/run-775110301.geojson"
+   }
+  },
+  {
+   "sprite": [
+    "skier",
+    "skier",
+    "snowboarder"
+   ],
+   "count": 23,
+   "motion": "run",
+   "speed": [
+    8,
+    14
+   ],
+   "spread": 6,
+   "weave": [
+    5,
+    30
+   ],
+   "place": {
+    "path": "paths/run-775110302.geojson"
+   }
+  },
+  {
+   "sprite": [
+    "skier",
+    "skier",
+    "snowboarder"
+   ],
+   "count": 18,
+   "motion": "run",
+   "speed": [
+    8,
+    14
+   ],
+   "spread": 6,
+   "weave": [
+    5,
+    30
+   ],
+   "place": {
+    "path": "paths/run-775110303.geojson"
+   }
+  },
+  {
+   "sprite": [
+    "skier",
+    "skier",
+    "snowboarder"
+   ],
+   "count": 3,
+   "motion": "run",
+   "speed": [
+    8,
+    14
+   ],
+   "spread": 6,
+   "weave": [
+    5,
+    30
+   ],
+   "place": {
+    "path": "paths/run-1305477684.geojson"
+   }
+  },
+  {
+   "sprite": [
+    "skier",
+    "skier",
+    "snowboarder"
+   ],
+   "count": 4,
+   "motion": "run",
+   "speed": [
+    8,
+    14
+   ],
+   "spread": 6,
+   "weave": [
+    5,
+    30
+   ],
+   "place": {
+    "path": "paths/run-1305626015.geojson"
+   }
+  },
+  {
+   "sprite": [
+    "skier",
+    "skier",
+    "snowboarder"
+   ],
+   "count": 5,
+   "motion": "run",
+   "speed": [
+    8,
+    14
+   ],
+   "spread": 6,
+   "weave": [
+    5,
+    30
+   ],
+   "place": {
+    "path": "paths/run-1305626016.geojson"
+   }
+  },
+  {
+   "sprite": [
+    "skier",
+    "skier",
+    "snowboarder"
+   ],
+   "count": 5,
+   "motion": "run",
+   "speed": [
+    8,
+    14
+   ],
+   "spread": 6,
+   "weave": [
+    5,
+    30
+   ],
+   "place": {
+    "path": "paths/run-1305626017.geojson"
+   }
+  },
+  {
+   "sprite": [
+    "skier",
+    "skier",
+    "snowboarder"
+   ],
+   "count": 2,
+   "motion": "run",
+   "speed": [
+    8,
+    14
+   ],
+   "spread": 6,
+   "weave": [
+    5,
+    30
+   ],
+   "place": {
+    "path": "paths/run-1436863803.geojson"
+   }
+  },
+  {
+   "sprite": [
+    "skier",
+    "skier",
+    "snowboarder"
+   ],
+   "count": 2,
+   "motion": "run",
+   "speed": [
+    8,
+    14
+   ],
+   "spread": 6,
+   "weave": [
+    5,
+    30
+   ],
+   "place": {
+    "path": "paths/run-1436863806.geojson"
+   }
+  },
+  {
+   "sprite": [
+    "skier",
+    "skier",
+    "snowboarder"
+   ],
+   "count": 3,
+   "motion": "run",
+   "speed": [
+    8,
+    14
+   ],
+   "spread": 6,
+   "weave": [
+    5,
+    30
+   ],
+   "place": {
+    "path": "paths/run-1436863807.geojson"
+   }
+  }
+ ],
+ "generated": "life/osm-scenes.js"
+}
