@@ -128,14 +128,14 @@ async function start({ viewer, layout, settled }) {
     // Reduced motion: everyone stands where they were when the page loaded.
     const clock = calm.matches ? (frozen ??= bendNow()) : bendNow();
     for (const [name, c] of Object.entries(canvases)) {
-      const live = (shown.has(name) && state.on) || now < c.until;
+      const drawing = (shown.has(name) && state.on) || now < c.until; // Not `live`: that is the resort's report above.
       if (c.canvas.width !== Math.round(w * dpr) || c.canvas.height !== Math.round(h * dpr)) { c.canvas.width = Math.round(w * dpr); c.canvas.height = Math.round(h * dpr); }
-      else if (!live && !c.shown) continue;
+      else if (!drawing && !c.shown) continue;
       const ctx = c.ctx;
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, c.canvas.width, c.canvas.height);
       ctx.imageSmoothingEnabled = false;
-      if (!live) { c.shown = 0; continue; }
+      if (!drawing) { c.shown = 0; continue; }
       const view = {
         z, dpr, w: c.canvas.width, h: c.canvas.height,
         x: (cx) => Math.round(ax + (cx - ox) * z),
@@ -143,7 +143,9 @@ async function start({ viewer, layout, settled }) {
         unit: (kind) => Math.max(1, Math.round(z * (GRAIN[kind] ?? 2.2))),
         onScreen(cx, cy, margin = 50) { const sx = this.x(cx), sy = this.y(cy); return sx > -margin && sy > -margin && sx < this.w + margin && sy < this.h + margin; },
       };
-      c.shown = scenes.draw(ctx, view, clock, { season: name, boxes, always: state.always, on: true, live: live[name] });
+      // Live: the river, the heat and the smoke decide how many are out (site/live/sky.js).
+      const share = root.dataset.mode === "live" ? window.tinybendLive?.share : null;
+      c.shown = scenes.draw(ctx, view, clock, { season: name, boxes, always: state.always, on: true, live: live[name], share });
     }
   }
   requestAnimationFrame(frame);

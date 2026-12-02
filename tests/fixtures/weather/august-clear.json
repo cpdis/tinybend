@@ -1,0 +1,7 @@
+{"at":"2026-08-14T22:00:00Z","ok":true,
+ "town":{"snowDepth":0,"season":"summer","code":0,"falling":null,"intensity":0,"tempF":88,"cloud":5,"wind":6,"day":true},
+ "bachelor":{"snowDepth":0,"season":"summer","code":0,"falling":null,"intensity":0,"tempF":66,"cloud":10,"wind":12,"day":true},
+ "river":{"gauge":"14064500","cfs":1620,"time":"2026-08-14T14:45:00.000-07:00"},
+ "air":{"aqi":38,"pm25":9.1,"source":"Open-Meteo"},
+ "metar":{"station":"KBDN","raw":"KBDN 142153Z 31006KT 10SM CLR 31/02 A3001","fog":false},
+ "credit":"Preview fixture"}
