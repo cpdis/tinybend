@@ -222,7 +222,7 @@ async function start({ viewer, layout, settled }) {
   let boxes = root.dataset.mode === "live" ? window.tinybendWeather?.boxes ?? null : null;
   const seasons = () => (boxes ? new Set([boxes.town, boxes.bachelor]) : new Set([season]));
   const showing = (name) => Boolean(state.on && state.data && seasons().has(name));
-  const featuresFor = (name) => (boxes ? state.data[name].filter((f) => boxes[f.a === "b" ? "bachelor" : "town"] === name) : state.data[name]);
+  const featuresFor = (name) => (!state.data ? [] : boxes ? state.data[name].filter((f) => boxes[f.a === "b" ? "bachelor" : "town"] === name) : state.data[name]);
 
   function draw() {
     const now = performance.now();
