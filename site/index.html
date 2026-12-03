@@ -12,8 +12,8 @@
 <meta property="og:description" content="Bend and Mt. Bachelor, drawn pixel by pixel.">
 <meta property="og:url" content="https://tinybend.city/">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<meta name="theme-color" content="#e7dec8" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#161925" media="(prefers-color-scheme: dark)">
+<!-- site/topbar.js keeps this at the colour along the top of the map. -->
+<meta name="theme-color" content="#e7dec8">
 <!-- The tiles and the fonts both come from the tile host. Open its connection first. -->
 <link rel="preconnect" href="https://tiles.tinybend.city" crossorigin>
 <link rel="preload" href="https://tiles.tinybend.city/fonts/v1/parkly/Parkly-Soft.woff2" as="font" type="font/woff2" crossorigin>
@@ -200,9 +200,9 @@ const opening = (() => {
      more map fills it. -webkit-touch-callout is iOS only. */
   @supports (-webkit-touch-callout: none) { #map { height: calc(100lvh + 80px); } }
   /* Safari won't draw the page under the status bar. It fills it with the page's background,
-     so that follows the map's look: --paper, or under Live, the paper in the hour's light
-     (live/sky.js sets --top-bar). */
-  html, body { background: var(--top-bar, var(--paper)); }
+     so that follows the top of the map (topbar.js samples it into --top-bar-map), or if the map
+     can't be read, the paper in Live's light (live/sky.js, --top-bar) or the theme's paper. */
+  html, body { background: var(--top-bar-map, var(--top-bar, var(--paper))); }
   html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
   html, body { overscroll-behavior: none; }
   button, a, .place { touch-action: manipulation; }
@@ -567,6 +567,7 @@ const opening = (() => {
 <script type="module" src="live/sky.js"></script>
 <script type="module" src="trails/trails.js"></script>
 <script type="module" src="ale-trail/ale-trail.js"></script>
+<script type="module" src="topbar.js"></script>
 <script src="vendor/openseadragon-4.1.0.min.js" integrity="sha512-VKBuvrXdP1AXvfs+m4l3ZNZSI4PFJF0K0hGJJZ4RiNRkvFMO4IwFRHkoTc7xsdZhMgkLn+Ioq4elndAZicBcRQ=="></script>
 <script>
 // The Places strip: short names and centres in map pixels, from places/landmark-frames.json

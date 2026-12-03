@@ -77,6 +77,7 @@
   function early(layout, base, view, floor, whole) {
     const fetch = (t, priority) => new Promise((done) => {
       const img = new Image();
+      img.crossOrigin = "anonymous"; // As the viewer's own: the same cache entry, and a readable canvas (site/topbar.js).
       img.fetchPriority = priority;
       img.onload = img.onerror = done;
       img.src = `${base}/${t.level}/${t.col}/${t.row}.${layout.format}`;
@@ -104,6 +105,8 @@
    */
   function download(job) {
     const store = job.userData, img = new Image();
+    // With CORS, so the map's canvas stays readable: site/topbar.js samples its top edge.
+    img.crossOrigin = "anonymous";
     store.image = img;
     store.request = null;
     const finish = (error) => { img.onload = img.onerror = img.onabort = null; job.finish(error ? null : img, null, error); };
@@ -179,6 +182,7 @@
         if (inView.has(key) || warmed.has(key)) continue;
         warmed.add(key);
         const img = new Image();
+        img.crossOrigin = "anonymous";
         img.fetchPriority = "low";
         img.onload = img.onerror = () => { spare = spare.filter((i) => i !== img); };
         img.src = item.source.getTileUrl(t.level, t.col, t.row);
