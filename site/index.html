@@ -411,6 +411,9 @@ const opening = (() => {
     .title p { display: none; }
     .bar .label { display: none; }
     .rail { top: auto; bottom: calc(150px + env(safe-area-inset-bottom)); transform: none; }
+    /* The rail is anchored to the bottom here, so on a short screen it climbs into the bar's rows.
+       Keep the bar clear of its column: a 34 px button, its shadow, and a gap. */
+    .bar { right: calc(12px + 34px + 4px + 8px + env(safe-area-inset-right)); }
   }
   /* Phones: no room beside the card, so the bar goes under it, at the card's measured height. */
   @media (max-width: 520px) {
