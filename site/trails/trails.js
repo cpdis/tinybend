@@ -11,6 +11,7 @@
 // Off until asked for: the rail's trail button (remembered on this device), or ?trails=on.
 // Hover a line (or tap it on a phone) for its name.
 
+import { inked, wipe, fit, park, settle } from "../ink.js";
 import { onReport, readReport } from "../live/bachelor.js";
 
 const params = new URLSearchParams(globalThis.location?.search ?? "");
@@ -189,7 +190,7 @@ async function start({ viewer, layout, settled }) {
     const before = host.parentNode.querySelector("canvas.life");
     host.parentNode.insertBefore(labels, before);
     host.parentNode.insertBefore(lines, labels);
-    layers[season] = { lines, labels, hit: [], art: 2, until: 0 };
+    layers[season] = { lines, labels, linesCtx: inked(lines.getContext("2d")), labelsCtx: inked(labels.getContext("2d")), hit: [], art: 2, until: 0 };
   }
 
   let season = root.dataset.season === "winter" ? "winter" : "summer", hot = null, queued = false;
@@ -236,12 +237,14 @@ async function start({ viewer, layout, settled }) {
     const zCss = (b.x - a.x) / 1000; // Screen (CSS) pixels per map pixel.
     for (const [name, L] of Object.entries(layers)) {
       const live = showing(name) || now < L.until;
-      if (!live) { if (L.drawn) { L.lines.getContext("2d").clearRect(0, 0, L.lines.width, L.lines.height); L.labels.getContext("2d").clearRect(0, 0, L.labels.width, L.labels.height); L.drawn = false; L.hit = []; } continue; }
+      // A season not on show (its fade over) leaves the page and lets its pixels go.
+      park(L.linesCtx, !live); park(L.labelsCtx, !live);
+      if (!live) { if (L.drawn) { L.drawn = false; L.hit = []; } continue; }
       // One art pixel is 2 screen pixels (a whole number of device pixels), like the UI's icons.
       const unit = Math.max(1, Math.round(2 * dpr)), art = unit / dpr;
       const W = Math.ceil((w * dpr) / unit), H = Math.ceil((h * dpr) / unit);
-      if (L.lines.width !== W || L.lines.height !== H) { L.lines.width = W; L.lines.height = H; Object.assign(L.lines.style, { width: `${W * art}px`, height: `${H * art}px` }); L.img = null; }
-      const ctx = L.lines.getContext("2d");
+      const ctx = L.linesCtx;
+      if (fit(ctx, W, H)) { Object.assign(L.lines.style, { width: `${W * art}px`, height: `${H * art}px` }); L.img = null; }
       L.img ??= ctx.createImageData(W, H);
       const buf = new Uint32Array(L.img.data.buffer);
       buf.fill(0);
@@ -254,17 +257,26 @@ async function start({ viewer, layout, settled }) {
       L.toArt = toArt; L.art = art;
       ctx.putImageData(L.img, 0, 0);
       labelsFor(L, name, zCss, dpr, w, h);
+      settle(L.labelsCtx, 2); // Drawn only when the map moves, so two blank draws is enough.
       L.drawn = true;
     }
   }
 
+  // Each name's width, measured once (again once the web font arrives): measuring every label
+  // every frame of a pan adds up on a phone.
+  const widths = new Map();
+  document.fonts?.addEventListener?.("loadingdone", () => widths.clear());
+  const textWidth = (ctx, text) => {
+    let w = widths.get(text);
+    if (w === undefined) widths.set(text, (w = Math.ceil(ctx.measureText(text).width)));
+    return w;
+  };
+
   // Names, once a run is long enough on screen to carry one, longest first, none overlapping.
   function labelsFor(L, name, zCss, dpr, w, h) {
-    const c = L.labels;
-    if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
-    const ctx = c.getContext("2d");
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.clearRect(0, 0, c.width, c.height);
+    const ctx = L.labelsCtx;
+    fit(ctx, Math.round(w * dpr), Math.round(h * dpr));
+    wipe(ctx); // Only if a label is on it: most of a pan through town has none.
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const css = getComputedStyle(root);
     const card = css.getPropertyValue("--card").trim(), ink = css.getPropertyValue("--ink").trim(), edge = css.getPropertyValue("--edge").trim();
@@ -282,7 +294,7 @@ async function start({ viewer, layout, settled }) {
       const key = `${f.name}|${Math.round(x / 200)}|${Math.round(y / 200)}`;
       if (seen.has(key)) continue;
       const u = 2, signW = f.l && f.k !== "lift" && name === "winter" ? (f.l === "double" ? 10 : 5) * u + 5 : 0;
-      const tw = Math.ceil(ctx.measureText(f.name).width) + signW + 12, th = 20;
+      const tw = textWidth(ctx, f.name) + signW + 12, th = 20;
       const box = [Math.round(x - tw / 2), Math.round(y - th - 6), tw, th];
       if (box[0] < 4 || box[0] + tw > w - 4 || box[1] < 4) continue;
       if (taken.some((t) => box[0] < t[0] + t[2] + 4 && t[0] < box[0] + tw + 4 && box[1] < t[1] + t[3] + 4 && t[1] < box[1] + th + 4)) continue;

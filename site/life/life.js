@@ -12,6 +12,7 @@
 // ?date=2026-07-04 makes it that day, so the calendar scenes can be seen out of season.
 import { makeScenes } from "./scenes.js";
 import { onReport, readReport } from "../live/bachelor.js";
+import { inked, wipe, fit, park, settle } from "../ink.js";
 
 const params = new URLSearchParams(location.search);
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
@@ -64,7 +65,7 @@ async function start({ viewer, layout, settled }) {
     c.className = `life life-${season}`;
     Object.assign(c.style, { position: "absolute", inset: "0", width: "100%", height: "100%", pointerEvents: "none", imageRendering: "pixelated", transition: "opacity var(--fade, 4s) linear" });
     viewer.canvas.appendChild(c);
-    canvases[season] = { canvas: c, ctx: c.getContext("2d"), shown: 0, until: 0 };
+    canvases[season] = { canvas: c, ctx: inked(c.getContext("2d")), shown: 0, until: 0 };
   }
   // Which canvases are showing. A switch keeps drawing the old season until its fade is over.
   // Live (site/weather.js) can show both at once: summer in town and winter on Bachelor.
@@ -140,13 +141,13 @@ async function start({ viewer, layout, settled }) {
     const clock = calm.matches ? (frozen ??= bendNow()) : bendNow();
     for (const [name, c] of Object.entries(canvases)) {
       const drawing = (shown.has(name) && state.on) || now < c.until; // Not `live`: that is the resort's report above.
-      if (c.canvas.width !== Math.round(w * dpr) || c.canvas.height !== Math.round(h * dpr)) { c.canvas.width = Math.round(w * dpr); c.canvas.height = Math.round(h * dpr); }
-      else if (!drawing && !c.shown) continue;
       const ctx = c.ctx;
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.clearRect(0, 0, c.canvas.width, c.canvas.height);
-      ctx.imageSmoothingEnabled = false;
+      // A season that is not showing (its fade over) leaves the page and lets its pixels go.
+      park(ctx, !drawing);
       if (!drawing) { c.shown = 0; continue; }
+      fit(ctx, Math.round(w * dpr), Math.round(h * dpr));
+      wipe(ctx); // Only if something is on it: wiping a blank layer still sends it all to the screen.
+      ctx.imageSmoothingEnabled = false;
       const view = {
         z, dpr, w: c.canvas.width, h: c.canvas.height,
         x: (cx) => Math.round(ax + (cx - ox) * z),
@@ -157,6 +158,7 @@ async function start({ viewer, layout, settled }) {
       // Live: the river, the heat and the smoke decide how many are out (site/live/sky.js).
       const share = root.dataset.mode === "live" ? window.tinybendLive?.share : null;
       c.shown = scenes.draw(ctx, view, clock, { season: name, boxes, always: state.always, on: true, live: live[name], share });
+      settle(ctx);
     }
   }
   requestAnimationFrame(frame);

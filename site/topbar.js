@@ -73,9 +73,14 @@ function read() {
   if (meta) meta.content = colour;
 }
 
-// After the view moves or tiles arrive, and through the season and theme fades.
-let timer = null;
-const soon = () => { if (!timer) timer = setTimeout(() => { timer = null; sample(); }, 200); };
-viewer.addHandler("update-viewport", soon);
-setInterval(sample, 1000);
+// Once the view stops moving, and every second for tiles arriving and the season and theme fades.
+// Never in the middle of a pan: reading a canvas back makes the browser finish drawing every layer
+// first, which on a phone is a dropped frame or two each time.
+let timer = null, moved = 0;
+viewer.addHandler("update-viewport", () => {
+  moved = performance.now();
+  clearTimeout(timer);
+  timer = setTimeout(sample, 250);
+});
+setInterval(() => { if (performance.now() - moved > 250) sample(); }, 1000);
 sample();

@@ -20,6 +20,7 @@ const state = { boxes: null, report: null };
 window.tinybendWeather = state;
 
 import { aqiWord } from "./live/rules.js";
+import { inked, wipe, fit, park } from "./ink.js";
 
 const WORDS = { snow: "snowing", rain: "raining", fog: "foggy" };
 const OVERRIDE = { aqi: Number(params.get("aqi")), flow: Number(params.get("flow")), temp: Number(params.get("temp")) };
@@ -71,22 +72,29 @@ const seeds = Array.from({ length: FLAKES + DROPS }, (_, i) => { let s = (i + 1)
 function start({ viewer, layout }) {
   canvas = document.createElement("canvas");
   canvas.className = "weather";
-  Object.assign(canvas.style, { position: "absolute", inset: "0", width: "100%", height: "100%", pointerEvents: "none", imageRendering: "pixelated", transition: "opacity 2s linear" });
+  // In art pixels (two CSS pixels each, a whole number of real ones), scaled up without
+  // smoothing: every flake and streak already sits on that grid, so this is the same picture
+  // with a ninth (an iPhone's 3x) of the pixels to fill.
+  Object.assign(canvas.style, { position: "absolute", left: "0", top: "0", pointerEvents: "none", imageRendering: "pixelated", transition: "opacity 2s linear" });
   viewer.canvas.appendChild(canvas);
-  ctx = canvas.getContext("2d");
+  ctx = inked(canvas.getContext("2d"));
   const t0 = performance.now();
   let last = 0;
   const frame = (now) => {
     requestAnimationFrame(frame);
     if (now - last < 33) return; // 30 frames a second is plenty for weather.
     last = now;
-    const dpr = window.devicePixelRatio || 1, w = Math.round(viewer.canvas.clientWidth * dpr), h = Math.round(viewer.canvas.clientHeight * dpr);
-    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
-    ctx.clearRect(0, 0, w, h);
     const report = state.report;
-    if (root.dataset.mode !== "live" || !report) return;
-    // The gap's screen x: Bachelor is to its left, town to its right.
-    const split = viewer.viewport.imageToViewerElementCoordinates(new OpenSeadragon.Point(window.tinybend.SPLIT - layout.x, 0)).x * dpr;
+    const falling = root.dataset.mode === "live" && report && (report.bachelor?.falling || report.town?.falling);
+    // Nothing falling: the layer is blank, and off the page.
+    if (!falling) { wipe(ctx); park(ctx, true); return; }
+    park(ctx, false);
+    const dpr = window.devicePixelRatio || 1, u = Math.max(1, Math.round(2 * dpr)), art = u / dpr;
+    const w = Math.ceil((viewer.canvas.clientWidth * dpr) / u), h = Math.ceil((viewer.canvas.clientHeight * dpr) / u);
+    if (fit(ctx, w, h)) Object.assign(canvas.style, { width: `${w * art}px`, height: `${h * art}px` });
+    wipe(ctx);
+    // The gap's screen x, in art pixels: Bachelor is to its left, town to its right.
+    const split = Math.round((viewer.viewport.imageToViewerElementCoordinates(new OpenSeadragon.Point(window.tinybend.SPLIT - layout.x, 0)).x * dpr) / u);
     const t = calm.matches ? 0 : (now - t0) / 1000;
     for (const [name, box] of [["bachelor", report.bachelor], ["town", report.town]]) {
       if (!box?.falling) continue;
@@ -96,32 +104,35 @@ function start({ viewer, layout }) {
       ctx.beginPath();
       ctx.rect(x0, 0, x1 - x0, h);
       ctx.clip();
-      draw(box, w, h, t, dpr);
+      draw(box, w, h, t, u);
       ctx.restore();
     }
   };
   requestAnimationFrame(frame);
 }
 
-function draw(box, w, h, t, dpr) {
-  const u = Math.max(1, Math.round(2 * dpr)), share = Math.max(0.35, box.intensity || 0.35), wind = Math.min(1.5, (box.wind ?? 5) / 12);
+// `w` × `h` art pixels of `u` real pixels each. Speeds and sways are in real pixels a second, as
+// they were when this drew at the screen's own resolution, so flakes fall as fast on any screen.
+function draw(box, w, h, t, u) {
+  const share = Math.max(0.35, box.intensity || 0.35), wind = Math.min(1.5, (box.wind ?? 5) / 12);
+  const dpr = window.devicePixelRatio || 1;
+  const W = w * u, H = h * u; // The screen in real pixels.
   if (box.falling === "fog") {
     ctx.fillStyle = root.dataset.theme === "dark" ? "rgba(40, 48, 64, 0.35)" : "rgba(235, 238, 242, 0.45)";
     ctx.fillRect(0, 0, w, h);
     return;
   }
   if (box.falling === "snow") {
-    ctx.fillStyle = "#f4f6fa";
     const n = Math.round(FLAKES * share);
     for (let i = 0; i < n; i++) {
       const [a, b, c, d] = seeds[i];
       const fall = 30 + c * 40, sway = Math.sin(t * (0.6 + d) + a * 6.28) * 12 * dpr;
-      const y = ((b * h + t * fall * dpr) % h + h) % h;
-      const x = ((a * w + t * wind * 25 * dpr + sway) % w + w) % w;
-      const s = d > 0.7 ? u * 2 : u, px = Math.round(x / u) * u, py = Math.round(y / u) * u;
+      const y = ((b * H + t * fall * dpr) % H + H) % H;
+      const x = ((a * W + t * wind * 25 * dpr + sway) % W + W) % W;
+      const s = d > 0.7 ? 2 : 1, px = Math.round(x / u), py = Math.round(y / u);
       // A cool shade under each flake, so it still reads over snow.
       ctx.fillStyle = "rgba(70, 92, 128, 0.45)";
-      ctx.fillRect(px, py + s, s, u);
+      ctx.fillRect(px, py + s, s, 1);
       ctx.fillStyle = "#f4f6fa";
       ctx.fillRect(px, py, s, s);
     }
@@ -132,9 +143,9 @@ function draw(box, w, h, t, dpr) {
   for (let i = 0; i < n; i++) {
     const [a, b, c] = seeds[FLAKES + i];
     const fall = 420 + c * 200;
-    const y = ((b * h + t * fall * dpr) % h + h) % h;
-    const x = ((a * w + t * wind * 60 * dpr) % w + w) % w;
-    for (let k = 0; k < 4; k++) ctx.fillRect(Math.round((x + k * wind * u) / u) * u, Math.round((y + k * u * 2) / u) * u, u, u * 2);
+    const y = ((b * H + t * fall * dpr) % H + H) % H;
+    const x = ((a * W + t * wind * 60 * dpr) % W + W) % W;
+    for (let k = 0; k < 4; k++) ctx.fillRect(Math.round((x + k * wind * u) / u), Math.round((y + k * u * 2) / u), 1, 2);
   }
 }
 

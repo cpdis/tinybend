@@ -11,6 +11,7 @@
 //
 // For previews: ?at=HH:MM starts the clock at that Bend time (as life does), ?date=YYYY-MM-DD
 // moves it to that day, and site/weather.js takes ?aqi=, ?flow= and ?temp= over the real values.
+import { inked, fit, park } from "../ink.js";
 import { sun, light, glow, glowColour, glowAt, smoke, shares, bendInstant } from "./rules.js";
 
 const params = new URLSearchParams(location.search);
@@ -49,7 +50,7 @@ async function begin({ viewer, layout }) {
     return c;
   };
   const mul = make("multiply"), scr = make("screen");
-  const mctx = mul.getContext("2d"), sctx = scr.getContext("2d");
+  const mctx = inked(mul.getContext("2d")), sctx = inked(scr.getContext("2d"));
 
   // The alpenglow light map, fetched the first time it is needed.
   let map = null, mapLoading = null, glowCanvas = null, glowKey = "";
@@ -83,7 +84,7 @@ async function begin({ viewer, layout }) {
     g.putImageData(out, 0, 0);
   }
 
-  let dirty = true, last = 0, lastMinute = -1;
+  let dirty = true, last = 0, lastMinute = -1, topBar = "";
   viewer.addHandler("update-viewport", () => { dirty = true; });
   addEventListener("tinybend:weather", () => { dirty = true; });
   new MutationObserver(() => { dirty = true; }).observe(root, { attributes: true, attributeFilter: ["data-mode", "data-theme"] });
@@ -97,9 +98,13 @@ async function begin({ viewer, layout }) {
 
     const on = root.dataset.mode === "live";
     mul.style.opacity = scr.style.opacity = on ? "1" : "0";
-    if (!on) { root.style.removeProperty("--top-bar"); return; }
-    const dpr = window.devicePixelRatio || 1, w = Math.round(viewer.canvas.clientWidth * dpr), h = Math.round(viewer.canvas.clientHeight * dpr);
-    for (const c of [mul, scr]) if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+    // Off Live, the two layers fade out and then leave the page.
+    for (const g of [mctx, sctx]) park(g, !on, 4600);
+    if (!on) { root.style.removeProperty("--top-bar"); topBar = ""; return; }
+    // The light is soft (flat washes, a gradient and the blurred alpenglow), so one canvas pixel
+    // a CSS pixel is plenty: on a phone that is a ninth of the pixels to blend, every frame.
+    const dpr = 1, w = Math.round(viewer.canvas.clientWidth), h = Math.round(viewer.canvas.clientHeight);
+    for (const g of [mctx, sctx]) fit(g, w, h);
 
     const report = window.tinybendWeather?.report;
     const s = sun(now()), wash = light(s.elevation, { dark: root.dataset.theme === "dark" }), haze = smoke(report?.air?.aqi);
@@ -132,7 +137,8 @@ async function begin({ viewer, layout }) {
       const veil = haze.strength > 0 ? Math.min(0.85, haze.strength * (0.25 + 0.5 * daylight) * 1.1) : 0;
       const top = lerp(wash.scr, haze.colour, veil);
       const c = base.map((v, i) => { const m = (v * wash.mul[i] * cast[i]) / 255 / 255; return Math.round(255 - ((255 - m) * (255 - top[i])) / 255); });
-      root.style.setProperty("--top-bar", rgb(c));
+      // Only when it changes: a new value restyles the whole page, every frame of a pan.
+      if (rgb(c) !== topBar) root.style.setProperty("--top-bar", topBar = rgb(c));
     }
 
     // Alpenglow on Bachelor, dimmed by Bachelor's cloud and by thick smoke.
