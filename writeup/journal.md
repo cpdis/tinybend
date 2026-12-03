@@ -411,6 +411,16 @@ Each entry covers the date, the plan step, what was tried, what failed and why, 
 
 **In plain words.** The checker was calling shady snow "bare ground", so we taught it that snow in shadow is blue. Then we fixed the river. The first fix painted a blurry dark band roughly where the map said the river was. The second copies the river's exact outline from the summer map, which sits underneath pixel for pixel, so the winter river now has the same sharp banks as summer's.
 
+## 2026-12-02: What's new, and a minimap with ground
+
+- **Step.** Site phase, two small changes Colin asked for: a dated list of changes in the About box, as Tiny Perth has, and the relief chart behind the minimap.
+- **What's new.** `site/whatsnew.json` is a short list, newest first: a date, one plain sentence, and a link. The page fetches it only when someone opens About, so it adds nothing to the first load. Each line ends in "Show me", a real link (it can be copied or opened in a new tab). A plain click closes the box and shows it on the same page: the season, the trail map or the Ale Trail switched on, and the map moved to the spot. A link that sets the clock or the date (the Old Mill's lights in December, alpenglow on an August evening) loads the page afresh, because those are read only as it loads. `tests/test_whatsnew.mjs` checks every line: a real date, one sentence under 120 characters with no markup, and a link to a spot on the map or its chart using only settings the page reads.
+- **The minimap.** The small overview in the bottom left showed the two drawings on a flat tan card. Now the card shows the same relief chart that fills the rest of the page. `look/minimap.py` cuts the map's own box out of each of the four full-size charts and shrinks it to 440 × 244 pixels (twice the minimap's width, for sharp edges on high-resolution screens) by averaging, so the contours soften into shading rather than breaking up. Each is 8 to 17 KB. The page fetches only the one for the theme on show, and on a season or light/dark change lays the new one over the old and fades it in over the same 4 or 2.6 seconds as the rest of the page.
+- **Cost.** $0.
+- **Images.** In `writeup/images/site/`: `minimap-relief.webp` (the minimap in the four themes) and `whats-new.webp` (the About box with the list).
+
+**In plain words.** The About box now has a list of what's changed, each with a button that takes you to it. And the little overview map in the corner shows hills, valleys and the Cascades between town and Bachelor, instead of a plain tan card.
+
 ## 2026-12-03: search for places and addresses
 
 - **Step.** Site phase: make the search box find any place or street address on the map. It only knew the 14 names on the Places strip, so most of what Colin typed found nothing.
