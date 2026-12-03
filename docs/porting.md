@@ -10,7 +10,7 @@ row says what to change. Delete a row when its PR lands.
 | --- | --- | --- | --- |
 | `look/check.js` | Green check assumes lawns (60% of the render's clear green) | Recalibrate on Bend frames: high desert is grey-green and sparse. Add the summer snow and lava checks (PLAN.md, "Checks for summer") | 1 to 2 |
 | `look/edges.py` | Perth's chart modes (sea depths, coastline, stops capped at 400 m) | Replaced for Bend by `look/chart.py` (2026-12-01); kept for reference. `look/edges_geo.py` is ported (GLO-30 with the W123 tiles, `ground.geoidOffset`). Still to do: the snowline tint for Live mode | site |
-| `look/labels.js`, `look/site-places.js`, `look/streets.js`, `look/landmark-cards.js` | `GROUND = -25` (Perth's coastal plain) | `groundProjector()` from `render/dem.js` | site |
+| `look/labels.js`, `look/streets.js`, `look/landmark-cards.js` (`look/site-places.js` is Bend's now: search from Overture, 2026-12-03) | `GROUND = -25` (Perth's coastal plain) | `groundProjector()` from `render/dem.js` | site |
 | `render/even.js` | Sentinel-2 pass over Perth, `GROUND = -15`, Perth render folders | A Bend pass if the render needs evening out; per-shot ground from the frames | 2 (only if needed) |
 | `look/charts.js` | Perth titles and examples | Bend's | when first run |
 | `scripts/og/og.html` | tinyperth.com and its tile host | Bend's domain (open) | site |

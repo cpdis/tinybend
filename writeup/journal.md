@@ -410,3 +410,17 @@ Each entry covers the date, the plan step, what was tried, what failed and why, 
 - **Images.** In `writeup/images/winter-tiles/`: `river-fix.webp` (summer, winter-v1, winter-v2: the smoky try), `river-fix-v3.webp` (summer, winter-v1, winter-v3), `recheck/`, `v2-check/` and `v3-check/` (the worst flags and counts for each run).
 
 **In plain words.** The checker was calling shady snow "bare ground", so we taught it that snow in shadow is blue. Then we fixed the river. The first fix painted a blurry dark band roughly where the map said the river was. The second copies the river's exact outline from the summer map, which sits underneath pixel for pixel, so the winter river now has the same sharp banks as summer's.
+
+## 2026-12-03: search for places and addresses
+
+- **Step.** Site phase: make the search box find any place or street address on the map. It only knew the 14 names on the Places strip, so most of what Colin typed found nothing.
+- **Terms.**
+  - **Geocoding.** Turning a name or address into a spot on a map. Sites usually ask a paid service on every keystroke. We don't: the whole list is a static file the page loads once, and matching runs in the browser.
+  - **Overture Maps.** A free, open map dataset that combines OpenStreetMap with business listings and government address points, published as files on Amazon S3 that anyone can read. A short Python script reads just the parts inside our two boxes in about 30 seconds.
+- **What's in it.** 11,540 named places (parks, peaks, lifts, ski runs, trails, streets, shops, breweries) and 43,578 addresses on 2,276 streets, each projected to map pixels on its own ground height with `groundProjector()`. Street pieces with one name within 600 m are joined into one entry, framed around the whole street. Names are shown as Bend signs them (`NW Wall St`), and search accepts either form ("northwest wall street").
+- **Addresses.** Typing a house number loads the address file (350 KB) and drops a pixel pin on the house. A number that isn't in the data lands between its neighbours on the same street, marked "About here".
+- **Why not OpenStreetMap directly.** Its query servers are blocked in cloud sessions and were overloaded from the Mac that day (502s and timeouts). Overture carries the same OpenStreetMap data plus the State of Oregon's address points.
+- **Cost.** $0. Files: `site/search/places.json` (205 KB gzipped) and `addresses.json` (353 KB gzipped), loaded only when someone uses search.
+- **Images.** `writeup/images/search/address-search.webp`: typing an address, then the pin downtown.
+
+**In plain words.** The search box now knows every named place and street address on the map. Instead of paying a service to look things up, we downloaded the list once from a free open map dataset and ship it with the site, so searching costs nothing however many people use it.

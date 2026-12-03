@@ -1,72 +1,130 @@
-// Builds site/places.json: the names the site can search and the pins it shows.
+// Builds the site's search index: every named place and every address inside the two drawn
+// boxes, projected to map pixels on their own ground.
 //
-//   node look/site-places.js <tiles.json> <out.json>
+//   uv run --with pyarrow python look/overture-search.py    (free, public S3, under a minute)
+//   node look/site-places.js [overture.json] [out-folder]
 //
-// Three sources, each projected through the map's camera to map pixels:
-//   suburbs and towns from OpenStreetMap (place=suburb, town, village, island), fetched once
-//   and kept in look/out/osm-places.json; the landmarks in places/perth.json; and the places
-//   on world.cpd.dev, which become pins that open their then-and-now page.
-// Points are projected at a typical ground height. A hill suburb lands a few metres off,
-// which does not matter for zooming to it.
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { project } from "../render/camera.js";
+// In: look/out/search/overture.json from Overture Maps (OpenStreetMap, county address points
+// and other open data). Out: site/search/places.json and site/search/addresses.json, static
+// files the viewer loads on first use. Nothing is looked up from the browser, so search costs
+// nothing however much it's used.
+//
+// places.json:    [[name, kind, x, y, span], ...] in map pixels. Streets and trails come in
+//                 many pieces; pieces of one name within 600 m of each other become one entry,
+//                 framed around them all. One name twice within 600 m (a park as a place and
+//                 as land use) is kept once, as the more specific source.
+// addresses.json: { "NW Wall St": [[number, x, y], ...], ... }, numbers sorted, so a number
+//                 that isn't mapped can land between its neighbours.
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { groundProjector, CITY } from "../render/dem.js";
 
-const GROUND = -25; // Metres above the ellipsoid: Perth's coastal plain, about 6 m above sea level.
-const CACHE = new URL("./out/osm-places.json", import.meta.url);
-const BBOX = "-32.33,115.36,-31.50,116.35"; // The larger map's box, as WATER_BBOX.
-const [tilesPath, outPath] = process.argv.slice(2);
-const layout = JSON.parse(readFileSync(tilesPath, "utf8"));
+const here = new URL(".", import.meta.url);
+const [inPath = new URL("out/search/overture.json", here).pathname, outDir = new URL("../site/search/", here).pathname] = process.argv.slice(2);
+const project = await groundProjector();
+const boxes = Object.values(CITY.areas).map((a) => a.box);
+const inside = (lat, lon) => boxes.some((b) => lat >= b.south && lat <= b.north && lon >= b.west && lon <= b.east);
+const MPP = CITY.camera.metresPerPixel;
+const source = JSON.parse(readFileSync(inPath, "utf8"));
 
-async function osmPlaces() {
-  if (existsSync(CACHE)) return JSON.parse(readFileSync(CACHE, "utf8"));
-  const query = `[out:json][timeout:120];node["place"~"^(suburb|town|village|island|quarter)$"]["name"](${BBOX});out;`;
-  for (const server of ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"]) {
-    const reply = await fetch(server, { method: "POST", body: new URLSearchParams({ data: query }), headers: { "User-Agent": "tinybend/0.1" } });
-    if (!reply.ok) continue;
-    const data = await reply.json();
-    writeFileSync(CACHE, JSON.stringify(data));
-    return data;
+const nice = (v) => { const s = String(v).split(";")[0].replaceAll("_", " "); return s[0].toUpperCase() + s.slice(1); };
+// "Northwest Wall Street" is shown as Bend's signs write it, "NW Wall St". Search matches either.
+const SHORT = { Northwest: "NW", Northeast: "NE", Southwest: "SW", Southeast: "SE", Street: "St", Avenue: "Ave", Road: "Rd", Drive: "Dr", Lane: "Ln", Court: "Ct", Place: "Pl", Boulevard: "Blvd", Circle: "Cir", Parkway: "Pkwy", Highway: "Hwy", Terrace: "Ter" };
+const shortStreet = (name) => name.split(" ").map((w, i, all) => (i === 0 || i === all.length - 1 ? SHORT[w] ?? w : w)).join(" ");
+
+/** A readable kind, or null to leave the feature out. Lower `order` wins a same-name clash. */
+function kindOf({ kind, detail }) {
+  if (kind === "division") return ["neighborhood", "microhood", "macrohood"].includes(detail) ? ["Neighbourhood", 0] : detail === "locality" ? ["Town", 0] : null;
+  if (kind === "land") return detail === "tree" || detail === "grass" ? null : [nice(detail), 1];
+  if (kind === "water") return detail === "ditch" || detail === "canal" ? ["Canal", 1] : [nice(detail ?? "water"), 1];
+  if (kind === "land_use") {
+    if (detail === "downhill") return ["Ski run", 1];
+    if (detail === "nordic") return ["Nordic trail", 1];
+    if (/^(residential|retail|commercial|industrial|education|medical)$/.test(detail)) return ["District", 3];
+    return [nice(detail ?? "area"), 1];
   }
-  throw new Error("both OpenStreetMap servers refused the query");
+  if (kind === "infrastructure") {
+    if (/lift|gondola|tow|cable_car|aerialway|t-bar|platter|magic_carpet/.test(detail ?? "")) return ["Lift", 1];
+    if (/^(bridge|tower|dam|weir|pier|viewpoint|trailhead)$/.test(detail ?? "")) return [nice(detail), 2];
+    return null;
+  }
+  if (kind === "street") return ["Street", 2];
+  if (kind === "trail") return [detail === "cycleway" ? "Bike path" : "Trail", 1];
+  if (kind === "place") {
+    if (detail === "geographic_entities" || !detail) return ["Place", 2];
+    if (detail === "park" || detail === "national_park" || detail === "state_park") return ["Park", 1];
+    return [nice(detail), 2];
+  }
+  return null;
 }
 
-/** A point in map pixels, or null when it falls outside the pyramid. */
-function at(lat, lon, height = GROUND) {
-  const p = project(lat, lon, height);
-  // Kept in map pixels, as the camera gives them. The viewer takes away the pyramid's own
-  // corner, so the same file works for any version of the tiles.
-  const [x, y] = [Math.round(p.x), Math.round(p.y)];
-  const inside = x >= layout.x && y >= layout.y && x < layout.x + layout.width && y < layout.y + layout.height;
-  // Latitude and longitude ride along (5 places, about a metre) for readers that don't know map pixels.
-  return inside ? { x, y, lat: +lat.toFixed(5), lon: +lon.toFixed(5) } : null;
+const named = new Map(); // `${kind}\t${name}` -> pieces
+let outside = 0;
+for (const f of source.named) {
+  const k = kindOf(f);
+  if (!k) continue;
+  const [w, s, e, n] = f.box;
+  const lat = (s + n) / 2, lon = (w + e) / 2;
+  if (!inside(lat, lon)) { outside++; continue; }
+  const corners = [[s, w], [s, e], [n, w], [n, e]].filter(([a, b]) => inside(a, b)).map(([a, b]) => project(a, b));
+  const c = project(lat, lon);
+  const name = k[0] === "Street" ? shortStreet(f.name) : f.name;
+  const key = `${k[0]}\t${name}`;
+  if (!named.has(key)) named.set(key, { order: k[1], pieces: [] });
+  named.get(key).pieces.push({ x: c.x, y: c.y, corners: corners.length ? corners : [c] });
 }
 
-const places = [];
-for (const el of (await osmPlaces()).elements) {
-  const point = at(el.lat, el.lon);
-  if (point) places.push({ name: el.tags.name, kind: el.tags.place === "island" ? "island" : "suburb", ...point });
+const addresses = new Map(); // street -> Map(number -> point)
+for (const [number, street, , lat, lon] of source.addresses) {
+  if (!inside(lat, lon)) { outside++; continue; }
+  const key = shortStreet(street);
+  if (!addresses.has(key)) addresses.set(key, new Map());
+  const homes = addresses.get(key);
+  if (!homes.has(number)) homes.set(number, project(lat, lon)); // one point per number, not per unit
 }
-// Islands are mapped as outlines, not points, so the query above misses them.
-for (const [name, lat, lon] of [["Rottnest Island", -32.0, 115.51]]) {
-  const point = at(lat, lon);
-  if (point) places.push({ name, kind: "island", ...point });
+
+// Pieces of one name close together are one thing; far apart (two "Pine Ridge" streets) are two.
+const JOIN = 600 / MPP;
+const entries = [];
+for (const [key, { order, pieces }] of named) {
+  const [kind, name] = key.split("\t");
+  const groups = [];
+  for (const p of pieces) {
+    const near = groups.filter((g) => g.some((q) => Math.hypot(q.x - p.x, q.y - p.y) < JOIN));
+    for (const g of near) groups.splice(groups.indexOf(g), 1);
+    groups.push(near.flat().concat(p));
+  }
+  for (const g of groups) {
+    const pts = g.flatMap((p) => p.corners);
+    const xs = pts.map((p) => p.x), ys = pts.map((p) => p.y);
+    const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+    entries.push({ name, kind, order, x: (x0 + x1) / 2, y: (y0 + y1) / 2, span: Math.max(x1 - x0, y1 - y0) * 1.2, n: g.length });
+  }
 }
-for (const p of JSON.parse(readFileSync(new URL("../places/perth.json", import.meta.url), "utf8"))) {
-  if (p.kind !== "landmark") continue;
-  const point = at(p.lat, p.lon);
-  if (point) places.push({ name: p.name, kind: "landmark", ...point });
+// One name in one spot once: Drake Park the park beats Drake Park the place listing.
+entries.sort((a, b) => a.order - b.order || b.span - a.span);
+const kept = [];
+for (const e of entries) {
+  const lower = e.name.toLowerCase();
+  if (kept.some((k) => k.name.toLowerCase() === lower && Math.hypot(k.x - e.x, k.y - e.y) < JOIN + k.span / 2)) continue;
+  kept.push(e);
 }
-const world = await (await fetch("https://world.cpd.dev/locations.json")).json();
-for (const loc of world) {
-  const view = loc.frames.find((f) => f.view?.frame)?.view.frame;
-  if (!view) continue;
-  const point = at(view.lat0, view.lon0, view.groundEllipsoidHeight);
-  if (point) places.push({ name: loc.name, kind: "world", url: `https://world.cpd.dev/perth?place=${loc.id}`, ...point });
+const places = kept.map((e) => [e.name, e.kind, Math.round(e.x), Math.round(e.y), Math.round(e.span)]);
+places.sort((a, b) => a[0].localeCompare(b[0]) || a[1].localeCompare(b[1]));
+
+const houseNumber = (n) => parseFloat(n) || 0;
+const byStreet = {};
+let addressCount = 0;
+for (const street of [...addresses.keys()].sort()) {
+  const list = [...addresses.get(street)].map(([n, p]) => [n, Math.round(p.x), Math.round(p.y)]);
+  list.sort((a, b) => houseNumber(a[0]) - houseNumber(b[0]) || String(a[0]).localeCompare(b[0]));
+  byStreet[street] = list.map(([n, x, y]) => [/^\d+$/.test(n) ? Number(n) : n, x, y]);
+  addressCount += list.length;
 }
-// One entry per name, suburbs after landmarks, in alphabetical order for the list.
-const seen = new Set();
-const unique = places.filter((p) => !seen.has(`${p.kind}:${p.name}`) && seen.add(`${p.kind}:${p.name}`));
-unique.sort((a, b) => a.name.localeCompare(b.name));
-writeFileSync(outPath, JSON.stringify(unique));
-const count = (k) => unique.filter((p) => p.kind === k).length;
-console.log(`${unique.length} places: ${count("suburb")} suburbs, ${count("island")} islands, ${count("landmark")} landmarks, ${count("world")} world.cpd.dev pins`);
+
+mkdirSync(outDir, { recursive: true });
+writeFileSync(`${outDir}/places.json`, JSON.stringify(places));
+writeFileSync(`${outDir}/addresses.json`, JSON.stringify(byStreet));
+const kinds = {};
+for (const p of places) kinds[p[1]] = (kinds[p[1]] ?? 0) + 1;
+const top = Object.entries(kinds).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([k, n]) => `${n} ${k}`).join(", ");
+console.log(`Overture ${source.release}: ${places.length} places (${top}); ${addressCount} addresses on ${Object.keys(byStreet).length} streets; ${outside} outside both boxes`);
