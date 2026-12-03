@@ -352,6 +352,7 @@ const opening = (() => {
   .trails-legend b { display: block; margin-bottom: 5px; font: 400 15px/1 var(--display); letter-spacing: 0.02em; }
   .trails-legend ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
   .trails-legend[data-season="winter"] ul.summer, .trails-legend[data-season="summer"] ul.winter { display: none; }
+  .trails-legend[data-season="both"] ul.summer { margin-top: 4px; }
   .trails-legend li { display: flex; align-items: center; gap: 7px; white-space: nowrap; }
   .trails-legend svg { width: 22px; height: 10px; flex: none; shape-rendering: crispEdges; overflow: visible; }
   /* Black signs keep a white edge on a night card, as the lines keep theirs on the snow. */
@@ -401,7 +402,11 @@ const opening = (() => {
     /* The bottom belongs to Places here: the key goes under the title card, signs only, in two columns. */
     .trails-legend { right: auto; bottom: auto; left: calc(12px + env(safe-area-inset-left)); top: calc(24px + var(--title-h, 110px) + env(safe-area-inset-top)); padding: 6px 8px; font-size: 11px; }
     .trails-legend b, .trails-legend small { display: none; }
-    .trails-legend ul { grid-template-columns: auto auto; column-gap: 10px; }
+    /* Size to the two columns, not the desktop key's 200 px, but never past the screen's edge. */
+    .trails-legend { max-width: calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)); }
+    .trails-legend ul { grid-template-columns: repeat(2, max-content); column-gap: 10px; }
+    /* The open-today line wraps to the columns' width instead of widening the card. */
+    .trails-legend .live { width: 0; min-width: 100%; }
     .places { max-width: calc(100vw - 24px); }
     .minimap, #minimap-toggle { display: none; }
     .credit { max-width: calc(100vw - 16px); left: 8px; right: auto; white-space: normal; bottom: calc(2px + env(safe-area-inset-bottom)); font-size: 10px; }
