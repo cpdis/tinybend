@@ -65,3 +65,45 @@ export function settle(ctx, frames = 20) {
   if (ctx.inked) { c.blankFor = 0; if (c.style.visibility) c.style.visibility = ""; }
   else if ((c.blankFor = (c.blankFor ?? 0) + 1) === frames) c.style.visibility = "hidden";
 }
+
+/**
+ * Settle-only redraw, with overscan. A layer that only slides as the map pans (the chart, the
+ * trails) is drawn `pad` CSS px past every screen edge. While the map moves without zooming it is
+ * just moved with a CSS transform, which costs the phone nothing to draw; it is drawn again when
+ * the slide runs out of overscan, when the zoom changes, and once the map settles.
+ *
+ * `slide()` returns true if a transform was enough; call `drawn()` after each full draw.
+ */
+export function slider(viewer, canvases, pad) {
+  let base = null, shifted = false;
+  const where = () => {
+    const item = viewer.world.getItemAt(0);
+    const a = item.imageToViewerElementCoordinates(new OpenSeadragon.Point(0, 0));
+    const b = item.imageToViewerElementCoordinates(new OpenSeadragon.Point(1000, 0));
+    return { x: a.x, y: a.y, s: (b.x - a.x) / 1000 };
+  };
+  const move = (t) => { for (const c of canvases()) c.style.transform = t; };
+  return {
+    pad,
+    slide() {
+      if (!base || !viewer.world.getItemCount()) return false;
+      const now = where(), dx = now.x - base.x, dy = now.y - base.y;
+      if (Math.abs(now.s - base.s) > base.s * 1e-9 || Math.abs(dx) > pad - 2 || Math.abs(dy) > pad - 2) return false;
+      // Whole device pixels, as the drawing underneath lands.
+      const dpr = window.devicePixelRatio || 1;
+      move(`translate(${Math.round(dx * dpr) / dpr}px, ${Math.round(dy * dpr) / dpr}px)`);
+      shifted = true;
+      return true;
+    },
+    drawn() {
+      base = viewer.world.getItemCount() ? where() : null;
+      if (shifted) { move(""); shifted = false; }
+    },
+    /** How far the layer is slid now, in CSS px (0, 0 once drawn). */
+    offset() {
+      if (!base || !shifted) return [0, 0];
+      const now = where();
+      return [now.x - base.x, now.y - base.y];
+    },
+  };
+}

@@ -85,7 +85,11 @@ async function begin({ viewer, layout }) {
   }
 
   let dirty = true, last = 0, lastMinute = -1, topBar = "";
-  viewer.addHandler("update-viewport", () => { dirty = true; });
+  const show = (c, on) => { const v = on ? "" : "hidden"; if (c.style.visibility !== v) c.style.visibility = v; };
+  // The washes are flat, so a pan only changes the sky when the alpenglow (pinned to Bachelor) is on.
+  let glowing = false;
+  viewer.addHandler("update-viewport", () => { if (glowing) dirty = true; });
+  viewer.addHandler("resize", () => { dirty = true; });
   addEventListener("tinybend:weather", () => { dirty = true; });
   new MutationObserver(() => { dirty = true; }).observe(root, { attributes: true, attributeFilter: ["data-mode", "data-theme"] });
 
@@ -113,9 +117,12 @@ async function begin({ viewer, layout }) {
 
     // Multiply: the light, then smoke's cast (stronger by day, when the sun shines through it).
     const cast = lerp([255, 255, 255], haze.colour, haze.strength * (0.35 + 0.35 * daylight));
+    const mulColour = wash.mul.map((v, i) => Math.round((v * cast[i]) / 255));
     mctx.clearRect(0, 0, w, h);
-    mctx.fillStyle = rgb(wash.mul.map((v, i) => Math.round((v * cast[i]) / 255)));
+    mctx.fillStyle = rgb(mulColour);
     mctx.fillRect(0, 0, w, h);
+    // Multiplying by white changes nothing: then the layer is hidden, one less full-screen blend.
+    show(mul, mulColour.some((v) => v < 255));
 
     // Screen: golden light, then smoke's veil, thicker towards the top of the screen (farther off).
     sctx.clearRect(0, 0, w, h);
@@ -144,6 +151,9 @@ async function begin({ viewer, layout }) {
     // Alpenglow on Bachelor, dimmed by Bachelor's cloud and by thick smoke.
     const cloud = report?.bachelor?.cloud ?? 0;
     const strength = glow(s.elevation) * (1 - 0.85 * Math.min(1, Math.max(0, (cloud - 55) / 40))) * (1 - 0.5 * haze.strength);
+    glowing = strength > 0.02 && !!map;
+    // Screening with black, and no veil or glow, changes nothing either.
+    show(scr, wash.scr.some((v) => v > 0) || haze.strength > 0 || strength > 0.02);
     if (strength > 0.02) {
       if (!map) { loadMap(); return; }
       paintGlow(s, strength);
