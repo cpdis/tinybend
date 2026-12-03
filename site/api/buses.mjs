@@ -66,13 +66,33 @@ export function busesFrom(data, now = Date.now()) {
   return out.slice(0, 80);
 }
 
-export async function GET() {
-  try {
-    const reply = await fetch(FEED, { headers: { accept: "application/json", "user-agent": "tinybend.city map (live buses, cached)" }, signal: AbortSignal.timeout(8000) });
-    if (!reply.ok) throw new Error(String(reply.status));
-    const body = { at: new Date().toISOString(), source: "Cascades East Transit GTFS-Realtime (Passio)", buses: busesFrom(await reply.json()) };
-    return new Response(JSON.stringify(body), { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=5", "cdn-cache-control": "public, s-maxage=10, stale-while-revalidate=20" } });
-  } catch {
-    return new Response(JSON.stringify({ error: "feed unavailable" }), { status: 502, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=30", "cdn-cache-control": "public, s-maxage=60" } });
+// Two guards from Tiny Perth's plane feed (2026-11-24), so strangers can't turn this into
+// traffic for Passio. The edge cache keys on the whole address, so /api/buses?x=1 would miss
+// it and reach the feed: any query string is refused before the feed is asked. And the last
+// answer (or failure) is kept in memory for a few seconds, so however many requests get past
+// the edge, each copy of this function asks the feed at most once in that time.
+const FRESH_MS = 3000;
+const JSON_TYPE = "application/json; charset=utf-8";
+let last = { at: -Infinity, status: 0, text: "" };
+
+export async function GET(request) {
+  if (request && new URL(request.url).search) {
+    return new Response(JSON.stringify({ error: "This address takes no query string" }), { status: 400, headers: { "content-type": JSON_TYPE, "cache-control": "public, max-age=86400", "cdn-cache-control": "public, s-maxage=86400" } });
   }
+  if (Date.now() - last.at >= FRESH_MS) {
+    try {
+      const reply = await fetch(FEED, { headers: { accept: "application/json", "user-agent": "tinybend.city map (live buses, cached)" }, signal: AbortSignal.timeout(8000) });
+      if (!reply.ok) throw new Error(String(reply.status));
+      const body = { at: new Date().toISOString(), source: "Cascades East Transit GTFS-Realtime (Passio)", buses: busesFrom(await reply.json()) };
+      last = { at: Date.now(), status: 200, text: JSON.stringify(body) };
+    } catch {
+      last = { at: Date.now(), status: 502, text: JSON.stringify({ error: "feed unavailable" }) };
+    }
+  }
+  return last.status === 200
+    ? new Response(last.text, { headers: { "content-type": JSON_TYPE, "cache-control": "public, max-age=5", "cdn-cache-control": "public, s-maxage=10, stale-while-revalidate=20" } })
+    : new Response(last.text, { status: 502, headers: { "content-type": JSON_TYPE, "cache-control": "public, max-age=30", "cdn-cache-control": "public, s-maxage=60" } });
 }
+
+/** For tests: forget the last answer. */
+export function forget() { last = { at: -Infinity, status: 0, text: "" }; }

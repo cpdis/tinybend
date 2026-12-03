@@ -10,8 +10,9 @@
 // so ?at=21:00 previews the night. Summer and Winter stay the drawn afternoon, with no lamps.
 //
 // The rail's Life button turns these off and on with the people (life.js). ?traffic=off hides
-// just this layer.
-import { makeTraffic, darkness } from "./traffic.js";
+// just this layer; ?signals=off drives the cars without lights and roundabouts, and
+// ?signals=debug draws every stop line and ring (junctions.js).
+import { makeTraffic, darkness, roadSnapper } from "./traffic.js";
 import { makeBuses, makePlanes, makeGround } from "./transit.js";
 import { state, bendNow } from "./life.js";
 import { sun } from "../live/rules.js";
@@ -35,7 +36,7 @@ async function start({ viewer, layout, settled, SPLIT = -52000 }) { // SPLIT: th
   if (!viewer.world.getItemCount()) await new Promise((done) => viewer.addOnceHandler("open", done));
   await (settled ?? Promise.resolve()); // The map first: the roads load once the opening view is sharp.
   const json = (name) => fetch(new URL(`./${name}`, import.meta.url)).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-  const [roads, grid] = await Promise.all([json("roads.json"), json("ground.json")]);
+  const [roads, grid, junctions] = await Promise.all([json("roads.json"), json("ground.json"), json("junctions.json")]);
   const ground = makeGround(grid);
 
   /** The season the map shows at a camera x: each box its own in Live. */
@@ -44,9 +45,13 @@ async function start({ viewer, layout, settled, SPLIT = -52000 }) { // SPLIT: th
     if (boxes) return boxes[x < SPLIT ? "bachelor" : "town"] ?? "summer";
     return root.dataset.season === "winter" ? "winter" : "summer";
   };
-  const traffic = roads?.roads?.length ? makeTraffic(roads, seeded(77), seasonAt) : null;
+  // Lights, signs and roundabouts (junctions.js) when junctions.json was baked for these roads.
+  const traffic = roads?.roads?.length ? makeTraffic(roads, seeded(77), seasonAt, junctions) : null;
   const wanted = () => state.on;
-  const buses = makeBuses({ ground, wanted });
+  // The buses' road index is built the first time a bus is drawn, not on load.
+  let snapper = null;
+  const snap = roads?.roads?.length ? (...a) => (snapper ??= roadSnapper(roads))(...a) : null;
+  const buses = makeBuses({ ground, wanted, snap });
   const planes = makePlanes({ ground, wanted });
 
   const layer = (className, blend, z) => {

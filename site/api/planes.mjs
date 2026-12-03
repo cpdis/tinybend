@@ -33,13 +33,33 @@ export const planesFrom = (data) => (data?.ac ?? [])
   .slice(0, 120)
   .map(plane);
 
-export async function GET() {
-  try {
-    const reply = await fetch(FEED, { headers: { accept: "application/json", "user-agent": "tinybend.city map (live planes, cached)" }, signal: AbortSignal.timeout(8000) });
-    if (!reply.ok) throw new Error(String(reply.status));
-    const body = { source: "adsb.lol (ODbL)", planes: planesFrom(await reply.json()) };
-    return new Response(JSON.stringify(body), { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=3", "cdn-cache-control": "public, s-maxage=5, stale-while-revalidate=10" } });
-  } catch {
-    return new Response(JSON.stringify({ error: "feed unavailable" }), { status: 502, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=30", "cdn-cache-control": "public, s-maxage=60" } });
+// Two guards from Tiny Perth's site/api/planes.js, so strangers can't turn this into traffic for
+// adsb.lol. The edge cache keys on the whole address, so /api/planes?x=1 would miss it and reach
+// the feed: any query string is refused before the feed is asked. And the last answer (or
+// failure) is kept in memory for 2 s, so however many requests get past the edge, each copy of
+// this function asks the feed at most once every 2 s.
+const FRESH_MS = 2000;
+const JSON_TYPE = "application/json; charset=utf-8";
+let last = { at: -Infinity, status: 0, text: "" };
+
+export async function GET(request) {
+  if (request && new URL(request.url).search) {
+    return new Response(JSON.stringify({ error: "This address takes no query string" }), { status: 400, headers: { "content-type": JSON_TYPE, "cache-control": "public, max-age=86400", "cdn-cache-control": "public, s-maxage=86400" } });
   }
+  if (Date.now() - last.at >= FRESH_MS) {
+    try {
+      const reply = await fetch(FEED, { headers: { accept: "application/json", "user-agent": "tinybend.city map (live planes, cached)" }, signal: AbortSignal.timeout(8000) });
+      if (!reply.ok) throw new Error(String(reply.status));
+      const body = { source: "adsb.lol (ODbL)", planes: planesFrom(await reply.json()) };
+      last = { at: Date.now(), status: 200, text: JSON.stringify(body) };
+    } catch {
+      last = { at: Date.now(), status: 502, text: JSON.stringify({ error: "feed unavailable" }) };
+    }
+  }
+  return last.status === 200
+    ? new Response(last.text, { headers: { "content-type": JSON_TYPE, "cache-control": "public, max-age=3", "cdn-cache-control": "public, s-maxage=5, stale-while-revalidate=10" } })
+    : new Response(last.text, { status: 502, headers: { "content-type": JSON_TYPE, "cache-control": "public, max-age=30", "cdn-cache-control": "public, s-maxage=60" } });
 }
+
+/** For tests: forget the last answer. */
+export function forget() { last = { at: -Infinity, status: 0, text: "" }; }
