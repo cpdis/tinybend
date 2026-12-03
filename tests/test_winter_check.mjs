@@ -8,7 +8,11 @@ const sharp = createRequire(new URL("../render/", import.meta.url))("sharp");
 
 assert.equal(isSnow(242, 246, 252), true, "cool white");
 assert.equal(isSnow(184, 212, 240), true, "pale blue shade");
-assert.equal(isSnow(120, 130, 150), false, "too dark");
+assert.equal(isSnow(120, 130, 150), true, "snow in blue shade");
+assert.equal(isSnow(60, 70, 95), false, "too dark");
+assert.equal(isSnow(120, 130, 150, false), false, "shade does not count on ploughed roads");
+assert.equal(isSnow(110, 120, 112), false, "grey-green shade");
+assert.equal(isSnow(118, 96, 140), false, "summer violet shadow on dark ground");
 assert.equal(isSnow(230, 200, 150), false, "tan");
 assert.equal(isSnow(150, 220, 120), false, "green");
 

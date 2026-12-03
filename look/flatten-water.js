@@ -15,6 +15,10 @@
 // --mask <mask.png> names a picture that is black past the map's edge. Nothing there is water.
 // --winter repaints only water that stays open in winter (the river, and still water listed in
 // openStillWater). Frozen ponds and drained canals are snow-covered ground, left as drawn.
+// --summer <summer.png> (with --winter) names the finished summer sheet the winter drawing
+// repainted. The two line up pixel for pixel, so the summer river's own crisp banks say where
+// the winter river is: see summerWater below. It replaces the tone table, so --learn and
+// --tones are not needed with it.
 import { createRequire } from "node:module";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { waterLookup, winterWaterLookup } from "./osm-water.js";
@@ -35,12 +39,16 @@ const STEP = 8; // Brightness levels per tone: smaller gives more, narrower band
 // is the Deschutes in canyon shadow, where that rule would paint over rocks and rafts, so it
 // was taken out.
 const WINTER_PALE = 110; // Brightness above which a winter water cell is ice or snow, not water.
-const MIN_CELLS = 40; // A tone needs this many cells of evidence before it is used.
+const MIN_CELLS = 40;
+const SUMMER_DARK = 100; // Brightness under which a summer pixel can be the river's slate.
+const CLOSE = 3; // Pixels: holes in the winter water mask up to about twice this wide are filled.
+const WINTER_SHADE = 0.78; // Winter water is the summer water's colour, this much darker...
+const WINTER_COLD = [0, 2, 8]; // ...and this much bluer, as the winter model draws open water. // A tone needs this many cells of evidence before it is used.
 
 const args = process.argv.slice(2);
 /** The value after a flag, taken out of the arguments. */
 const flag = (name) => (args.includes(name) ? args.splice(args.indexOf(name), 2)[1] : null);
-const [learnPath, tonesPath, maskPath] = [flag("--learn"), flag("--tones"), flag("--mask")];
+const [learnPath, tonesPath, maskPath, summerPath] = [flag("--learn"), flag("--tones"), flag("--mask"), flag("--summer")];
 const winter = args.includes("--winter");
 if (winter) args.splice(args.indexOf("--winter"), 1);
 const [renderPath, drawingPath, xArg, yArg, outPath] = args;
@@ -128,7 +136,16 @@ const paleCell = (i) => {
   const p = ((r * CELL + 4) * width + c * CELL + 4) * 3;
   return 0.2126 * drawing[p] + 0.7152 * drawing[p + 1] + 0.0722 * drawing[p + 2] > WINTER_PALE;
 };
-const flat = open.map((o, i) => (o && (!nearObject[i] || (winter && paleCell(i))) ? 1 : 0));
+// A narrow river is all shore: with SHORE cells kept on each bank, nothing in the middle is
+// left to repaint, and where the model drew it white it stayed white (13 winter-v1 tiles,
+// 2026-12-02). So in winter, pale cells are repainted up to one cell from the bank.
+const nearBank = winter ? grow(land, 1) : null;
+const flat = open.map((o, i) => ((o && (!nearObject[i] || (winter && paleCell(i)))) || (winter && water[i] && !nearBank[i] && paleCell(i)) ? 1 : 0));
+
+if (winter && summerPath) {
+  await summerWater();
+  process.exit(0);
+}
 
 // 5. The water's tone follows the render, not the model. The render's water changes smoothly
 // with depth and never in window-sized patches. So blur the render, round its brightness to
@@ -188,3 +205,78 @@ for (let i = 0; i < width * height; i++) {
 }
 await sharp(out, { raw: { width, height, channels: 3 } }).png().toFile(outPath);
 console.log(`water ${((water.reduce((s, v) => s + v, 0) / water.length) * 100).toFixed(0)}% of the area, flattened ${(share * 100).toFixed(0)}% into ${known.length} tones`);
+
+/**
+ * Winter water from the summer sheet. The first winter repaint (winter-v2, 2026-12-02) faded a
+ * flat dark tone over 8-pixel cells placed by OpenStreetMap through the DEM. The cells miss the
+ * drawn bank by a few metres, and the 12-pixel fade turned the river into a soft grey smear with
+ * no bank line, even across trees where the canyon hides the water. The summer map already has
+ * the river drawn with a crisp outline, in the same place. So a pixel is winter water where
+ *   - it is near open water on the map (within one cell), and
+ *   - the summer sheet drew it in the river's dark slate, and
+ *   - it joins, through such pixels, a water cell the summer sheet drew mostly in slate.
+ * The last rule keeps dark roofs and shadows beside the river out. Each water pixel takes the
+ * summer pixel's colour, darker and colder, so the summer water's banding and outline carry over.
+ */
+async function summerWater() {
+  const { data: summer, info: s } = await sharp(summerPath).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  if (s.width !== width || s.height !== height) throw new Error(`summer sheet is ${s.width}x${s.height}, winter is ${width}x${height}`);
+  const near = grow(water, 1);
+  const cellOf = (p) => at(Math.min(cols - 1, Math.floor((p % width) / CELL)), Math.min(rows - 1, Math.floor(p / width / CELL)));
+  const slate = new Uint8Array(width * height);
+  for (let p = 0; p < width * height; p++) {
+    if (!near[cellOf(p)]) continue;
+    const [r, g, b] = [summer[p * 3], summer[p * 3 + 1], summer[p * 3 + 2]];
+    slate[p] = 0.2126 * r + 0.7152 * g + 0.0722 * b < SUMMER_DARK && b >= r - 2 && b >= g - 2 && b - r < 30 ? 1 : 0;
+  }
+  // Seeds: slate pixels in water cells that are mostly slate. A river two cells wide has no
+  // cell clear of the bank, so "mostly slate" stands in for "the middle of the water".
+  const slateCount = new Uint16Array(cols * rows);
+  for (let p = 0; p < width * height; p++) if (slate[p]) slateCount[cellOf(p)]++;
+  const core = water.map((w, i) => (w && slateCount[i] >= 0.75 * CELL * CELL ? 1 : 0));
+  // Flood out from the seeds through slate pixels, four ways.
+  const mask = new Uint8Array(width * height);
+  const queue = new Int32Array(width * height);
+  let [head, tail] = [0, 0];
+  for (let p = 0; p < width * height; p++) if (slate[p] && core[cellOf(p)]) (mask[p] = 1), (queue[tail++] = p);
+  while (head < tail) {
+    const p = queue[head++];
+    const [x, y] = [p % width, Math.floor(p / width)];
+    for (const q of [x > 0 ? p - 1 : -1, x < width - 1 ? p + 1 : -1, y > 0 ? p - width : -1, y < height - 1 ? p + width : -1]) {
+      if (q >= 0 && slate[q] && !mask[q]) (mask[q] = 1), (queue[tail++] = q);
+    }
+  }
+  // Close small holes (pale ripples the summer drawing put in the water), then soften the edge
+  // by under a pixel, so the bank stays a line and not a blur.
+  const closed = spread(spread(mask, CLOSE, 1), CLOSE, 0);
+  const raw = { raw: { width, height, channels: 1 } };
+  const { data: alpha, info: a } = await sharp(Buffer.from(closed.map((v, p) => (near[cellOf(p)] ? v * 255 : 0))), raw).blur(0.6).raw().toBuffer({ resolveWithObject: true });
+  const out = Buffer.alloc(width * height * 3);
+  let count = 0;
+  for (let p = 0; p < width * height; p++) {
+    const k = alpha[p * a.channels] / 255;
+    if (k > 0.5) count++;
+    for (let c = 0; c < 3; c++) out[p * 3 + c] = Math.round(drawing[p * 3 + c] * (1 - k) + Math.min(255, summer[p * 3 + c] * WINTER_SHADE + WINTER_COLD[c]) * k);
+  }
+  await sharp(out, { raw: { width, height, channels: 3 } }).png().toFile(outPath);
+  console.log(`winter water from the summer sheet: ${((count / (width * height)) * 100).toFixed(2)}% of the area`);
+}
+
+/** A 0/1 pixel mask grown (to = 1) or shrunk (to = 0) by `reach` pixels, square, in two passes. */
+function spread(mask, reach, to) {
+  const pass = (src, dx, dy) => {
+    const out = new Uint8Array(src.length);
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        let v = src[y * width + x];
+        for (let d = -reach; d <= reach && v !== to; d++) {
+          const [xx, yy] = [x + d * dx, y + d * dy];
+          if (xx >= 0 && xx < width && yy >= 0 && yy < height && src[yy * width + xx] === to) v = to;
+        }
+        out[y * width + x] = v;
+      }
+    }
+    return out;
+  };
+  return pass(pass(mask, 1, 0), 0, 1);
+}

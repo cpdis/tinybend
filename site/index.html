@@ -41,7 +41,7 @@ const base = tilesBase(new URLSearchParams(location.search).get("tiles"));
 // The winter map: a second LoRA's repaint of the summer map, on the same grid, so its tiles lie
 // exactly over summer's (its tiles.json is the same). ?winter=<url> points it elsewhere, as ?tiles=.
 // With ?tiles= and no ?winter=, there is no winter map and the switch changes only the colours.
-const WINTER_TILES = "https://tiles.tinybend.city/winter-v1";
+const WINTER_TILES = "https://tiles.tinybend.city/winter-v3";
 const winterBase = (() => {
   const asked = new URLSearchParams(location.search).get("winter");
   if (asked) return tilesBase(asked) === TILES ? null : tilesBase(asked);

@@ -1,0 +1,13 @@
+{
+  "tiles": 8726,
+  "judged": 8110,
+  "edge": 616,
+  "byFault": {
+    "ok": 7822,
+    "forest buried": 33,
+    "snow on ploughed roads": 119,
+    "outlines differ": 15,
+    "too little snow": 125
+  },
+  "structural": []
+}
