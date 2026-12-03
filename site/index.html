@@ -190,6 +190,12 @@ const opening = (() => {
   @media (prefers-reduced-motion: reduce) { :root { transition-duration: 0ms; } }
 
   html, body, #map { margin: 0; height: 100%; background: var(--paper); }
+  /* iPhone Safari (iOS 26) lays the page out above its floating address bar, but shows whatever
+     runs past that edge through the glass. So the map is as tall as the large viewport (100lvh,
+     the screen with the bars put away), and the overlays near the bottom are position: absolute,
+     not fixed: a fixed box at the bottom edge makes Safari paint a solid bar over the map instead.
+     The body doesn't scroll, so absolute and fixed land in the same place. */
+  #map { position: absolute; top: 0; left: 0; width: 100%; height: 100lvh; }
   html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
   html, body { overscroll-behavior: none; }
   button, a, .place { touch-action: manipulation; }
@@ -271,14 +277,14 @@ const opening = (() => {
 
   /* Map controls, right edge. */
   .rail {
-    position: fixed; z-index: 3; right: calc(12px + env(safe-area-inset-right)); top: 50%; transform: translateY(-50%);
+    position: absolute; z-index: 3; right: calc(12px + env(safe-area-inset-right)); top: 50%; transform: translateY(-50%);
     display: grid; gap: 8px;
   }
   .rail hr { border: 0; height: 2px; margin: 0; }
 
   /* Minimap, bottom left. Only the map's part of the pyramid's square shows. */
   .minimap {
-    position: fixed; z-index: 3; left: calc(12px + env(safe-area-inset-left)); bottom: calc(12px + env(safe-area-inset-bottom));
+    position: absolute; z-index: 3; left: calc(12px + env(safe-area-inset-left)); bottom: calc(12px + env(safe-area-inset-bottom));
     width: 220px; overflow: hidden; background: var(--paper); padding: 0;
   }
   .minimap::before { display: none; }
@@ -290,7 +296,7 @@ const opening = (() => {
 
   /* Places, bottom centre. --credit-clear is how far the credit line reaches up from the bottom. */
   .places {
-    position: fixed; z-index: 2; left: 50%; transform: translateX(-50%); bottom: calc(var(--credit-clear, calc(26px + env(safe-area-inset-bottom))) + 6px);
+    position: absolute; z-index: 2; left: 50%; transform: translateX(-50%); bottom: calc(var(--credit-clear, calc(26px + env(safe-area-inset-bottom))) + 6px);
     display: flex; flex-direction: column; align-items: center; gap: 8px; max-width: calc(100vw - 510px);
   }
   .places .btn { height: 26px; font-size: 13px; padding: 0 8px; }
@@ -319,7 +325,7 @@ const opening = (() => {
 
   /* Attribution, bottom right. */
   .credit {
-    position: fixed; z-index: 2; right: calc(8px + env(safe-area-inset-right)); bottom: calc(6px + env(safe-area-inset-bottom));
+    position: absolute; z-index: 2; right: calc(8px + env(safe-area-inset-right)); bottom: calc(6px + env(safe-area-inset-bottom));
     font-size: 11px; color: var(--muted); background: color-mix(in srgb, var(--card) 85%, transparent); padding: 2px 6px; border-radius: 3px; white-space: nowrap;
   }
   .credit a, .credit button { color: inherit; }
@@ -333,7 +339,7 @@ const opening = (() => {
   }
   /* The trail map (site/trails/): its key, bottom right, and the name card a hovered line shows. */
   .trails-legend {
-    position: fixed; z-index: 2; right: calc(12px + env(safe-area-inset-right)); bottom: calc(var(--credit-clear, calc(26px + env(safe-area-inset-bottom))) + 8px);
+    position: absolute; z-index: 2; right: calc(12px + env(safe-area-inset-right)); bottom: calc(var(--credit-clear, calc(26px + env(safe-area-inset-bottom))) + 8px);
     padding: 8px 10px 7px; font: 600 12px/1.2 var(--ui); pointer-events: none; max-width: 200px;
   }
   .trails-legend b { display: block; margin-bottom: 5px; font: 400 15px/1 var(--display); letter-spacing: 0.02em; }
@@ -874,6 +880,11 @@ Promise.resolve(base === TILES ? LAYOUT : fetch(`${base}/tiles.json`).then((repl
   $("minimap").style.height = `${Math.round((miniWidth * side) / layout.width)}px`;
   mini.style.height = `${Math.round((miniWidth * layout.height) / layout.width)}px`;
 
+  // The part of the map under Safari's address bar (see #map in the styles). OpenSeadragon frames
+  // and constrains the view in the window above it, and still draws tiles under it.
+  function underBars() {
+    return { bottom: Math.max(0, Math.round(document.getElementById("map").getBoundingClientRect().height - innerHeight)) };
+  }
   const viewer = OpenSeadragon({
     id: "map",
     showNavigationControl: false,
@@ -889,6 +900,7 @@ Promise.resolve(base === TILES ? LAYOUT : fetch(`${base}/tiles.json`).then((repl
     navigatorBorderColor: "transparent",
     navigatorDisplayRegionColor: "transparent",
     blendTime: 0.25,
+    viewportMargins: underBars(),
     tileSources: {
       width: side, height: side, tileSize: layout.tile, minLevel: 0, maxLevel: layout.maxZoom,
       getTileUrl: tileUrl,
@@ -896,6 +908,7 @@ Promise.resolve(base === TILES ? LAYOUT : fetch(`${base}/tiles.json`).then((repl
     },
   });
   const tilePlan = window.tinybendTiles.attach(viewer, layout);
+  addEventListener("resize", () => viewer.viewport.setMargins(underBars()));
 
   // Winter lies over summer as a second image, faded in and out with the season. While it is
   // hidden it loads nothing (OpenSeadragon skips a see-through image's tiles), so a summer visit
