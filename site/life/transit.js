@@ -68,7 +68,7 @@ const GLIDE = 10; // Seconds a bus takes to move to its newest report.
 const models = new Map();
 const modelFor = (colour) => models.get(colour) ?? models.set(colour, busModel("#f0f0eb", colour ?? "#1f5aa6", "#e3e5e2")).get(colour);
 
-export function makeBuses({ ground, wanted }) {
+export function makeBuses({ ground, wanted, snap = null }) {
   const buses = new Map(); // id -> { lat, lon, from, to, t0, bearing, colour, route, step }
   let live = false;
   async function refresh() {
@@ -108,11 +108,18 @@ export function makeBuses({ ground, wanted }) {
         const [lat, lon] = where(b, now);
         const h = ground(lat, lon);
         if (h === null) continue; // Outside both boxes: between Bend and Redmond, say.
-        const c = project(lat, lon, h);
+        let c = project(lat, lon, h);
         if (!view.onScreen(c.x, c.y, 80)) continue;
         // Face the way it is going while it moves, else the feed's bearing.
         const moving = (b.to[0] - b.from[0]) ** 2 + (b.to[1] - b.from[1]) ** 2 > 1e-9 && now - b.t0 < GLIDE;
-        const f = moving ? (() => { const a = project(b.from[0], b.from[1], h), z = project(b.to[0], b.to[1], h); return groundStep(z.x - a.x, z.y - a.y); })() : headingStep(lat, lon, h, b.bearing);
+        let hx, hy;
+        if (moving) { const a = project(b.from[0], b.from[1], h), z = project(b.to[0], b.to[1], h); hx = z.x - a.x; hy = z.y - a.y; }
+        else { const [la, lo] = ahead(lat, lon, b.bearing ?? 0, 20), z = project(la, lo, h); hx = z.x - c.x; hy = z.y - c.y; }
+        // On its road, at the kerb, facing along it (traffic.js roadSnapper). Off any road (the
+        // transit centre, a yard), where the feed puts it.
+        const on = snap?.(c.x, c.y, hx, hy);
+        if (on) { c = on; hx = on.fx; hy = on.fy; }
+        const f = groundStep(hx, hy);
         if (b.step === undefined || Math.abs(((f - b.step + 96) % 64) - 32) > 0.65) b.step = Math.round(f) % 64;
         drawCentred(ctx, solidSprite(modelFor(b.colour), b.step, 64, unit, art), view.x(c.x), view.y(c.y));
         if (dark > 0.35) vehicleLights(lights, view, c.x, c.y, b.step, 6.25 / 0.293, unit);

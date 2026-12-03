@@ -5,9 +5,9 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { project as browserProject } from "../site/life/camera.js";
 import { project } from "../render/camera.js";
-import { busesFrom, ROUTES } from "../site/api/buses.mjs";
-import { planesFrom } from "../site/api/planes.mjs";
-import { laneSide, darkness, unpack, locate, busy } from "../site/life/traffic.js";
+import { busesFrom, ROUTES, GET as getBuses, forget as forgetBuses } from "../site/api/buses.mjs";
+import { planesFrom, GET as getPlanes, forget as forgetPlanes } from "../site/api/planes.mjs";
+import { laneSide, darkness, unpack, locate, busy, makeTraffic, roadSnapper, SHORT } from "../site/life/traffic.js";
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
 
@@ -50,8 +50,36 @@ assert.equal(planes[1].t, undefined); assert.equal(planes[1].c, undefined);
 // Neither endpoint takes anything from the visitor, and both are cached at the edge.
 for (const f of ["site/api/buses.mjs", "site/api/planes.mjs"]) {
   const src = read(f);
-  assert.match(src, /export async function GET\(\)/, `${f} takes no request`);
   assert.match(src, /cdn-cache-control": "public, s-maxage=\d+/, `${f} is edge cached`);
+}
+// Tiny Perth's two guards: a query string (which would miss the edge cache) never reaches the
+// feed, and however many requests come, each copy asks the feed at most once in a few seconds.
+{
+  const realFetch = globalThis.fetch;
+  let asked = 0;
+  globalThis.fetch = async () => { asked++; return new Response(JSON.stringify({ entity: [], ac: [] }), { status: 200 }); };
+  try {
+    for (const [GET, forget, path] of [[getBuses, forgetBuses, "buses"], [getPlanes, forgetPlanes, "planes"]]) {
+      forget(); asked = 0;
+      const refused = await GET(new Request(`https://www.tinybend.city/api/${path}?x=1`));
+      assert.equal(refused.status, 400, `${path}: a query string is refused`);
+      assert.equal(asked, 0, `${path}: a query string never asks the feed`);
+      const replies = await Promise.all([1, 2, 3, 4, 5].map(() => GET(new Request(`https://www.tinybend.city/api/${path}`))));
+      for (const r of replies) assert.equal(r.status, 200);
+      assert.ok(asked >= 1 && asked <= 5, `${path}: asked ${asked} times`); // Concurrent first requests may each ask once.
+      const before = asked;
+      await GET(new Request(`https://www.tinybend.city/api/${path}`));
+      assert.equal(asked, before, `${path}: a request within the fresh window is answered from memory`);
+      globalThis.fetch = async () => { asked++; throw new Error("down"); };
+      forget();
+      assert.equal((await GET(new Request(`https://www.tinybend.city/api/${path}`))).status, 502, `${path}: a failure is a 502`);
+      const failed = asked;
+      assert.equal((await GET(new Request(`https://www.tinybend.city/api/${path}`))).status, 502);
+      assert.equal(asked, failed, `${path}: a failure is remembered too, so a dead feed isn't hammered`);
+      globalThis.fetch = async () => { asked++; return new Response(JSON.stringify({ entity: [], ac: [] }), { status: 200 }); };
+      forget();
+    }
+  } finally { globalThis.fetch = realFetch; }
 }
 
 // Roads: sane classes, lines and lamps.
@@ -74,6 +102,35 @@ const at = locate(new Float32Array([0, 0, 0, 100, 0, 29.3]), 10, 1, {});
 assert.ok(at.ly < 0 && Math.abs(at.lx) < 1e-9, "left of east is up the screen");
 assert.ok(laneSide(false, 2, 0) < 0 && laneSide(false, 2, 1) < laneSide(false, 2, 0), "two-way lanes are on the right");
 assert.equal(laneSide(true, 2, 0), -laneSide(true, 2, 1), "a one-way road's lanes straddle its line");
+
+// Short chains carry no cars (they would only blink), and long ones do.
+{
+  const line = (metres) => { const out = [], n = Math.ceil(metres / 25); let lx = 0, lm = 0; out.push(0, 0, 0); for (let k = 1; k <= n; k++) { const m = Math.round((metres * k) / n), x = Math.round(m / 0.293); out.push(x - lx, 0, m - lm); lx = x; lm = m; } return out; };
+  const t = makeTraffic({ roads: [{ c: 6, o: 0, l: 1, p: line(100) }, { c: 6, o: 0, l: 1, p: line(400) }] }, Math.random);
+  assert.deepEqual(t.all.map((lane) => lane.short), [true, true, false, false]);
+  assert.equal(SHORT, 150);
+  const real = makeTraffic(roads, Math.random).all;
+  const share = real.filter((lane) => lane.short).length / real.length;
+  assert.ok(share > 0.1 && share < 0.6, `${(share * 100).toFixed(0)}% of lanes are short`);
+}
+
+// Buses snap to the kerb lane of the nearest road, on the right of the way they face.
+{
+  // A two-way, one-lane street running east along y = 1000, and a one-way street going east along y = 3000.
+  const east = (y) => [0, y, 0, 3413, 0, 1000];
+  const snap = roadSnapper({ roads: [{ c: 6, o: 0, l: 1, p: east(1000) }, { c: 2, o: 1, l: 2, p: east(3000) }] });
+  const pxY = (m) => (m / 0.293) * Math.SQRT1_2; // Ground metres north-south to camera px.
+  const eb = snap(1000, 1000 - pxY(2), 1, 0); // 2 m north of the line, facing east.
+  assert.ok(eb && eb.y > 1000, "eastbound sits south of the line, on its right");
+  assert.ok(Math.abs((eb.y - 1000) / pxY(1) - 2.45) < 0.05, `eastbound is 2.45 m right of the line (lane middle 1.65 m, then 0.8 m), got ${((eb.y - 1000) / pxY(1)).toFixed(2)}`);
+  assert.ok(eb.fx > 0 && Math.abs(eb.fy) < 1e-9, "and faces along the road");
+  const wb = snap(1000, 1000 + pxY(2), -1, 0);
+  assert.ok(wb && wb.y < 1000 && wb.fx < 0, "westbound sits north of the line, facing west");
+  assert.equal(snap(1000, 1000 - pxY(20), 1, 0), null, "nothing within 12 m: left where the feed puts it");
+  assert.equal(snap(1000, 3000, -1, 0), null, "never the wrong way up a one-way street");
+  const one = snap(1000, 3000, 1, 0);
+  assert.ok(one && one.y > 3000, "a one-way street's kerb lane is on its right");
+}
 
 // Lamps: off in daylight, on through the dusk, full after dark.
 assert.equal(darkness(20), 0); assert.equal(darkness(2), 0);

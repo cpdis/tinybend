@@ -19,6 +19,10 @@ export const SPEED = [29, 25, 18, 16, 13, 12, 11]; // Metres a second: the parkw
 const DENSITY = [18, 14, 12, 9, 6, 5, 1.2]; // Cars per km per lane in the busy part of the day: about half of a real arterial at rush hour.
 const LANE = 3.3; // Metres: a little under a real US lane, so outer lanes stay off the verge.
 const FADE = 30; // Metres over which a car fades in and out at a chain's ends.
+// Chains shorter than this carry lamps but no cars. With a 30 m fade at each end, a car on a
+// short chain is never wholly there: it blinks in and out. Tiny Perth's bake dropped stubs under
+// 150 m for the same reason; 939 of Bend's 2,664 chains are shorter.
+export const SHORT = 150;
 
 /** Traffic through the day: share of the busy-hour density. */
 export function busy(hour, weekend) {
@@ -72,6 +76,63 @@ export function laneSide(oneWay, lanes, l) {
   return oneWay ? (l - (lanes - 1) / 2) * LANE : -(l + 0.5) * LANE;
 }
 
+/**
+ * Snaps a point to the nearest road in roads.json, for the live buses: a GPS fix is good to a
+ * few metres, which at this scale puts a bus on the centre line or the verge. Tiny Perth's
+ * lesson (2026-11-23, buses) was to keep a bus just outside the cars' outer lane, 0.8 m, so it
+ * drives at the kerb and rarely sits on a car. Returns snap(x, y, hx, hy): camera px, and the
+ * way the bus faces in camera px; the answer is { x, y, fx, fy } on the right-hand kerb lane of
+ * the nearest road within `reach` metres that it may drive that way on, or null.
+ */
+export function roadSnapper(data, reach = 12) {
+  const CELL = 256, grid = new Map(), roads = [];
+  for (const road of data.roads) {
+    const pts = unpack(road.p), r = { road, pts };
+    roads.push(r);
+    // Each segment goes in every cell its box touches, so a search of the 3 by 3 cells round a
+    // point finds every segment within a cell's width of it, however long.
+    for (let i = 1; i < pts.length / 3; i++) {
+      const xa = pts[(i - 1) * 3], ya = pts[(i - 1) * 3 + 1], xb = pts[i * 3], yb = pts[i * 3 + 1];
+      for (let cx = Math.floor(Math.min(xa, xb) / CELL); cx <= Math.floor(Math.max(xa, xb) / CELL); cx++) {
+        for (let cy = Math.floor(Math.min(ya, yb) / CELL); cy <= Math.floor(Math.max(ya, yb) / CELL); cy++) {
+          const k = `${cx},${cy}`;
+          (grid.get(k) ?? grid.set(k, []).get(k)).push(r, i);
+        }
+      }
+    }
+  }
+  // Ground metres from camera px: x is 0.293 m a px, y is squeezed by the 45° tilt.
+  const gx = (dx) => dx * 0.293, gy = (dy) => (dy * 0.293) / Math.SQRT1_2;
+  return function snap(x, y, hx, hy) {
+    const cx = Math.floor(x / CELL), cy = Math.floor(y / CELL);
+    let best = null, bestD = reach;
+    for (let i = cx - 1; i <= cx + 1; i++) for (let j = cy - 1; j <= cy + 1; j++) {
+      const list = grid.get(`${i},${j}`);
+      if (!list) continue;
+      for (let k = 0; k < list.length; k += 2) {
+        const r = list[k], s = list[k + 1], p = r.pts;
+        const x0 = p[(s - 1) * 3], y0 = p[(s - 1) * 3 + 1], x1 = p[s * 3], y1 = p[s * 3 + 1];
+        const ex = gx(x1 - x0), ey = gy(y1 - y0), len2 = ex * ex + ey * ey;
+        if (!len2) continue;
+        const sign = ex * gx(hx) + ey * gy(hy) >= 0 ? 1 : -1;
+        if (r.road.o && sign < 0) continue; // Not the wrong way up a one-way street.
+        const t = Math.max(0, Math.min(1, (gx(x - x0) * ex + gy(y - y0) * ey) / len2));
+        const d = Math.hypot(gx(x - x0) - ex * t, gy(y - y0) - ey * t);
+        if (d < bestD) { bestD = d; best = { r, s, t, sign }; }
+      }
+    }
+    if (!best) return null;
+    const { r, s, t, sign } = best, p = r.pts, road = r.road;
+    const m = p[(s - 1) * 3 + 2] + (p[s * 3 + 2] - p[(s - 1) * 3 + 2]) * t;
+    const at = locate(p, m, s, SNAP), n = Math.min(road.l, 3);
+    // The right-hand kerb lane of the way it drives, and 0.8 m beyond its middle.
+    const right = (road.o ? laneSide(true, n, 0) : laneSide(false, n, n - 1)) - 0.8;
+    const off = right * (road.o ? 1 : sign);
+    return { x: at.x + at.lx * off, y: at.y + at.ly * off, fx: (p[s * 3] - p[(s - 1) * 3]) * sign, fy: (p[s * 3 + 1] - p[(s - 1) * 3 + 1]) * sign };
+  };
+}
+const SNAP = { x: 0, y: 0, lx: 0, ly: 0, i: 1 };
+
 /** How dark it is for lamps, 0 to 1: off with the sun 2° up, fully on once it is 8° down. */
 export function darkness(elevation) {
   if (!Number.isFinite(elevation)) return 0;
@@ -108,7 +169,7 @@ export function makeTraffic(data, random, seasonAt = () => "summer") {
     const length = pts[pts.length - 1];
     const n = Math.min(road.l, 3);
     for (const dir of road.o ? [1] : [1, -1]) for (let l = 0; l < n; l++) {
-      lanes.push({ road, pts, length, dir, l, side: laneSide(road.o, n, l), box: [minX, minY, maxX, maxY], cars: null, timer: 0, lamps: null });
+      lanes.push({ road, pts, length, dir, l, side: laneSide(road.o, n, l), box: [minX, minY, maxX, maxY], cars: null, timer: 0, lamps: null, short: length < SHORT });
     }
   }
   const osmLamps = Float64Array.from(data.lamps ?? []);
@@ -165,7 +226,7 @@ export function makeTraffic(data, random, seasonAt = () => "summer") {
       for (const lane of lanes) {
         const box = lane.box;
         const near = zoomedIn && box[2] > left - margin && box[0] < right + margin && box[3] > top - margin && box[1] < bottom + margin;
-        if (!near) { lane.cars = null; continue; }
+        if (!near || lane.short) { lane.cars = null; continue; }
         const c = lane.road.c;
         // Big roads from a little way out; the tertiaries closer; residential streets only close up.
         if ((c >= 3 && c < 6 && view.z < 0.4) || (c === 6 && view.z < 0.7)) { lane.cars = null; continue; }

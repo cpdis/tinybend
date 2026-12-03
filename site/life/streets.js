@@ -11,7 +11,7 @@
 //
 // The rail's Life button turns these off and on with the people (life.js). ?traffic=off hides
 // just this layer.
-import { makeTraffic, darkness } from "./traffic.js";
+import { makeTraffic, darkness, roadSnapper } from "./traffic.js";
 import { makeBuses, makePlanes, makeGround } from "./transit.js";
 import { state, bendNow } from "./life.js";
 import { sun } from "../live/rules.js";
@@ -46,7 +46,10 @@ async function start({ viewer, layout, settled, SPLIT = -52000 }) { // SPLIT: th
   };
   const traffic = roads?.roads?.length ? makeTraffic(roads, seeded(77), seasonAt) : null;
   const wanted = () => state.on;
-  const buses = makeBuses({ ground, wanted });
+  // The buses' road index is built the first time a bus is drawn, not on load.
+  let snapper = null;
+  const snap = roads?.roads?.length ? (...a) => (snapper ??= roadSnapper(roads))(...a) : null;
+  const buses = makeBuses({ ground, wanted, snap });
   const planes = makePlanes({ ground, wanted });
 
   const layer = (className, blend, z) => {
