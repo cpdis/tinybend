@@ -149,7 +149,10 @@ scene("pet-parade", {
 });
 
 // ---- Holiday lights at the Old Mill: the week of Thanksgiving to Epiphany ----
-const ring = every(OLD_MILL, 11).map(at);
+// The district's west edge is the river bank itself, so lights there stood on the water. They
+// move 14 m east, onto the trail along the bank.
+const RIVER_EDGE = -121.3159, INLAND = 14 / (M * Math.cos((44.046 * Math.PI) / 180));
+const ring = every(OLD_MILL, 11).map(([lat, lon]) => (lon < RIVER_EDGE ? [lat, lon + INLAND] : [lat, lon])).map(at);
 const half = Math.ceil(ring.length / 2);
 const stacks = CHIMNEYS.map(at);
 scene("old-mill-lights", {

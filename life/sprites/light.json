@@ -1,15 +1,13 @@
 {
  "id": "light",
  "grain": "light",
- "note": "3 x 3: one holiday light that twinkles. Each figure picks its colour and its own beat. Drawn by hand.",
- "tick": 0.6,
+ "note": "3 x 3: one holiday light that twinkles. Each figure picks its colour and its own beat. It never goes out: the glow round it dims and brightens, so a field of them shimmers instead of blinking (Colin, 2026-12-03). Drawn by hand.",
+ "tick": 0.9,
  "minZoom": 0.08,
  "frames": [
   [".a.", "aca", ".a."],
-  ["...", ".c.", "..."],
-  [".a.", "aca", ".a."],
-  ["...", ".d.", "..."]
+  [".e.", "ece", ".e."]
  ],
- "colours": { "a": "#fff1b8", "c": "#ffd21f", "d": "#8a6a2a" },
+ "colours": { "a": "#fff1b8", "c": "#ffd21f", "e": "#b8a77a" },
  "vary": { "c": ["#ffd21f", "#ff4b3e", "#3ee07a", "#4fb3ff", "#fff6dc", "#ff8fb1", "#fff6dc"] }
 }
