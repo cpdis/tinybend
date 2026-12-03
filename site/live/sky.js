@@ -97,7 +97,7 @@ async function begin({ viewer, layout }) {
 
     const on = root.dataset.mode === "live";
     mul.style.opacity = scr.style.opacity = on ? "1" : "0";
-    if (!on) return;
+    if (!on) { root.style.removeProperty("--top-bar"); return; }
     const dpr = window.devicePixelRatio || 1, w = Math.round(viewer.canvas.clientWidth * dpr), h = Math.round(viewer.canvas.clientHeight * dpr);
     for (const c of [mul, scr]) if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
 
@@ -122,6 +122,17 @@ async function begin({ viewer, layout }) {
       grad.addColorStop(1, rgb(haze.colour, veil * 0.55));
       sctx.fillStyle = grad;
       sctx.fillRect(0, 0, w, h);
+    }
+
+    // iPhone Safari fills its status bar with the page's background: give it the paper in this
+    // light, as it looks at the top of the screen (multiply, then screen with the veil's top).
+    const paperCss = getComputedStyle(root).getPropertyValue("--paper").trim(), hex = paperCss.match(/^#(..)(..)(..)$/);
+    const base = hex ? hex.slice(1).map((h) => parseInt(h, 16)) : (paperCss.match(/[\d.]+/g) ?? []).slice(0, 3).map(Number);
+    if (base.length === 3) {
+      const veil = haze.strength > 0 ? Math.min(0.85, haze.strength * (0.25 + 0.5 * daylight) * 1.1) : 0;
+      const top = lerp(wash.scr, haze.colour, veil);
+      const c = base.map((v, i) => { const m = (v * wash.mul[i] * cast[i]) / 255 / 255; return Math.round(255 - ((255 - m) * (255 - top[i])) / 255); });
+      root.style.setProperty("--top-bar", rgb(c));
     }
 
     // Alpenglow on Bachelor, dimmed by Bachelor's cloud and by thick smoke.

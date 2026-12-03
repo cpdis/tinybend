@@ -12,8 +12,8 @@
 <meta property="og:description" content="Bend and Mt. Bachelor, drawn pixel by pixel.">
 <meta property="og:url" content="https://tinybend.city/">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<meta name="theme-color" content="#e7dec8" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#161925" media="(prefers-color-scheme: dark)">
+<!-- site/topbar.js keeps this at the colour along the top of the map. -->
+<meta name="theme-color" content="#e7dec8">
 <!-- The tiles and the fonts both come from the tile host. Open its connection first. -->
 <link rel="preconnect" href="https://tiles.tinybend.city" crossorigin>
 <link rel="preload" href="https://tiles.tinybend.city/fonts/v1/parkly/Parkly-Soft.woff2" as="font" type="font/woff2" crossorigin>
@@ -190,6 +190,19 @@ const opening = (() => {
   @media (prefers-reduced-motion: reduce) { :root { transition-duration: 0ms; } }
 
   html, body, #map { margin: 0; height: 100%; background: var(--paper); }
+  /* iPhone Safari (iOS 26) lays the page out above its floating address bar, but shows whatever
+     runs past that edge through the glass. So the map is as tall as the large viewport (100lvh,
+     the screen with the bars put away), and the overlays near the bottom are position: absolute,
+     not fixed: a fixed box at the bottom edge makes Safari paint a solid bar over the map instead.
+     The body doesn't scroll, so absolute and fixed land in the same place. */
+  #map { position: absolute; top: 0; left: 0; width: 100%; height: 100lvh; }
+  /* On iPhone the screen runs on below the large viewport too (behind the home bar): a little
+     more map fills it. -webkit-touch-callout is iOS only. */
+  @supports (-webkit-touch-callout: none) { #map { height: calc(100lvh + 80px); } }
+  /* Safari won't draw the page under the status bar. It fills it with the page's background,
+     so that follows the top of the map (topbar.js samples it into --top-bar-map), or if the map
+     can't be read, the paper in Live's light (live/sky.js, --top-bar) or the theme's paper. */
+  html, body { background: var(--top-bar-map, var(--top-bar, var(--paper))); }
   html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
   html, body { overscroll-behavior: none; }
   button, a, .place { touch-action: manipulation; }
@@ -271,14 +284,14 @@ const opening = (() => {
 
   /* Map controls, right edge. */
   .rail {
-    position: fixed; z-index: 3; right: calc(12px + env(safe-area-inset-right)); top: 50%; transform: translateY(-50%);
+    position: absolute; z-index: 3; right: calc(12px + env(safe-area-inset-right)); top: 50%; transform: translateY(-50%);
     display: grid; gap: 8px;
   }
   .rail hr { border: 0; height: 2px; margin: 0; }
 
   /* Minimap, bottom left. Only the map's part of the pyramid's square shows. */
   .minimap {
-    position: fixed; z-index: 3; left: calc(12px + env(safe-area-inset-left)); bottom: calc(12px + env(safe-area-inset-bottom));
+    position: absolute; z-index: 3; left: calc(12px + env(safe-area-inset-left)); bottom: calc(12px + env(safe-area-inset-bottom));
     width: 220px; overflow: hidden; background: var(--paper); padding: 0;
   }
   .minimap::before { display: none; }
@@ -290,7 +303,7 @@ const opening = (() => {
 
   /* Places, bottom centre. --credit-clear is how far the credit line reaches up from the bottom. */
   .places {
-    position: fixed; z-index: 2; left: 50%; transform: translateX(-50%); bottom: calc(var(--credit-clear, calc(26px + env(safe-area-inset-bottom))) + 6px);
+    position: absolute; z-index: 2; left: 50%; transform: translateX(-50%); bottom: calc(var(--credit-clear, calc(26px + env(safe-area-inset-bottom))) + 6px);
     display: flex; flex-direction: column; align-items: center; gap: 8px; max-width: calc(100vw - 510px);
   }
   .places .btn { height: 26px; font-size: 13px; padding: 0 8px; }
@@ -319,7 +332,7 @@ const opening = (() => {
 
   /* Attribution, bottom right. */
   .credit {
-    position: fixed; z-index: 2; right: calc(8px + env(safe-area-inset-right)); bottom: calc(6px + env(safe-area-inset-bottom));
+    position: absolute; z-index: 2; right: calc(8px + env(safe-area-inset-right)); bottom: calc(6px + env(safe-area-inset-bottom));
     font-size: 11px; color: var(--muted); background: color-mix(in srgb, var(--card) 85%, transparent); padding: 2px 6px; border-radius: 3px; white-space: nowrap;
   }
   .credit a, .credit button { color: inherit; }
@@ -333,7 +346,7 @@ const opening = (() => {
   }
   /* The trail map (site/trails/): its key, bottom right, and the name card a hovered line shows. */
   .trails-legend {
-    position: fixed; z-index: 2; right: calc(12px + env(safe-area-inset-right)); bottom: calc(var(--credit-clear, calc(26px + env(safe-area-inset-bottom))) + 8px);
+    position: absolute; z-index: 2; right: calc(12px + env(safe-area-inset-right)); bottom: calc(var(--credit-clear, calc(26px + env(safe-area-inset-bottom))) + 8px);
     padding: 8px 10px 7px; font: 600 12px/1.2 var(--ui); pointer-events: none; max-width: 200px;
   }
   .trails-legend b { display: block; margin-bottom: 5px; font: 400 15px/1 var(--display); letter-spacing: 0.02em; }
@@ -411,6 +424,9 @@ const opening = (() => {
     .title p { display: none; }
     .bar .label { display: none; }
     .rail { top: auto; bottom: calc(150px + env(safe-area-inset-bottom)); transform: none; }
+    /* The rail is anchored to the bottom here, so on a short screen it climbs into the bar's rows.
+       Keep the bar clear of its column: a 34 px button, its shadow, and a gap. */
+    .bar { right: calc(12px + 34px + 4px + 8px + env(safe-area-inset-right)); }
   }
   /* Phones: no room beside the card, so the bar goes under it, at the card's measured height. */
   @media (max-width: 520px) {
@@ -551,6 +567,7 @@ const opening = (() => {
 <script type="module" src="live/sky.js"></script>
 <script type="module" src="trails/trails.js"></script>
 <script type="module" src="ale-trail/ale-trail.js"></script>
+<script type="module" src="topbar.js"></script>
 <script src="vendor/openseadragon-4.1.0.min.js" integrity="sha512-VKBuvrXdP1AXvfs+m4l3ZNZSI4PFJF0K0hGJJZ4RiNRkvFMO4IwFRHkoTc7xsdZhMgkLn+Ioq4elndAZicBcRQ=="></script>
 <script>
 // The Places strip: short names and centres in map pixels, from places/landmark-frames.json
@@ -871,6 +888,11 @@ Promise.resolve(base === TILES ? LAYOUT : fetch(`${base}/tiles.json`).then((repl
   $("minimap").style.height = `${Math.round((miniWidth * side) / layout.width)}px`;
   mini.style.height = `${Math.round((miniWidth * layout.height) / layout.width)}px`;
 
+  // The part of the map under Safari's address bar (see #map in the styles). OpenSeadragon frames
+  // and constrains the view in the window above it, and still draws tiles under it.
+  function underBars() {
+    return { bottom: Math.max(0, Math.round(document.getElementById("map").getBoundingClientRect().height - innerHeight)) };
+  }
   const viewer = OpenSeadragon({
     id: "map",
     showNavigationControl: false,
@@ -886,6 +908,7 @@ Promise.resolve(base === TILES ? LAYOUT : fetch(`${base}/tiles.json`).then((repl
     navigatorBorderColor: "transparent",
     navigatorDisplayRegionColor: "transparent",
     blendTime: 0.25,
+    viewportMargins: underBars(),
     tileSources: {
       width: side, height: side, tileSize: layout.tile, minLevel: 0, maxLevel: layout.maxZoom,
       getTileUrl: tileUrl,
@@ -893,6 +916,7 @@ Promise.resolve(base === TILES ? LAYOUT : fetch(`${base}/tiles.json`).then((repl
     },
   });
   const tilePlan = window.tinybendTiles.attach(viewer, layout);
+  addEventListener("resize", () => viewer.viewport.setMargins(underBars()));
 
   // Winter lies over summer as a second image, faded in and out with the season. While it is
   // hidden it loads nothing (OpenSeadragon skips a see-through image's tiles), so a summer visit
