@@ -59,7 +59,8 @@ for (const scene of scenes) {
   await page.waitForTimeout(10000); // Tiles, figures and trails load; the opening settles.
   if (cdp && throttle > 1) await cdp.send("Emulation.setCPUThrottlingRate", { rate: throttle });
   for (let r = 0; r < runs; r++) {
-    await page.evaluate(() => { window.__f = []; window.__run = true; const loop = (t) => { window.__f.push(t); if (window.__run) requestAnimationFrame(loop); }; requestAnimationFrame(loop); });
+    // Each run's loop stops itself once a later run starts, so runs never share a frame count.
+    await page.evaluate(() => { const id = (window.__id = (window.__id ?? 0) + 1), f = (window.__f = []); const loop = (t) => { if (window.__id !== id) return; f.push(t); requestAnimationFrame(loop); }; requestAnimationFrame(loop); });
     // Four drags, like a thumb panning around.
     for (const [dx, dy] of [[-250, -300], [250, 300], [-300, 150], [300, -150]]) {
       if (cdp) await cdp.send("Input.synthesizeScrollGesture", { x: 200, y: 450, xDistance: dx, yDistance: dy, speed: 900, gestureSourceType: "touch" });
@@ -70,7 +71,7 @@ for (const scene of scenes) {
       }
     }
     await page.waitForTimeout(300);
-    const f = await page.evaluate(() => { window.__run = false; return window.__f; });
+    const f = await page.evaluate(() => { window.__id++; return window.__f; });
     const gaps = f.slice(1).map((t, i) => t - f[i]).sort((a, b) => a - b), span = f.at(-1) - f[0];
     const row = { scene, engine, throttle, fps: +((gaps.length / span) * 1000).toFixed(1), p50: +gaps[gaps.length >> 1].toFixed(1), p95: +gaps[Math.floor(gaps.length * 0.95)].toFixed(1), worst: +gaps.at(-1).toFixed(1), slow: gaps.filter((g) => g > 20).length, frames: gaps.length };
     results.push(row);
