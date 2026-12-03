@@ -16,6 +16,7 @@ import { makeTraffic, darkness, roadSnapper } from "./traffic.js";
 import { makeBuses, makePlanes, makeGround } from "./transit.js";
 import { state, bendNow } from "./life.js";
 import { sun } from "../live/rules.js";
+import { inked, wipe, fit, park, settle } from "../ink.js";
 import { now } from "../live/sky.js";
 
 const params = new URLSearchParams(location.search);
@@ -71,7 +72,7 @@ async function start({ viewer, layout, settled, SPLIT = -52000 }) { // SPLIT: th
   else if (drawer?.parentNode === viewer.canvas) drawer.after(canvas);
   else viewer.canvas.appendChild(canvas);
   viewer.canvas.appendChild(glow);
-  const ctx = canvas.getContext("2d"), lights = glow.getContext("2d");
+  const ctx = inked(canvas.getContext("2d")), lights = inked(glow.getContext("2d"));
 
   const show = () => { canvas.style.opacity = glow.style.opacity = state.on ? "1" : "0"; };
   addEventListener("tinybend:life", show);
@@ -89,10 +90,16 @@ async function start({ viewer, layout, settled, SPLIT = -52000 }) { // SPLIT: th
     last = t;
     const dpr = window.devicePixelRatio || 1;
     const w = Math.round(viewer.canvas.clientWidth * dpr), h = Math.round(viewer.canvas.clientHeight * dpr);
-    for (const c of [canvas, glow]) if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
-    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, w, h); ctx.imageSmoothingEnabled = false;
-    lights.setTransform(1, 0, 0, 1, 0, 0); lights.clearRect(0, 0, w, h); lights.imageSmoothingEnabled = false;
-    if (!state.on) return;
+    // Off, both layers fade out (1.2 s) and then leave the page.
+    park(ctx, !state.on, 1300);
+    if (!state.on) { park(lights, true, 1300); return; }
+    const live = root.dataset.mode === "live";
+    const dark = live ? darkness(sun(now()).elevation) : 0;
+    lastDark = dark;
+    // The lights' layer (blended as screen over everything) is only on the page after dark.
+    park(lights, dark <= 0);
+    // A blank layer is left alone: wiping it would still send all of it to the screen again.
+    for (const g of dark > 0 ? [ctx, lights] : [ctx]) { fit(g, w, h); wipe(g); g.imageSmoothingEnabled = false; }
 
     const item = viewer.world.getItemAt(0);
     const a = item.imageToViewerElementCoordinates(new OpenSeadragon.Point(0, 0));
@@ -108,10 +115,6 @@ async function start({ viewer, layout, settled, SPLIT = -52000 }) { // SPLIT: th
       unit: (kind) => Math.max(1, Math.round(z * (GRAIN[kind] ?? 2))),
       onScreen(cx, cy, margin = 50) { const sx = this.x(cx), sy = this.y(cy); return sx > -margin && sy > -margin && sx < this.w + margin && sy < this.h + margin; },
     };
-    const live = root.dataset.mode === "live";
-    const dark = live ? darkness(sun(now()).elevation) : 0;
-    lastDark = dark;
-    glow.style.display = dark > 0 ? "" : "none";
     const snowing = live && window.tinybendWeather?.report?.town?.falling === "snow";
     if (traffic) {
       traffic.draw(ctx, lights, view, bendNow(), dt, { dark, snowing });
@@ -119,6 +122,8 @@ async function start({ viewer, layout, settled, SPLIT = -52000 }) { // SPLIT: th
     }
     buses.draw(ctx, lights, view, dark);
     planes.draw(ctx, lights, view, dt, dark);
+    settle(ctx);
+    if (dark > 0) settle(lights);
   }
   requestAnimationFrame(frame);
 }

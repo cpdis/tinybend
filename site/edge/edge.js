@@ -13,7 +13,11 @@
 // plus the one it is fading from. A season or light/dark change crossfades over the same time as
 // the rest of the page (FADE in site/index.html).
 // ?edge=none turns it off (for comparing with the bare tiles).
+import { slider } from "../ink.js";
+
 const off = new URLSearchParams(location.search).get("edge") === "none";
+// How far past each screen edge the chart is drawn, in CSS px, so a pan can slide it.
+const PAD = 96;
 
 const ready = new Promise((resolve) => {
   if (window.tinybend?.viewer) resolve();
@@ -82,7 +86,8 @@ function draws() {
     const el = document.createElement("canvas");
     el.className = "edge";
     el.setAttribute("aria-hidden", "true");
-    el.style.cssText = "position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none";
+    // Overscan: PAD CSS px past each edge, so a pan can slide it (see `slide` below).
+    el.style.cssText = `position:absolute;left:${-PAD}px;top:${-PAD}px;width:calc(100% + ${2 * PAD}px);height:calc(100% + ${2 * PAD}px);pointer-events:none`;
     return el;
   }
   const under = canvas(), over = canvas();
@@ -173,7 +178,7 @@ function draws() {
   }
 
   function draw() {
-    const w = under.clientWidth, h = under.clientHeight, f = frame();
+    const w = under.clientWidth, h = under.clientHeight, f0 = frame(), f = { x: f0.x + PAD, y: f0.y + PAD, s: f0.s };
     const u = image(`under-relief-${now}`), o = image(`over-relief-${now}`);
     // The fade's clock starts once the new look has loaded, so it never fades to the plain fill.
     if (from && u && !t0) t0 = performance.now();
@@ -200,6 +205,7 @@ function draws() {
       if (fo) { go.globalAlpha = a; blit(go, fo, f, w, h); }
     }
     if (from) redraw();
+    slide.drawn();
   }
 
   // The Cascades skyline (look/skyline.py): the Sisters and Broken Top raised off the chart, a
@@ -232,7 +238,8 @@ function draws() {
     }
   }
 
-  let queued = false, shown = true;
+  let queued = false, shown = true, settleTimer = null;
+  const slide = slider(viewer, () => [under, over], PAD);
   function redraw() {
     if (queued) return;
     queued = true;
@@ -241,7 +248,15 @@ function draws() {
   // OpenSeadragon raises update-viewport right after it draws the tiles, inside the same frame.
   // Drawing the chart there (not on the next animation frame) keeps the two in step: a frame's
   // lag shows the tiles' stepped edge past the rim as thin slivers during fast pans.
-  viewer.addHandler("update-viewport", () => { queued = false; draw(); });
+  // While the map pans without zooming, a slide of the layers drawn last time is enough: the
+  // chart only moves with the map. It is drawn again once the map stops, or when the slide runs
+  // past the overscan.
+  viewer.addHandler("update-viewport", () => {
+    queued = false;
+    if (!from && slide.slide()) { clearTimeout(settleTimer); settleTimer = setTimeout(draw, 120); return; }
+    draw();
+  });
+  viewer.addHandler("animation-finish", () => { clearTimeout(settleTimer); draw(); });
   for (const ev of ["resize", "open"]) viewer.addHandler(ev, redraw);
   new MutationObserver(() => {
     const next = look();

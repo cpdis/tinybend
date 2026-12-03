@@ -49,13 +49,17 @@ function read() {
   g.globalCompositeOperation = "source-over"; g.globalAlpha = 1;
   g.fillStyle = getComputedStyle(root).getPropertyValue("--paper");
   g.fillRect(0, 0, W, H);
+  const host = viewer.canvas.getBoundingClientRect();
   for (const c of layers) {
     const s = getComputedStyle(c), alpha = +s.opacity;
     if (!c.width || !c.height || s.display === "none" || s.visibility === "hidden" || alpha === 0) continue;
     g.globalAlpha = alpha;
     g.globalCompositeOperation = s.mixBlendMode === "multiply" || s.mixBlendMode === "screen" ? s.mixBlendMode : "source-over";
-    // The top 2% of the canvas: what sits just under the status bar.
-    const strip = [0, 0, c.width, Math.max(1, Math.round(c.height * 0.02)), 0, 0, W, H];
+    // The top 2% of the screen: what sits just under the status bar. Some layers run past the
+    // screen (the chart's overscan) or are drawn at their own scale, so map the screen onto each.
+    const r = c.getBoundingClientRect(), kx = c.width / r.width, ky = c.height / r.height;
+    if (!r.width || !r.height) continue;
+    const strip = [(host.left - r.left) * kx, (host.top - r.top) * ky, host.width * kx, Math.max(1, host.height * 0.02 * ky), 0, 0, W, H];
     if (s.filter && s.filter !== "none") {
       t.clearRect(0, 0, W, H);
       t.drawImage(c, ...strip);
@@ -73,9 +77,14 @@ function read() {
   if (meta) meta.content = colour;
 }
 
-// After the view moves or tiles arrive, and through the season and theme fades.
-let timer = null;
-const soon = () => { if (!timer) timer = setTimeout(() => { timer = null; sample(); }, 200); };
-viewer.addHandler("update-viewport", soon);
-setInterval(sample, 1000);
+// Once the view stops moving, and every second for tiles arriving and the season and theme fades.
+// Never in the middle of a pan: reading a canvas back makes the browser finish drawing every layer
+// first, which on a phone is a dropped frame or two each time.
+let timer = null, moved = 0;
+viewer.addHandler("update-viewport", () => {
+  moved = performance.now();
+  clearTimeout(timer);
+  timer = setTimeout(sample, 250);
+});
+setInterval(() => { if (performance.now() - moved > 250) sample(); }, 1000);
 sample();

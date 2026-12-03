@@ -11,6 +11,10 @@
 // Off until asked for: the rail's trail button (remembered on this device), or ?trails=on.
 // Hover a line (or tap it on a phone) for its name.
 
+import { inked, wipe, fit, park, settle, slider } from "../ink.js";
+
+// How far past each screen edge the trails are drawn, in CSS px, so a pan can slide them.
+const PAD = 96;
 import { onReport, readReport } from "../live/bachelor.js";
 
 const params = new URLSearchParams(globalThis.location?.search ?? "");
@@ -176,20 +180,22 @@ async function start({ viewer, layout, settled }) {
   // without smoothing, and the labels at the screen's own resolution.
   const host = viewer.drawer.canvas;
   const layers = {};
+  const slide = slider(viewer, () => Object.values(layers).flatMap((L) => [L.lines, L.labels]), PAD);
   for (const season of ["summer", "winter"]) {
     const lines = document.createElement("canvas"), labels = document.createElement("canvas");
     for (const c of [lines, labels]) {
       c.className = `trails trails-${season}`;
       c.setAttribute("aria-hidden", "true");
-      Object.assign(c.style, { position: "absolute", left: "0", top: "0", pointerEvents: "none", opacity: "0", transition: "opacity var(--fade, 4s) linear" });
+      Object.assign(c.style, { position: "absolute", left: `${-PAD}px`, top: `${-PAD}px`, pointerEvents: "none", opacity: "0", transition: "opacity var(--fade, 4s) linear" });
     }
     lines.style.imageRendering = "pixelated";
-    labels.style.width = "100%"; labels.style.height = "100%";
+    // Both run PAD CSS px past each screen edge (overscan), so a pan can slide them.
+    labels.style.width = `calc(100% + ${2 * PAD}px)`; labels.style.height = `calc(100% + ${2 * PAD}px)`;
     // Over the drawing and the chart's rim, under life's figures.
     const before = host.parentNode.querySelector("canvas.life");
     host.parentNode.insertBefore(labels, before);
     host.parentNode.insertBefore(lines, labels);
-    layers[season] = { lines, labels, hit: [], art: 2, until: 0 };
+    layers[season] = { lines, labels, linesCtx: inked(lines.getContext("2d")), labelsCtx: inked(labels.getContext("2d")), hit: [], art: 2, until: 0 };
   }
 
   let season = root.dataset.season === "winter" ? "winter" : "summer", hot = null, queued = false;
@@ -236,36 +242,51 @@ async function start({ viewer, layout, settled }) {
     const zCss = (b.x - a.x) / 1000; // Screen (CSS) pixels per map pixel.
     for (const [name, L] of Object.entries(layers)) {
       const live = showing(name) || now < L.until;
-      if (!live) { if (L.drawn) { L.lines.getContext("2d").clearRect(0, 0, L.lines.width, L.lines.height); L.labels.getContext("2d").clearRect(0, 0, L.labels.width, L.labels.height); L.drawn = false; L.hit = []; } continue; }
+      // A season not on show (its fade over) leaves the page and lets its pixels go.
+      park(L.linesCtx, !live); park(L.labelsCtx, !live);
+      if (!live) { if (L.drawn) { L.drawn = false; L.hit = []; } continue; }
       // One art pixel is 2 screen pixels (a whole number of device pixels), like the UI's icons.
-      const unit = Math.max(1, Math.round(2 * dpr)), art = unit / dpr;
-      const W = Math.ceil((w * dpr) / unit), H = Math.ceil((h * dpr) / unit);
-      if (L.lines.width !== W || L.lines.height !== H) { L.lines.width = W; L.lines.height = H; Object.assign(L.lines.style, { width: `${W * art}px`, height: `${H * art}px` }); L.img = null; }
-      const ctx = L.lines.getContext("2d");
+      // The overscan is a whole number of art pixels; the layer's left and top sit that far out.
+      const unit = Math.max(1, Math.round(2 * dpr)), art = unit / dpr, padA = Math.ceil(PAD / art);
+      const W = Math.ceil((w * dpr) / unit) + 2 * padA, H = Math.ceil((h * dpr) / unit) + 2 * padA;
+      const ctx = L.linesCtx;
+      if (fit(ctx, W, H)) { Object.assign(L.lines.style, { width: `${W * art}px`, height: `${H * art}px`, left: `${-padA * art}px`, top: `${-padA * art}px` }); L.img = null; }
       L.img ??= ctx.createImageData(W, H);
       const buf = new Uint32Array(L.img.data.buffer);
       buf.fill(0);
-      const k = zCss / art, ox = a.x / art - layout.x * k, oy = a.y / art - layout.y * k;
+      const k = zCss / art, ox = a.x / art - layout.x * k + padA, oy = a.y / art - layout.y * k + padA;
       const toArt = (x, y) => [ox + x * k, oy + y * k];
       // Zoomed right out the lines would be a scribble over the drawing: they come in from about
       // a fiftieth of full size, hairlines first, then two pixels wide once there is room.
       const fine = zCss > 0.05;
       L.hit = zCss < 0.018 ? [] : rasterize(buf, W, H, featuresFor(name), name, toArt, fine, hot, zCss < 0.035, (f) => statusNow(f, name));
-      L.toArt = toArt; L.art = art;
+      L.toArt = toArt; L.art = art; L.padA = padA;
       ctx.putImageData(L.img, 0, 0);
       labelsFor(L, name, zCss, dpr, w, h);
+      settle(L.labelsCtx, 2); // Drawn only when the map moves, so two blank draws is enough.
       L.drawn = true;
     }
+    slide.drawn();
   }
+
+  // Each name's width, measured once (again once the web font arrives): measuring every label
+  // every frame of a pan adds up on a phone.
+  const widths = new Map();
+  document.fonts?.addEventListener?.("loadingdone", () => widths.clear());
+  const textWidth = (ctx, text) => {
+    let w = widths.get(text);
+    if (w === undefined) widths.set(text, (w = Math.ceil(ctx.measureText(text).width)));
+    return w;
+  };
 
   // Names, once a run is long enough on screen to carry one, longest first, none overlapping.
   function labelsFor(L, name, zCss, dpr, w, h) {
-    const c = L.labels;
-    if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
-    const ctx = c.getContext("2d");
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.clearRect(0, 0, c.width, c.height);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const ctx = L.labelsCtx;
+    fit(ctx, Math.round((w + 2 * PAD) * dpr), Math.round((h + 2 * PAD) * dpr));
+    wipe(ctx); // Only if a label is on it: most of a pan through town has none.
+    // Labels are placed on the screen only (none in the overscan); P moves screen into canvas space.
+    const P = PAD;
+    ctx.setTransform(dpr, 0, 0, dpr, P * dpr, P * dpr);
     const css = getComputedStyle(root);
     const card = css.getPropertyValue("--card").trim(), ink = css.getPropertyValue("--ink").trim(), edge = css.getPropertyValue("--edge").trim();
     ctx.font = `700 12px Cartridge, system-ui, sans-serif`;
@@ -277,12 +298,12 @@ async function start({ viewer, layout, settled }) {
     const list = featuresFor(name).filter((f) => f.name && f.length * zCss > (room[f.k] ?? 220)).sort((p, q) => (rank[p.k] ?? 3) - (rank[q.k] ?? 3) || q.length - p.length);
     const seen = new Set();
     for (const f of list) {
-      const [ax, ay] = L.toArt(f.mid[0], f.mid[1]), x = ax * L.art, y = ay * L.art;
+      const [ax, ay] = L.toArt(f.mid[0], f.mid[1]), x = (ax - L.padA) * L.art, y = (ay - L.padA) * L.art;
       if (x < 0 || y < 0 || x > w || y > h) continue;
       const key = `${f.name}|${Math.round(x / 200)}|${Math.round(y / 200)}`;
       if (seen.has(key)) continue;
       const u = 2, signW = f.l && f.k !== "lift" && name === "winter" ? (f.l === "double" ? 10 : 5) * u + 5 : 0;
-      const tw = Math.ceil(ctx.measureText(f.name).width) + signW + 12, th = 20;
+      const tw = textWidth(ctx, f.name) + signW + 12, th = 20;
       const box = [Math.round(x - tw / 2), Math.round(y - th - 6), tw, th];
       if (box[0] < 4 || box[0] + tw > w - 4 || box[1] < 4) continue;
       if (taken.some((t) => box[0] < t[0] + t[2] + 4 && t[0] < box[0] + tw + 4 && box[1] < t[1] + t[3] + 4 && t[1] < box[1] + th + 4)) continue;
@@ -303,7 +324,16 @@ async function start({ viewer, layout, settled }) {
     requestAnimationFrame(() => { queued = false; draw(); });
   }
   // Drawn right after OpenSeadragon draws the tiles, in the same frame, so the lines never lag a pan.
-  viewer.addHandler("update-viewport", () => { if (state.on || layers.summer.drawn || layers.winter.drawn) { queued = false; draw(); } });
+  // While the map pans without zooming, the layers drawn last time are only slid (ink.js
+  // slider); they are drawn again once the map stops, or when the slide runs past the overscan.
+  let settleTimer = null;
+  viewer.addHandler("update-viewport", () => {
+    if (!(state.on || layers.summer.drawn || layers.winter.drawn)) return;
+    queued = false;
+    if (slide.slide()) { clearTimeout(settleTimer); settleTimer = setTimeout(draw, 120); return; }
+    draw();
+  });
+  viewer.addHandler("animation-finish", () => { if (layers.summer.drawn || layers.winter.drawn) { clearTimeout(settleTimer); draw(); } });
   for (const ev of ["resize", "open"]) viewer.addHandler(ev, redraw);
 
   function sync(fading) {
@@ -354,7 +384,7 @@ async function start({ viewer, layout, settled }) {
     const r = viewer.canvas.getBoundingClientRect();
     let f = null, fSeason = season;
     for (const name of shown) {
-      const L = layers[name], hit = nearest(L.hit, (clientX - r.left) / L.art, (clientY - r.top) / L.art, 5);
+      const L = layers[name], [sx, sy] = slide.offset(), hit = nearest(L.hit, (clientX - r.left - sx) / L.art + L.padA, (clientY - r.top - sy) / L.art + L.padA, 5);
       if (hit) { f = hit; fSeason = name; }
     }
     if (f !== hot) { hot = f; redraw(); }
