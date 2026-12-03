@@ -257,6 +257,10 @@ const opening = (() => {
   .search li { padding: 7px 10px; cursor: pointer; display: flex; justify-content: space-between; gap: 8px; }
   .search li[aria-selected="true"] { background: var(--hover); }
   .search li small { color: var(--muted); flex: none; }
+  .search li span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .search li.none { color: var(--muted); cursor: default; }
+  .pin { width: 20px; height: 28px; pointer-events: none; }
+  .pin svg { display: block; width: 100%; height: 100%; shape-rendering: crispEdges; }
 
   /* The season switch. */
   .weather-line { font: 600 11px/1.3 var(--ui); color: var(--muted); margin-top: 2px; }
@@ -429,7 +433,7 @@ const opening = (() => {
 <div class="bar">
   <div class="search" role="combobox" aria-haspopup="listbox" aria-owns="results" aria-expanded="false">
     <svg viewBox="0 0 14 14" aria-hidden="true"><path fill="currentColor" d="M4 0h4v2h-4zM2 2h2v2h-2zM8 2h2v2h-2zM0 4h2v4h-2zM10 4h2v4h-2zM2 8h2v2h-2zM8 8h2v2h-2zM4 10h4v2h-4zM10 10h2v2h-2zM12 12h2v2h-2z"/></svg>
-    <input id="query" type="search" placeholder="Search a place" autocomplete="off" aria-controls="results" aria-label="Find a place">
+    <input id="query" type="search" placeholder="Search a place or address" autocomplete="off" aria-controls="results" aria-label="Find a place">
     <ul id="results" class="card" role="listbox"></ul>
   </div>
   <div class="seg card" role="group" aria-label="Season">
@@ -523,7 +527,7 @@ const opening = (() => {
   <p>Bend, Oregon, and Mt. Bachelor, drawn as one big pixel-art picture. A small image model, trained on Bend, redrew renders of the town's 3D model one block at a time.</p>
   <p>The switch at the top changes the season. Winter is the summer map painted over by a second small model: the morning after a big storm, with the river running open and the main roads ploughed. Live, the default, shows town and Bachelor each as they are today: snowy where there is snow on the ground, and with snow or rain falling where it is falling.</p>
   <p>Made by <a href="https://x.com/cpdis" target="_blank" rel="noopener">@cpdis</a>.</p>
-  <p><small>3D model: Google. Map data © OpenStreetMap contributors. Relief: Copernicus DEM GLO-30, © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018, provided under COPERNICUS by the European Union and ESA. Type: Parkly and Cartridge by SimpleBits. Life on the map: routes from OpenStreetMap (ODbL), heights from USGS 3DEP; the people are made up, placed where people go. Live weather: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0) and NOAA's aviationweather.gov. Trail map: runs, lifts and trails from OpenStreetMap (ODbL) on USGS 3DEP heights; not for navigation. Lifts and runs open today: Mt. Bachelor's lift and trail report.</small></p>
+  <p><small>3D model: Google. Map data © OpenStreetMap contributors. Search: places and addresses from Overture Maps (CDLA Permissive 2.0, with OpenStreetMap, Foursquare, AllThePlaces and the State of Oregon's address points). Relief: Copernicus DEM GLO-30, © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018, provided under COPERNICUS by the European Union and ESA. Type: Parkly and Cartridge by SimpleBits. Life on the map: routes from OpenStreetMap (ODbL), heights from USGS 3DEP; the people are made up, placed where people go. Live weather: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0) and NOAA's aviationweather.gov. Trail map: runs, lifts and trails from OpenStreetMap (ODbL) on USGS 3DEP heights; not for navigation. Lifts and runs open today: Mt. Bachelor's lift and trail report.</small></p>
   <form method="dialog"><button class="btn" type="submit">Close</button></form>
 </dialog>
 
@@ -983,29 +987,114 @@ Promise.resolve(base === TILES ? LAYOUT : fetch(`${base}/tiles.json`).then((repl
   strip.addEventListener("scroll", edges, { passive: true });
   new ResizeObserver(edges).observe(strip);
 
-  // Search: the Places strip's names for now. The full gazetteer (look/site-places.js) comes
-  // with the site phase's labels.
+  // Search: the Places strip, then every named place and address in OpenStreetMap inside the
+  // two boxes (look/site-places.js builds site/search/). Static files, loaded on first use:
+  // nothing is looked up from the browser, so search costs nothing.
   const input = $("query"), list = $("results"), box = input.closest(".search");
-  let picked = -1, found = [];
+  let picked = -1, found = [], index = null, loading = null, streets = null, loadingStreets = null;
+  const get = (file, empty) => fetch(`search/${file}.json`).then((r) => (r.ok ? r.json() : empty)).catch(() => empty);
+  const loadIndex = () => (loading ??= get("places", []).then((places) => {
+    const entry = (name, kind, x, y, span, rank) => ({ name, kind, x, y, span, rank, words: words(name) });
+    index = [...PLACES.map((p) => entry(p.name, "On the map", p.x, p.y, p.span ?? 2500, 0)),
+      ...HIDDEN.map((p) => entry(p.name, "On the map", p.x, p.y, p.span ?? 2500, 0)),
+      ...places.map(([name, kind, x, y, span]) => entry(name, kind, x, y, Math.max(span, 1200), RANK[kind] ?? 3))];
+    if (input.value.trim()) search();
+  }));
+  // Addresses (about 350 KB) only once a query starts with a house number.
+  const loadStreets = () => (loadingStreets ??= get("addresses", {}).then((addresses) => {
+    streets = Object.entries(addresses).map(([street, homes]) => ({ street, homes, words: words(street) }));
+    if (input.value.trim()) search();
+  }));
+  // Lower ranks first: the strip, then the places people mostly look for, then businesses.
+  const RANK = { Town: 1, Neighbourhood: 1, Park: 1, Peak: 1, Volcano: 1, Mountain: 1, River: 1, Lake: 1, Reservoir: 1, "Ski run": 1, "Nordic trail": 1, Lift: 1, Trail: 1, "Bike path": 1, Street: 2, District: 4, Place: 3 };
+  // Bend's street names: "NW Wall St" is typed "wall street", "northwest wall" or "nw wall st".
+  const SAME = { northwest: "nw", northeast: "ne", southwest: "sw", southeast: "se", street: "st", avenue: "ave", av: "ave", road: "rd", drive: "dr", lane: "ln", court: "ct", place: "pl", boulevard: "blvd", circle: "cir", parkway: "pkwy", highway: "hwy", terrace: "ter", trail: "trl", mount: "mt", saint: "st", and: "&" };
+  const SKIP = new Set(["the", "of"]);
+  function words(text) {
+    return text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/['’.]/g, "").split(/[^a-z0-9&]+/)
+      .filter((w) => w && !SKIP.has(w)).map((w) => SAME[w] ?? w);
+  }
+  // Every word typed must start a different word of the name; the last may be half typed.
+  function matches(name, query) {
+    const left = [...name];
+    for (const [i, q] of query.entries()) {
+      const at = left.findIndex((w) => (i === query.length - 1 ? w.startsWith(q) : w === q || (w.startsWith(q) && q.length > 2)));
+      if (at < 0) return false;
+      left.splice(at, 1);
+    }
+    return true;
+  }
+  // A name the query covers whole ("wall st" for NW Wall St) beats one it only starts.
+  const DIRECTION = new Set(["nw", "ne", "sw", "se", "n", "s", "e", "w"]);
+  const score = (e, q, raw) => e.rank * 10 + (e.name.toLowerCase() === raw ? -40 : 0)
+    + (e.words.filter((w) => !DIRECTION.has(w)).length <= q.filter((w) => !DIRECTION.has(w)).length ? -25 : 0)
+    + (e.name.toLowerCase().startsWith(raw) ? -8 : e.words[0]?.startsWith(q[0]) ? -4 : 0) + e.words.length * 0.5;
+  function findAddress(number, query) {
+    const n = parseInt(number, 10), out = [];
+    for (const s of streets) {
+      if (!matches(s.words, query)) continue;
+      const exact = s.homes.find(([h]) => String(h).toLowerCase() === number);
+      if (exact) { out.push({ name: `${exact[0]} ${s.street}`, kind: "Address", x: exact[1], y: exact[2], span: 700, pin: true, rank: 0 }); continue; }
+      // Not mapped: between the nearest numbers either side on the same street, if close.
+      const nums = s.homes.filter(([h]) => typeof h === "number");
+      const below = nums.filter(([h]) => h < n).at(-1), above = nums.find(([h]) => h > n);
+      if (below && above && above[0] - below[0] <= 200) {
+        const f = (n - below[0]) / (above[0] - below[0]);
+        out.push({ name: `${n} ${s.street}`, kind: "About here", x: below[1] + (above[1] - below[1]) * f, y: below[2] + (above[2] - below[2]) * f, span: 900, pin: true, rank: 1 });
+      }
+    }
+    return out.sort((a, b) => a.rank - b.rank);
+  }
+  function search() {
+    const raw = input.value.trim().toLowerCase(), q = words(raw);
+    if (!q.length) found = [];
+    else {
+      // What other layers add (the Ale Trail's breweries) comes first, as they open a card.
+      const extra = (window.tinybendSearch ?? []).map((p) => ({ kind: "Ale Trail", ...p, rank: -1, words: words(p.name) }));
+      const pool = [...extra, ...(index ?? [...PLACES, ...HIDDEN].map((p) => ({ ...p, kind: "On the map", rank: 0, words: words(p.name) })))];
+      const address = raw.match(/^(\d+[a-z]?)\s+(.+)$/);
+      if (/^\d/.test(raw)) loadStreets();
+      const homes = address && streets ? findAddress(address[1], words(address[2])) : [];
+      const named = pool.filter((e) => matches(e.words, q)).sort((a, b) => score(a, q, raw) - score(b, q, raw) || a.name.localeCompare(b.name));
+      // Each name once, as its best-ranked entry.
+      const seen = new Set();
+      found = [...homes, ...named].filter((e) => !seen.has(e.name.toLowerCase()) && seen.add(e.name.toLowerCase())).slice(0, 8);
+    }
+    picked = found.length ? 0 : -1;
+    render();
+  }
   const render = () => {
     list.replaceChildren(...found.map((p, i) => {
       const li = document.createElement("li");
       li.role = "option";
-      li.textContent = p.name;
+      const name = document.createElement("span"), kind = document.createElement("small");
+      name.textContent = p.name;
+      kind.textContent = p.kind ?? "";
+      li.append(name, kind);
       li.setAttribute("aria-selected", String(i === picked));
       li.addEventListener("pointerdown", (e) => { e.preventDefault(); choose(p); });
       return li;
     }));
+    if (document.activeElement === input && input.value.trim() && !found.length && index && (!/^\d/.test(input.value.trim()) || streets)) {
+      const li = document.createElement("li");
+      li.className = "none";
+      li.textContent = "Nothing by that name on the map";
+      list.append(li);
+    }
     box.setAttribute("aria-expanded", String(found.length > 0));
   };
-  const choose = (p) => { found = []; render(); input.value = p.name; input.blur(); goTo(p); p.onPick?.(); };
-  input.addEventListener("input", () => {
-    const q = input.value.trim().toLowerCase();
-    // Places, then what other layers add (the Ale Trail's breweries), then a few not on the strip.
-    found = q ? [...PLACES, ...(window.tinybendSearch ?? []), ...HIDDEN].filter((p) => p.name.toLowerCase().includes(q)).slice(0, 8) : [];
-    picked = found.length ? 0 : -1;
-    render();
-  });
+  // A pin marks an address, since a house is a few pixels across.
+  const pin = document.createElement("div");
+  pin.className = "pin";
+  pin.innerHTML = `<svg viewBox="0 0 10 14" aria-hidden="true"><path fill="var(--ink)" d="M3 0h4v1h1v1h1v1h1v4h-1v2h-1v2h-1v2h-1v1h-2v-1h-1v-2h-1v-2h-1v-2h-1v-4h1v-1h1v-1h1z"/><path fill="var(--spark)" d="M3 1h4v1h1v1h1v4h-1v2h-1v2h-1v2h-2v-2h-1v-2h-1v-2h-1v-4h1v-1h1z"/><path fill="var(--ink)" d="M4 4h2v2h-2z"/></svg>`;
+  const clearPin = () => { if (viewer.getOverlayById(pin)) viewer.removeOverlay(pin); };
+  const choose = (p) => {
+    found = []; render(); input.value = p.name; input.blur(); goTo(p); p.onPick?.();
+    clearPin();
+    if (p.pin) viewer.addOverlay({ element: pin, location: toViewport(p.x, p.y), placement: OpenSeadragon.Placement.BOTTOM, checkResize: false });
+  };
+  input.addEventListener("focus", loadIndex, { once: true });
+  input.addEventListener("input", () => { loadIndex(); search(); if (!input.value) clearPin(); });
   input.addEventListener("keydown", (e) => {
     if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); picked = (picked + (e.key === "ArrowDown" ? 1 : found.length - 1)) % Math.max(1, found.length); render(); }
     else if (e.key === "Enter" && found[picked]) choose(found[picked]);
