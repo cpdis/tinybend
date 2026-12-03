@@ -20,12 +20,33 @@ const W = 24, H = 2;
 const out = document.createElement("canvas");
 out.width = W; out.height = H;
 const g = out.getContext("2d", { willReadFrequently: true });
+// Safari's 2D canvas ignores ctx.filter, so a filtered layer is drawn here and filtered by hand.
+const tmp = document.createElement("canvas");
+tmp.width = W; tmp.height = H;
+const t = tmp.getContext("2d", { willReadFrequently: true });
+
+/** brightness() and saturate() from a CSS filter list (the dark mode dim), applied to pixels. */
+function filterPixels(css) {
+  const amount = (name) => { const m = css.match(new RegExp(`${name}\\(([\\d.]+)(%?)\\)`)); return m ? +m[1] / (m[2] ? 100 : 1) : 1; };
+  const b = amount("brightness"), s = amount("saturate");
+  if (b === 1 && s === 1) return;
+  const img = t.getImageData(0, 0, W, H), d = img.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const r = d[i] * b, gg = d[i + 1] * b, bl = d[i + 2] * b, y = 0.2126 * r + 0.7152 * gg + 0.0722 * bl;
+    d[i] = y + (r - y) * s; d[i + 1] = y + (gg - y) * s; d[i + 2] = y + (bl - y) * s;
+  }
+  t.putImageData(img, 0, 0);
+}
 let last = "", broken = false;
 
 function sample() {
   if (broken || document.hidden) return;
+  try { read(); } catch { broken = true; root.style.removeProperty("--top-bar-map"); }
+}
+
+function read() {
   const layers = [...viewer.drawer.canvas.parentNode.children].filter((c) => c.tagName === "CANVAS" && !c.classList.contains("trails"));
-  g.globalCompositeOperation = "source-over"; g.globalAlpha = 1; g.filter = "none";
+  g.globalCompositeOperation = "source-over"; g.globalAlpha = 1;
   g.fillStyle = getComputedStyle(root).getPropertyValue("--paper");
   g.fillRect(0, 0, W, H);
   for (const c of layers) {
@@ -33,12 +54,16 @@ function sample() {
     if (!c.width || !c.height || s.display === "none" || s.visibility === "hidden" || alpha === 0) continue;
     g.globalAlpha = alpha;
     g.globalCompositeOperation = s.mixBlendMode === "multiply" || s.mixBlendMode === "screen" ? s.mixBlendMode : "source-over";
-    g.filter = s.filter && s.filter !== "none" ? s.filter : "none";
     // The top 2% of the canvas: what sits just under the status bar.
-    g.drawImage(c, 0, 0, c.width, Math.max(1, Math.round(c.height * 0.02)), 0, 0, W, H);
+    const strip = [0, 0, c.width, Math.max(1, Math.round(c.height * 0.02)), 0, 0, W, H];
+    if (s.filter && s.filter !== "none") {
+      t.clearRect(0, 0, W, H);
+      t.drawImage(c, ...strip);
+      filterPixels(s.filter);
+      g.drawImage(tmp, 0, 0);
+    } else g.drawImage(c, ...strip);
   }
-  let d;
-  try { d = g.getImageData(0, 0, W, H).data; } catch { broken = true; root.style.removeProperty("--top-bar-map"); return; }
+  const d = g.getImageData(0, 0, W, H).data; // Throws if a canvas is unreadable (tiles without CORS).
   const sum = [0, 0, 0];
   for (let i = 0; i < d.length; i += 4) for (let k = 0; k < 3; k++) sum[k] += d[i + k];
   const n = d.length / 4, colour = `rgb(${sum.map((v) => Math.round(v / n)).join(", ")})`;
