@@ -214,8 +214,8 @@ const opening = (() => {
   /* Night dims the drawing a little. It stays the same drawing in either mode. */
   /* Dark mode dims the drawing only. The chart around it (edge/edge.js) has its own night colours,
      and Live's sky (live/sky.js) has its own night. */
-  #map .openseadragon-canvas > canvas:not(.edge, .trails, .sky) { transition: filter var(--fade, 4000ms); }
-  :root[data-theme="dark"] #map .openseadragon-canvas > canvas:not(.edge, .trails, .sky) { filter: brightness(0.78) saturate(0.9); }
+  #map .openseadragon-canvas > canvas:not(.edge, .trails, .sky, .lights) { transition: filter var(--fade, 4000ms); }
+  :root[data-theme="dark"] #map .openseadragon-canvas > canvas:not(.edge, .trails, .sky, .lights) { filter: brightness(0.78) saturate(0.9); }
 
   /* The chunky card every control sits on. In winter, pixel snow piles up on its top edge. */
   .card, .btn {
@@ -563,6 +563,7 @@ const opening = (() => {
 <!-- OpenSeadragon 4.1.0 (BSD, vendor/openseadragon-LICENSE.txt). The hash is the published file's. -->
 <script type="module" src="edge/edge.js"></script>
 <script type="module" src="life/life.js"></script>
+<script type="module" src="life/streets.js"></script>
 <script type="module" src="weather.js"></script>
 <script type="module" src="live/sky.js"></script>
 <script type="module" src="trails/trails.js"></script>

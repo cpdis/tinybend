@@ -434,3 +434,20 @@ Each entry covers the date, the plan step, what was tried, what failed and why, 
 - **Images.** `writeup/images/search/address-search.webp`: typing an address, then the pin downtown.
 
 **In plain words.** The search box now knows every named place and street address on the map. Instead of paying a service to look things up, we downloaded the list once from a free open map dataset and ship it with the site, so searching costs nothing however many people use it.
+
+## 2026-12-03: cars, street lamps, buses and planes
+
+- **Step.** Site phase, life layers (PLAN.md, "Life layers"). Colin asked for streetlights, cars, buses ("only add if there's a public API") and planes.
+- **Terms.**
+  - **GTFS-Realtime.** The standard way a transit agency publishes where its buses are right now. Each bus reports its position, heading and route every few seconds.
+  - **ADS-B.** The radio signal most aircraft broadcast with their position, height and speed. Volunteers' receivers pick it up, and sites like adsb.lol share it for free.
+  - **Edge cache.** A copy of an answer kept on the hosting company's servers near the visitor. Our two small functions ask the bus and plane feeds at most once every 10 s and 5 s, however many people are watching, so the feeds aren't hammered and nothing costs us money.
+- **Roads.** OpenStreetMap's drivable roads in both boxes, fetched through the Mac's browser (the cloud can't reach the OSM query service). `life/bake-roads.js` joins the many short pieces of each street into one line, so a car drives the whole street instead of vanishing at every block. It adds a point every 25 m, stands each point on the USGS bare-earth height and projects it through the map's camera, the same way the people are placed. 2,664 lines, 1,073 km, 210 KB to download.
+- **Cars.** Tiny Perth's little 3D cars, which are drawn as blocks of colour from 64 angles, adapted to drive on the right. There are more on main roads, a few on side streets, and the number follows the hour of day. Bend gets more pickups and SUVs, and in winter cars go slower and an orange snowplough with a flashing light now and then works an arterial.
+- **Street lamps.** A lamp every 45 to 160 m along the right-hand kerb, depending on zoom, plus the 152 lamps mapped in OSM. They are drawn on a separate layer that *adds* light. It only shows in Live mode, and only once the real sun over Bend is setting: lamps come on 2° above the horizon and are full 8° below it. Cars turn on headlights and tail lights at the same time.
+- **Buses.** Cascades East Transit, Bend's bus service, publishes GTFS-Realtime through its vendor, Passio. It needs no key, and its site says the feed is allowed for public apps, so the map shows the real buses, not a timetable guess. Each bus is drawn with its route's colour band, from CET's published route list.
+- **Planes.** adsb.lol covers 40 nautical miles round a point between Bend's airport and Redmond's. Each plane is drawn by type (a Cessna, a SkyWest regional jet), at its real height, with a shadow on the ground and red, green and white lights at night. If the feed is down, two practice flights land at Bend and Redmond instead.
+- **Cost.** $0. No accounts, no keys.
+- **Images.** In `writeup/images/streets/`: `night-before-after.webp` (Live at 9:30 PM, without and with lamps and cars), `night-wide.webp` (the same night, zoomed out), `day-summer-winter.webp` (the same street in both seasons) and `wide-with-plane.webp` (a small plane and its shadow over town). The buses and planes in these shots are test positions, since the cloud can't reach the feeds.
+
+**In plain words.** Cars now drive Bend's real streets in both seasons, with ploughs out in winter. At night in Live mode the street lamps and headlights come on as the real sun sets. The buses and planes you see are where the real ones are, read from free public feeds.
