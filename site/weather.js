@@ -94,7 +94,8 @@ function start({ viewer, layout }) {
     if (fit(ctx, w, h)) Object.assign(canvas.style, { width: `${w * art}px`, height: `${h * art}px` });
     wipe(ctx);
     // The gap's screen x, in art pixels: Bachelor is to its left, town to its right.
-    const split = Math.round((viewer.viewport.imageToViewerElementCoordinates(new OpenSeadragon.Point(window.tinybend.SPLIT - layout.x, 0)).x * dpr) / u);
+    // (The first image's own transform: the viewport's warns on every call once winter lies over it.)
+    const split = Math.round((viewer.world.getItemAt(0).imageToViewerElementCoordinates(new OpenSeadragon.Point(window.tinybend.SPLIT - layout.x, 0)).x * dpr) / u);
     const t = calm.matches ? 0 : (now - t0) / 1000;
     for (const [name, box] of [["bachelor", report.bachelor], ["town", report.town]]) {
       if (!box?.falling) continue;

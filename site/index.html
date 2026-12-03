@@ -940,14 +940,15 @@ Promise.resolve(base === TILES ? LAYOUT : fetch(`${base}/tiles.json`).then((repl
   // edge projects to about -72,600; town's west edge to about -32,700; tests/test_weather.mjs).
   const SPLIT = -52000;
   const clipRect = (box) => box === "bachelor" ? new OpenSeadragon.Rect(0, 0, SPLIT - layout.x, side) : box === "town" ? new OpenSeadragon.Rect(SPLIT - layout.x, 0, side, side) : null;
-  // Once winter has faded all the way in, summer is not drawn where winter covers it: drawing
-  // both is every tile twice, every frame of a pan. It keeps loading (preload) for the fade back.
+  // Once winter has faded all the way in over the whole map, summer is not drawn under it:
+  // drawing both is every tile twice, every frame of a pan. It keeps loading (preload), so the
+  // fade back has it. (Not in Live with one box each: a clip would also stop summer loading.)
   function summerUnder(covered) {
     const summer = viewer.world.getItemAt(0);
     if (!summer || summer === winter) return;
-    summer.setClip(covered && clipTo ? clipRect(clipTo === "bachelor" ? "town" : "bachelor") : null);
-    summer.setPreload(covered && !clipTo);
-    summer.setOpacity(covered && !clipTo ? 0 : 1);
+    const hide = covered && !clipTo;
+    summer.setPreload(hide);
+    summer.setOpacity(hide ? 0 : 1);
   }
   function showSeason(season, clip = null) {
     if (!winterBase) return;
