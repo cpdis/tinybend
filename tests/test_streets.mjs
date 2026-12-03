@@ -145,4 +145,18 @@ const html = read("site/index.html");
 assert.match(html, /<script type="module" src="life\/streets\.js"><\/script>/);
 assert.match(html, /canvas:not\([^)]*\.lights\)/, "dark mode leaves the lights alone");
 
+// The Bend North Corridor as the render saw it: today's roads there are swapped for June 2024's,
+// and the Parkway the map shows (the old curve onto 3rd Street) is among them.
+{
+  const { asRendered } = await import("../life/bake-roads.js");
+  const era = JSON.parse(read("life/osm-as-rendered.json"));
+  const raw = { ways: [[era.drop[0], "residential", "", "", "", "", "Today", "", [0, 0]], [1, "residential", "", "", "", "", "Elsewhere", "", [0, 0]]], nodes: [[9, 4409000, -12130000, "traffic_signals", ""], [8, 4405800, -12131500, "traffic_signals", ""]] };
+  const out = asRendered(raw, era);
+  assert.ok(!out.ways.some((w) => w[6] === "Today"), "a way edited since the cut is dropped");
+  assert.ok(out.ways.some((w) => w[6] === "Elsewhere"), "ways outside the list stay");
+  assert.ok(out.ways.some((w) => w[0] === 765164519 && w[6] === "Bend Parkway"), "the old Parkway curve is back");
+  assert.ok(!out.nodes.some((n) => n[0] === 9) && out.nodes.some((n) => n[0] === 8), "only nodes in the box are swapped");
+  assert.ok(out.ways.every((w) => w.length === 9));
+}
+
 console.log("streets: ok");

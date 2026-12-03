@@ -204,6 +204,27 @@ export function deltas(flat, stride = 3) {
 }
 
 /**
+ * OSM as the render saw it. Google's 3D tiles over the Bend North Corridor were captured before
+ * the new US 97 opened in July 2024, so today's OSM puts the Parkway on what the map shows as a
+ * dirt strip and has no road where the map still shows the old one. life/osm-as-rendered.json
+ * holds that box as OSM had it on 2024-06-01 (from the ways' and nodes' histories): `drop` is
+ * every way there edited or deleted since, `ways` and `nodes` their earlier versions, in
+ * roads-raw.json's own format. Swapped in here, the cars drive the roads the map shows.
+ */
+export const AS_RENDERED = fileURLToPath(new URL("./osm-as-rendered.json", import.meta.url));
+export function asRendered(raw, era = JSON.parse(readFileSync(AS_RENDERED, "utf8"))) {
+  const drop = new Set(era.drop);
+  const [s, w, n, e] = era.box;
+  const inBox = ([, la, lo]) => la / 1e5 >= s && la / 1e5 <= n && lo / 1e5 >= w && lo / 1e5 <= e;
+  return {
+    ...raw,
+    ways: [...raw.ways.filter((way) => !drop.has(way[0])), ...era.ways.map((way) => way.slice(0, 9))],
+    nodes: [...(raw.nodes ?? []).filter((node) => !inBox(node)), ...era.nodes],
+    asRendered: era.cut,
+  };
+}
+
+/**
  * The baked roads. `cover`, when given, is life/cover-depth.py's reply: { hits: [string per
  * road] } for the samples this same bake writes (same raw file, same order).
  */
@@ -259,7 +280,7 @@ export async function bakeRoads(raw, { cover = null } = {}) {
   }
   return {
     out: {
-      note: `Baked by life/bake-roads.js from OpenStreetMap (ODbL, ${raw.stamp ?? "?"}); heights from USGS 3DEP, bridges on straight decks between their ends. c: class (see classes), o: one-way, l: lanes each way, p: delta-coded camera px x, y and metres along. b: bridge runs, u: tunnel runs, h: hidden runs (the render's depth pass saw something over the road), each as metres from, to. lamps: OSM street lamps, camera px x, y.`,
+      note: `Baked by life/bake-roads.js from OpenStreetMap (ODbL, ${raw.stamp ?? "?"}${raw.asRendered ? `; the Bend North Corridor as of ${raw.asRendered}, as the render saw it` : ""}); heights from USGS 3DEP, bridges on straight decks between their ends. c: class (see classes), o: one-way, l: lanes each way, p: delta-coded camera px x, y and metres along. b: bridge runs, u: tunnel runs, h: hidden runs (the render's depth pass saw something over the road), each as metres from, to. lamps: OSM street lamps, camera px x, y.`,
       classes: CLASSES,
       roads: order.map((i) => roads[i].out),
       lamps,
@@ -275,7 +296,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const output = arg("--out", fileURLToPath(new URL("../site/life/roads.json", import.meta.url)));
   const coverFile = arg("--cover", null), samplesFile = arg("--samples", null);
   const cover = coverFile ? JSON.parse(readFileSync(coverFile, "utf8")) : null;
-  const { out, samples, km, missing, bridgeKm, hiddenKm } = await bakeRoads(JSON.parse(readFileSync(input, "utf8")), { cover });
+  const { out, samples, km, missing, bridgeKm, hiddenKm } = await bakeRoads(asRendered(JSON.parse(readFileSync(input, "utf8"))), { cover });
   const text = JSON.stringify(out);
   writeFileSync(output, `${text}\n`);
   if (samplesFile) writeFileSync(samplesFile, JSON.stringify(samples));

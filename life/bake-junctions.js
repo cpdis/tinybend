@@ -695,7 +695,7 @@ async function main() {
   const outFile = arg("--out", fileURLToPath(new URL("../site/life/junctions.json", import.meta.url)));
   const started = Date.now();
   const { bareEarth } = await import("./ground.js");
-  const out = bake(fromRaw(JSON.parse(readFileSync(input, "utf8"))), JSON.parse(readFileSync(roadsFile, "utf8")), await bareEarth(), console.log);
+  const out = bake(fromRaw((await import("./bake-roads.js")).asRendered(JSON.parse(readFileSync(input, "utf8")))), JSON.parse(readFileSync(roadsFile, "utf8")), await bareEarth(), console.log);
   const text = JSON.stringify(out);
   writeFileSync(outFile, `${text}\n`);
   console.log(`${outFile}: ${(text.length / 1024).toFixed(0)} KB in ${((Date.now() - started) / 1000).toFixed(1)} s`);
