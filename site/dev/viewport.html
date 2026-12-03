@@ -18,12 +18,16 @@ if ("ab".includes(v)) document.write('<meta name="theme-color" content="#e7dec8"
   [data-v="a"] #map, [data-v="c"] #map { height: 100%; }
   [data-v="b"] #map, [data-v="d"] #map, [data-v="e"] #map { position: absolute; top: 0; left: 0; width: 100%; height: 100vh; height: 100lvh; }
   [data-v="f"] #map { position: fixed; inset: 0; background-color: transparent; }
+  /* g, h: the map also reaches above the page's top and past the large viewport, to see whether
+     Safari paints it under the status bar and below the address bar. h colours the page green. */
+  [data-v="g"] #map, [data-v="h"] #map { position: absolute; left: 0; width: 100%; top: -120px; height: calc(100lvh + 240px); }
+  [data-v="h"], [data-v="h"] body { background: #164; }
   .card { background: #fbf6ea; border: 2px solid #222; padding: 6px 10px; }
   .top { left: calc(12px + env(safe-area-inset-left)); top: calc(12px + env(safe-area-inset-top)); width: 200px; }
   .foot { left: 8px; right: 8px; bottom: calc(2px + env(safe-area-inset-bottom)); }
   /* a, b, c, f: UI is position: fixed, as on the site. d: the bottom line is absolute. e: everything absolute. */
   .top, .foot { position: fixed; }
-  [data-v="d"] .foot, [data-v="e"] .foot, [data-v="e"] .top { position: absolute; }
+  [data-v="d"] .foot, [data-v="e"] .foot, [data-v="e"] .top, [data-v="g"] .foot, [data-v="h"] .foot { position: absolute; }
   #out { position: absolute; left: 50%; top: 40%; transform: translateX(-50%); white-space: pre; font: 12px/1.35 ui-monospace, monospace; }
   .probe { position: absolute; visibility: hidden; width: 1px; }
 </style>
