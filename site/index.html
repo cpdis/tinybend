@@ -196,6 +196,13 @@ const opening = (() => {
      not fixed: a fixed box at the bottom edge makes Safari paint a solid bar over the map instead.
      The body doesn't scroll, so absolute and fixed land in the same place. */
   #map { position: absolute; top: 0; left: 0; width: 100%; height: 100lvh; }
+  /* On iPhone the screen runs on below the large viewport too (behind the home bar): a little
+     more map fills it. -webkit-touch-callout is iOS only. */
+  @supports (-webkit-touch-callout: none) { #map { height: calc(100lvh + 80px); } }
+  /* Safari won't draw the page under the status bar. It fills it with the page's background,
+     so that follows the map's look: --paper, or under Live, the paper in the hour's light
+     (live/sky.js sets --top-bar). */
+  html, body { background: var(--top-bar, var(--paper)); }
   html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
   html, body { overscroll-behavior: none; }
   button, a, .place { touch-action: manipulation; }
