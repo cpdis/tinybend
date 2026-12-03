@@ -1,0 +1,32 @@
+{
+ "id": "flag-walker",
+ "grain": "person",
+ "note": "4 x 7: a parade walker with a little flag on a stick. Drawn by hand.",
+ "stride": 0.7,
+ "frames": [
+  [
+   "..rr",
+   "..lw",
+   ".hl.",
+   "tttl",
+   "ttt.",
+   "sss.",
+   "s.s."
+  ],
+  [
+   "..rr",
+   "..lw",
+   ".hl.",
+   "tttl",
+   "ttt.",
+   "sss.",
+   ".s.."
+  ]
+ ],
+ "colours": { "r": "#e8473f", "w": "#2a5bd7", "l": "#8a5a32", "h": "#d9a47e", "t": "#f4f4f0", "s": "#23314f" },
+ "vary": {
+  "h": ["#f1c7a6", "#d9a47e", "#a8714f", "#6e4a33", "#e9b98f"],
+  "t": ["#e8473f", "#f4f4f0", "#2a5bd7", "#ffd21f", "#1f9e6e"],
+  "s": ["#23314f", "#1d1d22", "#4a5a7a"]
+ }
+}

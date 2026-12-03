@@ -27,16 +27,20 @@ Generated scene files carry `"generated"` and are replaced whole on the next run
 | Field | Values |
 | --- | --- |
 | `when.season` | Required: `summer` or `winter`. It follows the page's switch, never the calendar. |
+| `when.season` `any` | Follows whichever map the place shows. For the calendar scenes, which belong to a date, not a season. |
 | `when.hours`, `days`, `months` | Optional, Bend time. None of the shipped scenes use them: the map is drawn on a sunny day, so its life is out whenever you look. `?life=all` ignores them. |
+| `when.dates` | Optional list: `"07-04"`, `["11-24", "01-06"]` (may wrap past New Year), or `{ "month": 5, "weekday": 6, "nth": 3, "span": 1 }` for "the third Saturday in May". See `life/events.md`; `?date=YYYY-MM-DD` previews a day. |
+| `note` | Optional, on the scene: a short line the toast shows when a calendar scene is on today. |
+| `pace` | For `wander`: how much slower than a walk (0 to 1). Balloons drift at 0.05. |
 | `sprite` | A file name from `life/sprites/`, or a list of them; each figure picks one. |
 | `motion` | `still`, `wander` (a slow figure of eight), `loop` (round a closed line), `shuttle` (there and back), `run` (start to end, then from the start again: skiers, floaters, chairs), `sled` (down at `speed`, back up at `back` times it). |
 | `even` | `true` spaces figures evenly at one speed (lift chairs). |
 | `weave` | `[metres, metres per turn]`: a skier's side-to-side. |
-| `place` | One of `point`, `points`, `path`, `loop`. Points are `[lat, lon, height]`, height in metres above the WGS84 ellipsoid; a `.geojson` path holds them as `[lon, lat, height]`. `lift` raises it that many metres (chairs hang 8 m up). |
+| `place` | One of `point`, `points`, `path`, `loop`. `lift` is up to 40 m, or 600 m for balloons. Points are `[lat, lon, height]`, height in metres above the WGS84 ellipsoid; a `.geojson` path holds them as `[lon, lat, height]`. `lift` raises it that many metres (chairs hang 8 m up). |
 
 ## Sprites
 
-Text files in `life/sprites/`, drawn by hand. No image model is involved and none is allowed. Each row is a row of pixels, `.` is see-through, every other letter needs a colour; draw facing right with the feet on the bottom row; `vary` gives a letter a list of colours each figure picks from; `back` is an optional second set of frames for a sled's walk back up. At most 12 pixels a side, 4 frames and 8 colours. One sprite pixel is 2.2 map pixels for people (about 0.64 m), 4 for boats.
+Text files in `life/sprites/`, drawn by hand. No image model is involved and none is allowed. Each row is a row of pixels, `.` is see-through, every other letter needs a colour; draw facing right with the feet on the bottom row; `vary` gives a letter a list of colours each figure picks from; `back` is an optional second set of frames for a sled's walk back up. At most 12 pixels a side, 4 frames and 8 colours. One sprite pixel is 2.2 map pixels for people (about 0.64 m), 4 for boats, 9 for balloons (bigger than life, so they read zoomed out), 1.4 for signs and 1.8 for lights. `tick` (seconds a frame) animates a sprite by the clock instead of by distance: lights twinkle and signs flicker standing still.
 
 ## Limits
 

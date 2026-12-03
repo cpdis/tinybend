@@ -1,0 +1,56 @@
+{
+ "id": "balloon",
+ "grain": "balloon",
+ "note": "9 x 12: a hot air balloon, striped envelope over a wicker basket; the burner flares now and then. Drawn by hand.",
+ "tick": 1.3,
+ "minZoom": 0.05,
+ "frames": [
+  [
+   "..eeeee..",
+   ".eaeaeae.",
+   "eaeaeaeae",
+   "eaeaeaeae",
+   "eaeaeaeae",
+   ".eaeaeae.",
+   "..eaeae..",
+   "...eae...",
+   "...r.r...",
+   "...r.r...",
+   "...bbb...",
+   "...bbb..."
+  ],
+  [
+   "..eeeee..",
+   ".eaeaeae.",
+   "eaeaeaeae",
+   "eaeaeaeae",
+   "eaeaeaeae",
+   ".eaeaeae.",
+   "..eaeae..",
+   "...eae...",
+   "...rfr...",
+   "...r.r...",
+   "...bbb...",
+   "...bbb..."
+  ],
+  [
+   "..eeeee..",
+   ".eaeaeae.",
+   "eaeaeaeae",
+   "eaeaeaeae",
+   "eaeaeaeae",
+   ".eaeaeae.",
+   "..eaeae..",
+   "...eae...",
+   "...r.r...",
+   "...r.r...",
+   "...bbb...",
+   "...bbb..."
+  ]
+ ],
+ "colours": { "e": "#e8473f", "a": "#ffd21f", "r": "#2b2925", "b": "#8a5a32", "f": "#ffb347" },
+ "vary": {
+  "e": ["#e8473f", "#2a7de1", "#7a5cff", "#1f9e6e", "#ff5a7a", "#cf5f28", "#14365c"],
+  "a": ["#ffd21f", "#f4f4f0", "#2fd0e0", "#ffb347", "#c6f03a", "#ff8fb1"]
+ }
+}

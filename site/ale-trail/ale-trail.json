@@ -1,0 +1,175 @@
+{
+ "note": "Baked by life/bake-ale-trail.js. Map pixels. The list is the Bend Ale Trail's (bendaletrail.com, 2026-12-02); places on the map, off-map stops left out.",
+ "source": "https://bendaletrail.com/",
+ "offMap": 7,
+ "stops": [
+  {
+   "name": "10 Barrel - Eastside",
+   "address": "62950 NE 18th St",
+   "territory": "The Brewers District",
+   "x": 6230,
+   "y": -8755
+  },
+  {
+   "name": "10 Barrel - Westside",
+   "address": "1135 NW Galveston Ave",
+   "territory": "The Western Front",
+   "x": -3332,
+   "y": 1112
+  },
+  {
+   "name": "Bend Brewing Co",
+   "address": "1019 NW Brooks St",
+   "territory": "The Old Block",
+   "x": 119,
+   "y": -654
+  },
+  {
+   "name": "Bevel Craft Brewing",
+   "address": "911 SE Armour Rd Suite B",
+   "territory": "The Badlands",
+   "x": 7410,
+   "y": 1947
+  },
+  {
+   "name": "Boneyard Beer — Taproom",
+   "address": "37 NW Lake Pl B",
+   "territory": "The Riverlands",
+   "x": 2304,
+   "y": 709
+  },
+  {
+   "name": "Bridge 99 Brewery",
+   "address": "63063 Layton Ave",
+   "territory": "The Brewers District",
+   "x": 3080,
+   "y": -9585
+  },
+  {
+   "name": "Cascade Lakes — Reed Market",
+   "address": "21175 SE Reed Market Rd",
+   "territory": "The Badlands",
+   "x": 15484,
+   "y": 3033
+  },
+  {
+   "name": "Craft Kitchen & Brewery",
+   "address": "62988 Layton Ave Ste 103",
+   "territory": "The Brewers District",
+   "x": 3799,
+   "y": -8717
+  },
+  {
+   "name": "Crux Fermentation Project",
+   "address": "50 SW Division St",
+   "territory": "The Riverlands",
+   "x": 2710,
+   "y": 1577
+  },
+  {
+   "name": "Deschutes Brewery - Bend Public House",
+   "address": "1044 NW Bond St",
+   "territory": "The Old Block",
+   "x": 879,
+   "y": -546
+  },
+  {
+   "name": "Deschutes Brewery Tasting Room",
+   "address": "901 SW Simpson Ave",
+   "territory": "The Western Front",
+   "x": -734,
+   "y": 3317
+  },
+  {
+   "name": "Funky Fauna Artisan Ales",
+   "address": "1125 NE 2nd Street",
+   "territory": "The Old Block",
+   "x": 2608,
+   "y": -1450
+  },
+  {
+   "name": "Goodlife Brewing Company",
+   "address": "70 SW Century Dr Suite 100-464",
+   "territory": "The Western Front",
+   "x": -3318,
+   "y": 2492
+  },
+  {
+   "name": "McMenamins",
+   "address": "700 NW Bond St",
+   "territory": "The Old Block",
+   "x": 347,
+   "y": 358
+  },
+  {
+   "name": "Monkless — The Abbey",
+   "address": "900 SE Wilson Avenue, Suite H",
+   "territory": "The Badlands",
+   "x": 7525,
+   "y": 2269
+  },
+  {
+   "name": "Monkless Belgian Ales",
+   "address": "803 SW Industrial Way #202",
+   "territory": "The Riverlands",
+   "x": 126,
+   "y": 2256
+  },
+  {
+   "name": "Oblivion Pour House",
+   "address": "61276 S Hwy 97",
+   "territory": "The Riverlands",
+   "x": 3571,
+   "y": 8418
+  },
+  {
+   "name": "Silver Moon Brewing",
+   "address": "24 NW Greenwood Ave",
+   "territory": "The Old Block",
+   "x": 1805,
+   "y": -903
+  },
+  {
+   "name": "Sunriver Brewing Company - Eastside",
+   "address": "1500 NE Cushing Dr",
+   "territory": "The Badlands",
+   "x": 12253,
+   "y": -4328
+  },
+  {
+   "name": "Terranaut Beer Taproom",
+   "address": "20750 NE High Desert Ln, Suite 106",
+   "territory": "The Brewers District",
+   "x": 4866,
+   "y": -9401
+  },
+  {
+   "name": "The Cellar — Porter Brewing Co.",
+   "address": "206 NW Oregon Ave Suite 2",
+   "territory": "The Old Block",
+   "x": 320,
+   "y": -526
+  },
+  {
+   "name": "UPP Liquids",
+   "address": "550 SW Industrial Way #185",
+   "territory": "The Riverlands",
+   "x": 904,
+   "y": 1839
+  },
+  {
+   "name": "Van Henion Brewing Company",
+   "address": "63067 Plateau Dr.",
+   "territory": "The Brewers District",
+   "x": 2657,
+   "y": -9435
+  },
+  {
+   "name": "Worthy Brewing Company",
+   "address": "495 NE Bellevue Dr",
+   "territory": "The Badlands",
+   "x": 14684,
+   "y": -2057
+  }
+ ]
+}

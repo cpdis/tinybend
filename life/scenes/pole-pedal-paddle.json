@@ -1,0 +1,87 @@
+{
+ "id": "pole-pedal-paddle",
+ "when": {
+  "season": "any",
+  "dates": [
+   {
+    "month": 5,
+    "weekday": 6,
+    "nth": 3
+   }
+  ]
+ },
+ "note": "Pole Pedal Paddle today",
+ "credit": "Routes and places from OpenStreetMap (ODbL); heights from USGS 3DEP. The people are made up. Course from the race's 2026 notes.",
+ "actors": [
+  {
+   "sprite": "mountain-biker",
+   "count": 30,
+   "motion": "run",
+   "speed": [
+    7,
+    11
+   ],
+   "spread": 2,
+   "place": {
+    "path": "paths/ppp-bike.geojson"
+   }
+  },
+  {
+   "sprite": "runner",
+   "count": 40,
+   "motion": "run",
+   "speed": [
+    2.8,
+    4.2
+   ],
+   "spread": 1.5,
+   "place": {
+    "path": "paths/ppp-run.geojson"
+   }
+  },
+  {
+   "sprite": "kayak",
+   "count": 24,
+   "motion": "shuttle",
+   "speed": [
+    1.2,
+    2
+   ],
+   "spread": 8,
+   "place": {
+    "path": "paths/ppp-paddle.geojson"
+   }
+  },
+  {
+   "sprite": "runner",
+   "count": 10,
+   "motion": "run",
+   "speed": [
+    3.5,
+    5
+   ],
+   "spread": 2,
+   "place": {
+    "path": "paths/ppp-sprint.geojson"
+   }
+  },
+  {
+   "sprite": [
+    "walker",
+    "dog-walker",
+    "flag-walker"
+   ],
+   "count": 50,
+   "motion": "wander",
+   "spread": 25,
+   "place": {
+    "point": [
+     44.04635,
+     -121.318,
+     1082.6
+    ]
+   }
+  }
+ ],
+ "generated": "life/event-scenes.js"
+}

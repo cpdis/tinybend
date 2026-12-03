@@ -9,6 +9,7 @@
 //
 // ?life=off hides it; the rail's button does the same and is remembered on this device.
 // ?at=HH:MM starts the clock at that Bend time (for previews and recordings); it then runs on.
+// ?date=2026-07-04 makes it that day, so the calendar scenes can be seen out of season.
 import { makeScenes } from "./scenes.js";
 import { onReport, readReport } from "../live/bachelor.js";
 
@@ -18,9 +19,12 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)");
 // Map pixels per sprite pixel, per kind. One map pixel is 0.293 m, so a person 6 sprite pixels
 // tall is about 1.8 m after the tilt at full zoom. Zoomed out, a sprite pixel never goes below
 // one screen pixel, so the figures still read (and look a little bigger than life).
-const GRAIN = { person: 2.2, board: 1.2, boat: 4, chair: 2.2 };
+// Balloons are bigger than life on purpose, signs and lights smaller.
+const GRAIN = { person: 2.2, board: 1.2, boat: 4, chair: 2.2, balloon: 9, sign: 1.4, light: 1.8 };
 
 let AT = /^(\d{1,2}):(\d{2})$/.exec(params.get("at") ?? "");
+// ?date=YYYY-MM-DD (or MM-DD) pretends it is that day in Bend, to preview the calendar scenes.
+const ON = /^(?:(\d{4})-)?(\d{1,2})-(\d{1,2})$/.exec(params.get("date") ?? "");
 const LOADED = Date.now();
 const BEND = new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", weekday: "short", hour: "numeric", minute: "numeric", second: "numeric" });
 const DAYS = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
@@ -30,7 +34,11 @@ export function bendNow(date = new Date()) {
   const parts = Object.fromEntries(BEND.formatToParts(date).map((p) => [p.type, p.value]));
   let hour = +parts.hour + +parts.minute / 60 + (+parts.second + date.getMilliseconds() / 1000) / 3600;
   if (AT) hour = (((+AT[1] * 60 + +AT[2]) * 60e3 + (date.getTime() - LOADED)) / 3600e3) % 24;
-  return { day: DAYS[parts.weekday], month: +parts.month, hour };
+  if (ON) {
+    const year = ON[1] ? +ON[1] : +parts.year, month = +ON[2], date = +ON[3];
+    return { day: new Date(Date.UTC(year, month - 1, date)).getUTCDay(), year, month, date, hour };
+  }
+  return { day: DAYS[parts.weekday], year: +parts.year, month: +parts.month, date: +parts.day, hour };
 }
 
 const store = {
@@ -106,6 +114,9 @@ async function start({ viewer, layout, settled }) {
     },
   };
   dispatchEvent(new CustomEvent("tinybend:life", { detail: { on: state.on } }));
+  // Today in Bend: a calendar scene that is on today says so once, in the toast.
+  const today = scenes.today(bendNow());
+  if (today.length && state.on) setTimeout(() => window.tinybend?.toast?.(today.join(" · "), 6000), 1200);
 
   let last = 0, moving = false, frozen = null;
   viewer.addHandler("animation-start", () => { moving = true; });
@@ -128,14 +139,14 @@ async function start({ viewer, layout, settled }) {
     // Reduced motion: everyone stands where they were when the page loaded.
     const clock = calm.matches ? (frozen ??= bendNow()) : bendNow();
     for (const [name, c] of Object.entries(canvases)) {
-      const live = (shown.has(name) && state.on) || now < c.until;
+      const drawing = (shown.has(name) && state.on) || now < c.until; // Not `live`: that is the resort's report above.
       if (c.canvas.width !== Math.round(w * dpr) || c.canvas.height !== Math.round(h * dpr)) { c.canvas.width = Math.round(w * dpr); c.canvas.height = Math.round(h * dpr); }
-      else if (!live && !c.shown) continue;
+      else if (!drawing && !c.shown) continue;
       const ctx = c.ctx;
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, c.canvas.width, c.canvas.height);
       ctx.imageSmoothingEnabled = false;
-      if (!live) { c.shown = 0; continue; }
+      if (!drawing) { c.shown = 0; continue; }
       const view = {
         z, dpr, w: c.canvas.width, h: c.canvas.height,
         x: (cx) => Math.round(ax + (cx - ox) * z),
@@ -143,7 +154,9 @@ async function start({ viewer, layout, settled }) {
         unit: (kind) => Math.max(1, Math.round(z * (GRAIN[kind] ?? 2.2))),
         onScreen(cx, cy, margin = 50) { const sx = this.x(cx), sy = this.y(cy); return sx > -margin && sy > -margin && sx < this.w + margin && sy < this.h + margin; },
       };
-      c.shown = scenes.draw(ctx, view, clock, { season: name, boxes, always: state.always, on: true, live: live[name] });
+      // Live: the river, the heat and the smoke decide how many are out (site/live/sky.js).
+      const share = root.dataset.mode === "live" ? window.tinybendLive?.share : null;
+      c.shown = scenes.draw(ctx, view, clock, { season: name, boxes, always: state.always, on: true, live: live[name], share });
     }
   }
   requestAnimationFrame(frame);

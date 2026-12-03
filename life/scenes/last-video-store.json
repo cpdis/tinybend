@@ -1,0 +1,22 @@
+{
+ "id": "last-video-store",
+ "when": {
+  "season": "any"
+ },
+ "credit": "The shop's place from OpenStreetMap (ODbL); height from USGS 3DEP. The sign is made up.",
+ "actors": [
+  {
+   "sprite": "video-sign",
+   "count": 1,
+   "motion": "still",
+   "place": {
+    "point": [
+     44.067328,
+     -121.303685,
+     1082.1
+    ]
+   }
+  }
+ ],
+ "generated": "life/event-scenes.js"
+}

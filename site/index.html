@@ -199,9 +199,10 @@ const opening = (() => {
   button { font: inherit; color: inherit; }
   [hidden] { display: none !important; }
   /* Night dims the drawing a little. It stays the same drawing in either mode. */
-  /* Dark mode dims the drawing only. The chart around it (edge/edge.js) has its own night colours. */
-  #map .openseadragon-canvas > canvas:not(.edge, .trails) { transition: filter var(--fade, 4000ms); }
-  :root[data-theme="dark"] #map .openseadragon-canvas > canvas:not(.edge, .trails) { filter: brightness(0.78) saturate(0.9); }
+  /* Dark mode dims the drawing only. The chart around it (edge/edge.js) has its own night colours,
+     and Live's sky (live/sky.js) has its own night. */
+  #map .openseadragon-canvas > canvas:not(.edge, .trails, .sky) { transition: filter var(--fade, 4000ms); }
+  :root[data-theme="dark"] #map .openseadragon-canvas > canvas:not(.edge, .trails, .sky) { filter: brightness(0.78) saturate(0.9); }
 
   /* The chunky card every control sits on. In winter, pixel snow piles up on its top edge. */
   .card, .btn {
@@ -470,6 +471,8 @@ const opening = (() => {
   </button>
   <button class="btn square" type="button" id="trails" aria-label="Trail map" aria-pressed="false" title="Trail map">
     <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M1 12h3v3h-3zM5 10h3v2h-3zM9 8h3v2h-3zM12 5h3v2h-3zM8 3h3v2h-3zM4 1h3v2h-3z"/></svg>
+  <button class="btn square" type="button" id="ale" aria-label="Bend Ale Trail" aria-pressed="false" title="Bend Ale Trail">
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 1h8v14h-8zM11 6h3v6h-3v-1h2v-4h-2z"/><path class="beer" d="M4 6h6v8h-6z"/><path class="foam" d="M4 2h6v3h-6z"/></svg>
   </button>
   <button class="btn square" type="button" id="minimap-toggle" aria-label="Minimap" aria-pressed="true" title="Minimap">
     <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M1 2h14v12h-14zM3 4v8h10v-8zM5 6h4v3h-4z"/></svg>
@@ -528,7 +531,9 @@ const opening = (() => {
 <script type="module" src="edge/edge.js"></script>
 <script type="module" src="life/life.js"></script>
 <script type="module" src="weather.js"></script>
+<script type="module" src="live/sky.js"></script>
 <script type="module" src="trails/trails.js"></script>
+<script type="module" src="ale-trail/ale-trail.js"></script>
 <script src="vendor/openseadragon-4.1.0.min.js" integrity="sha512-VKBuvrXdP1AXvfs+m4l3ZNZSI4PFJF0K0hGJJZ4RiNRkvFMO4IwFRHkoTc7xsdZhMgkLn+Ioq4elndAZicBcRQ=="></script>
 <script>
 // The Places strip: short names and centres in map pixels, from places/landmark-frames.json
@@ -548,6 +553,12 @@ const PLACES = [
   { name: "West Village", x: -90597, y: 30524 },
   { name: "Sunrise Lodge", x: -85094, y: 32379 },
   { name: "Pine Marten Lodge", x: -91703, y: 33172 },
+];
+
+// In the search box but not on the strip. The last Blockbuster has a small glowing sign
+// (life/scenes/last-video-store.json); it is only seen close up.
+const HIDDEN = [
+  { name: "Blockbuster", x: 2172, y: -2939, span: 450 },
 ];
 
 const $ = (id) => document.getElementById(id);
@@ -825,7 +836,7 @@ Promise.resolve(base === TILES ? LAYOUT : fetch(`${base}/tiles.json`).then((repl
   let settle;
   const settled = new Promise((done) => { settle = done; });
   setTimeout(() => settle(), 8000);
-  window.tinybend = { viewer, layout, settled, setSeason, setTheme, showSeason, SPLIT };
+  window.tinybend = { viewer, layout, settled, setSeason, setTheme, showSeason, SPLIT, toast };
   viewer.addOnceHandler("open", () => {
     if (root.dataset.mode === "live") applyLive(window.tinybendWeather?.boxes ?? null);
     else if (root.dataset.season === "winter") showSeason("winter");
@@ -987,10 +998,11 @@ Promise.resolve(base === TILES ? LAYOUT : fetch(`${base}/tiles.json`).then((repl
     }));
     box.setAttribute("aria-expanded", String(found.length > 0));
   };
-  const choose = (p) => { found = []; render(); input.value = p.name; input.blur(); goTo(p); };
+  const choose = (p) => { found = []; render(); input.value = p.name; input.blur(); goTo(p); p.onPick?.(); };
   input.addEventListener("input", () => {
     const q = input.value.trim().toLowerCase();
-    found = q ? PLACES.filter((p) => p.name.toLowerCase().includes(q)).slice(0, 8) : [];
+    // Places, then what other layers add (the Ale Trail's breweries), then a few not on the strip.
+    found = q ? [...PLACES, ...(window.tinybendSearch ?? []), ...HIDDEN].filter((p) => p.name.toLowerCase().includes(q)).slice(0, 8) : [];
     picked = found.length ? 0 : -1;
     render();
   });

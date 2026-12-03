@@ -9,6 +9,9 @@
 //
 // Everyone is placed by the clock, not by stepping, so two people who open the map at the same
 // minute see the same skier at the same turn. The file draws nothing when there are no scenes.
+//
+// Calendar scenes (when.dates) come out on their days only: the balloons, Pole Pedal Paddle,
+// the pet parade and the Old Mill's lights (life/events.md).
 
 const PX = 1 / 0.293; // Map pixels to a metre across the screen.
 const TILT = Math.SQRT1_2; // A metre away from the camera covers this much of one up the screen.
@@ -23,16 +26,39 @@ function seeded(text) {
   return () => (s = (s * 16807) % 2147483647) / 2147483647;
 }
 
-/** Is a scene on now? `when` may give season (summer or winter), hours [from, to], days (0 is Sunday) and months. */
+/**
+ * Is a date rule on for this Bend day? A rule is "MM-DD" (one day every year), ["MM-DD", "MM-DD"]
+ * (a run of days, which may wrap past New Year), or { month, weekday, nth, span } for days like
+ * "the third Saturday in May" (nth 3, weekday 6) or "the fourth Friday in July and the two days
+ * after" (nth 4, weekday 5, span 3). clock needs year, month and date.
+ */
+export function onDate(rule, clock) {
+  const md = (m, d) => m * 100 + d, today = md(clock.month, clock.date);
+  const parse = (text) => { const [m, d] = text.split("-").map(Number); return md(m, d); };
+  if (typeof rule === "string") return parse(rule) === today;
+  if (Array.isArray(rule)) { const a = parse(rule[0]), b = parse(rule[1]); return a <= b ? today >= a && today <= b : today >= a || today <= b; }
+  const first = new Date(Date.UTC(clock.year, rule.month - 1, 1)).getUTCDay();
+  const start = 1 + ((rule.weekday - first + 7) % 7) + (rule.nth - 1) * 7;
+  const now = Date.UTC(clock.year, clock.month - 1, clock.date), from = Date.UTC(clock.year, rule.month - 1, start);
+  return now >= from && now < from + (rule.span ?? 1) * 864e5;
+}
+
+/**
+ * Is a scene on now? `when` may give season (summer, winter, or any: whichever the place shows),
+ * hours [from, to], days (0 is Sunday), months and dates (see onDate).
+ */
 export function active(when, clock, env, box = "town") {
   if (!when) return true;
-  if (when.season && when.season !== env.season) return false; // The season is the switch's, never the calendar's.
-  if (env.boxes && when.season && env.boxes[box] !== when.season) return false; // Live: each box its own.
+  const season = when.season === "any" ? null : when.season;
+  if (season && season !== env.season) return false; // The season is the switch's, never the calendar's.
+  if (env.boxes && season && env.boxes[box] !== season) return false; // Live: each box its own.
+  if (env.boxes && !season && env.boxes[box] !== env.season) return false; // "any": drawn once, on the box's own canvas.
   if (env.always) return true;
   const h = clock.hour;
   if (when.hours) { const [a, b] = when.hours; if (a <= b ? h < a || h >= b : h < a && h >= b) return false; }
   if (when.days && !when.days.includes(clock.day)) return false;
   if (when.months && !when.months.includes(clock.month)) return false;
+  if (when.dates && !when.dates.some((rule) => onDate(rule, clock))) return false;
   return true;
 }
 
@@ -79,8 +105,9 @@ export function place(actor, one, t) {
   const home = (one.home % (pts.length / 3)) * 3;
   if (actor.motion === "wander") {
     // A slow figure of eight around home, different for each figure.
-    const r = (actor.spread ?? 6) * PX, sx = Math.sin(t * one.wx + one.px), sy = Math.sin(t * one.wy + one.py);
-    return { x: pts[home] + one.ex + sx * r, y: pts[home + 1] + one.ey + sy * r * TILT, dx: Math.cos(t * one.wx + one.px) * one.wx, moved: t * one.speed };
+    // pace slows it down: a balloon drifts over a few hundred metres at walking speed.
+    const r = (actor.spread ?? 6) * PX, k = actor.pace ?? 1, sx = Math.sin(t * one.wx * k + one.px), sy = Math.sin(t * one.wy * k + one.py);
+    return { x: pts[home] + one.ex + sx * r, y: pts[home + 1] + one.ey + sy * r * TILT, dx: Math.cos(t * one.wx * k + one.px) * one.wx, moved: t * one.speed };
   }
   return { x: pts[home] + one.ex, y: pts[home + 1] + one.ey, dx: one.dir, moved: 0 };
 }
@@ -120,28 +147,38 @@ export function makeScenes(data) {
 
   return {
     get count() { return scenes.length; },
-    list: () => scenes.map((s) => ({ id: s.id, season: s.when?.season ?? "both", figures: s.actors.reduce((n, a) => n + a.figures.length, 0), credit: s.credit })),
+    list: () => scenes.map((s) => ({ id: s.id, season: s.when?.season ?? "both", figures: s.actors.reduce((n, a) => n + a.figures.length, 0), credit: s.credit, ...(s.note ? { note: s.note } : {}) })),
+    /** The calendar scenes on today, whatever the season, for the "today in Bend" note. */
+    today: (clock) => scenes.filter((s) => s.when?.dates && s.note && active({ ...s.when, season: undefined }, clock, {})).map((s) => s.note),
     /**
-     * Draws the scenes that are on. env: { season, always, on, live }. Returns the number of figures
-     * drawn. live, when the resort's report is in, says which lifts stand still (`stopped`) and
-     * which runs have nobody on them (`empty`), by the actor's `lift` or `run` name.
+     * Draws the scenes that are on. env: { season, always, on, live, share }. Returns the number of
+     * figures drawn. live, when the resort's report is in, says which lifts stand still (`stopped`)
+     * and which runs have nobody on them (`empty`), by the actor's `lift` or `run` name. share (Live
+     * only, site/live/rules.js) maps a scene id to the part of its people that are out, 0 to 1.
      */
     draw(ctx, view, clock, env) {
       if (!scenes.length || env.on === false) return 0;
       const t = clock.hour * 3600, items = [];
       for (const scene of scenes) {
         if (!active(scene.when, clock, env, scene.box)) continue;
+        const share = env.always ? 1 : env.share?.[scene.id] ?? 1;
+        if (!(share > 0)) continue;
         for (const actor of scene.actors) {
           if (env.live?.empty(actor)) continue;
           const at_t = env.live?.stopped(actor) ? 0 : t; // A stopped lift's chairs hang where they are.
-          for (const one of actor.figures) {
+          // Figures start at random points, so the first n of them are as good a crowd as all.
+          const out = share >= 1 ? actor.figures.length : Math.ceil(actor.figures.length * share);
+          for (let k = 0; k < out; k++) {
+            const one = actor.figures[k];
             const sprite = one.sprite;
             if (view.z < (sprite.minZoom ?? 0.3) * (view.dpr ?? 1)) continue;
             const at = place(actor, one, at_t);
             if (!view.onScreen(at.x, at.y, 30)) continue;
             // A sled goes down on its own frames and comes back up on the walking ones, if it has them.
             const frames = at.down === false && sprite.back ? sprite.back : sprite.frames;
-            const rows = frames[Math.floor(at.moved / (sprite.stride ?? 1) + one.phase) % frames.length];
+            // A sprite with `tick` (seconds a frame) animates by the clock instead: lights twinkle, signs flicker.
+            const step = sprite.tick ? t / sprite.tick : at.moved / (sprite.stride ?? 1);
+            const rows = frames[Math.floor(step + one.phase) % frames.length];
             items.push([at.y, view.x(at.x), view.y(at.y), view.unit(sprite.grain), rows, one.colours, at.dx < 0]);
           }
         }
