@@ -229,6 +229,14 @@ The season toggle switches both the tiles and the life:
 
 **Calendar moments, the Ale Trail and an easter egg, done 2026-12-02** (journal; Colin: "Do it all"). Scenes can wait for a date (`when.dates`: a day, a run of days, or "the third Saturday in May") and follow either season (`"any"`), and the toast says when one is on. Balloons Over Bend (fourth Friday in July and the weekend), Pole Pedal Paddle (third Saturday in May; town legs on any map, ski legs when Bachelor shows winter), the Fourth of July pet parade on its real route, and holiday lights round the Old Mill and up its stacks from 24 November to 6 January (`life/events.md`). The last Blockbuster has a small glowing sign, found by search. The Bend Ale Trail is an optional layer: a pint on each of the 24 breweries and tasting rooms inside the town box, from the trail's own list, with a card and search entries (`site/ale-trail/`). $0.
 
+**Streets, done 2026-12-03** (journal; Colin: "streetlights, cars, buses ... and planes"). Shared by both seasons, $0, no keys:
+
+- **Cars** on 1,073 km of OSM roads in both boxes (`life/bake-roads.js` into `site/life/roads.json`: 2,664 chains, stood on 3DEP bare earth and projected through the camera). Perth's cars and lanes, driving on the right, as many as the hour calls for. Winter is a quarter slower, with a few plough trucks on the arterials. No traffic lights or roundabouts yet (Perth's junction code needs depth tiles we don't have).
+- **Street lamps** along every road plus OSM's 152 mapped lamps, and headlights and tail lights. Only in Live, lit by the real sun: on from 2° above the horizon, full at 8° below (`?at=21:00` previews).
+- **Buses, live.** Cascades East Transit publishes GTFS-Realtime vehicle positions through Passio, free, keyless and authorised for public apps, so no schedule fallback is needed. `site/api/buses.mjs` passes on positions and route colours, edge-cached for 10 s.
+- **Planes, live** round Bend Municipal and Redmond from adsb.lol (keyless, ODbL) through `site/api/planes.mjs`, edge-cached for 5 s, with Perth's aircraft models, shadows and nav lights. If the feed fails, two practice arrivals fly instead.
+- `site/life/streets.js` draws it all; `?traffic=off` hides it, and the Life button turns it off with the people. `tests/test_streets.mjs`.
+
 ## Trail map overlay
 
 Asked for by Colin 2026-12-02: Bachelor's ski runs drawn on the mountain like a resort trail map in winter, and mountain bike and running trails in summer. A layer over the drawing, not a repaint: OSM ways (`piste:type`, `aerialway`, `highway=path|footway|cycleway|track`) laid on USGS 3DEP bare earth and projected through the camera by `trails/build-trails.js` into `site/trails/trails.json`; `site/trails/trails.js` stamps them in whole art pixels, with the North American signs, names when there is room, a key, and the name of a hovered or tapped line. Off by default, a rail button turns it on for the device (`?trails=on`). $0.

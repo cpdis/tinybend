@@ -29,3 +29,15 @@ out geom tags;
 ( way["highway"~"path|footway|track"](43.949,-121.73,44.021,-121.63); );
 out geom tags;
 ```
+
+`roads-raw.json` (for `life/bake-roads.js`): the drivable roads in both boxes and the street lamps in town. Saved compact as `{ stamp, ways: [[id, highway, oneway, lanes, bridge, tunnel, name, junction, deltas]], lamps }`, with coordinates as whole 1e-5 degrees, so the browser could pass it out.
+
+```
+[out:json][timeout:170];
+(
+  way["highway"~"^(motorway|trunk|primary|secondary|tertiary|unclassified|residential|living_street|motorway_link|trunk_link|primary_link|secondary_link|tertiary_link)$"](44.0,-121.42,44.11,-121.25);
+  way["highway"~"^(motorway|trunk|primary|secondary|tertiary|unclassified|residential|motorway_link|trunk_link|primary_link|secondary_link|tertiary_link|service)$"](43.949,-121.73,44.021,-121.63);
+  node["highway"="street_lamp"](44.0,-121.42,44.11,-121.25);
+);
+out geom tags qt;
+```
