@@ -279,6 +279,9 @@ const opening = (() => {
   }
   .minimap::before { display: none; }
   .minimap > div { width: 100%; }
+  /* Behind the minimap's tiles, the relief chart cut to the map's box (look/minimap.py), one per
+     theme, crossfaded with the page. Until the first one loads the card shows --paper. */
+  .minimap .mini-relief { position: absolute; inset: 0; background: center / 100% 100% no-repeat; image-rendering: auto; }
   .minimap .displayregion { border: 2px solid var(--accent) !important; }
 
   /* Places, bottom centre. --credit-clear is how far the credit line reaches up from the bottom. */
@@ -369,6 +372,13 @@ const opening = (() => {
   dialog.about p { margin: 0 0 10px; }
   dialog.about small { color: var(--muted); }
   dialog.about form { text-align: right; margin-top: 8px; }
+  /* What's new: its own scroll box, so About stays shorter than a phone's screen. */
+  dialog.about h3 { margin: 14px 0 6px; font: 400 18px/1 var(--display); letter-spacing: 0.02em; }
+  .news { list-style: none; margin: 0 0 12px; padding: 0 6px 0 0; height: min(13.5em, 27vh); overflow-y: auto; overscroll-behavior: contain; font-size: 13px; border-block: 2px solid var(--line); }
+  .news li { display: flex; gap: 10px; padding: 6px 0; }
+  .news li + li { border-top: 1px dashed var(--line); }
+  .news time { flex: none; width: 3.6em; font: 600 12px/1.5 var(--ui); color: var(--muted); }
+  .news a { white-space: nowrap; }
 
   @media (max-width: 860px) {
     /* The bottom belongs to Places here: the key goes under the title card, signs only, in two columns. */
@@ -523,6 +533,9 @@ const opening = (() => {
   <p>Bend, Oregon, and Mt. Bachelor, drawn as one big pixel-art picture. A small image model, trained on Bend, redrew renders of the town's 3D model one block at a time.</p>
   <p>The switch at the top changes the season. Winter is the summer map painted over by a second small model: the morning after a big storm, with the river running open and the main roads ploughed. Live, the default, shows town and Bachelor each as they are today: snowy where there is snow on the ground, and with snow or rain falling where it is falling.</p>
   <p>Made by <a href="https://x.com/cpdis" target="_blank" rel="noopener">@cpdis</a>.</p>
+  <!-- What's new: filled from whatsnew.json the first time About opens, never with the page. -->
+  <h3 id="news-title">What's new</h3>
+  <ol class="news" id="news" aria-labelledby="news-title" tabindex="0"></ol>
   <p><small>3D model: Google. Map data © OpenStreetMap contributors. Relief: Copernicus DEM GLO-30, © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018, provided under COPERNICUS by the European Union and ESA. Type: Parkly and Cartridge by SimpleBits. Life on the map: routes from OpenStreetMap (ODbL), heights from USGS 3DEP; the people are made up, placed where people go. Live weather: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0) and NOAA's aviationweather.gov. Trail map: runs, lifts and trails from OpenStreetMap (ODbL) on USGS 3DEP heights; not for navigation. Lifts and runs open today: Mt. Bachelor's lift and trail report.</small></p>
   <form method="dialog"><button class="btn" type="submit">Close</button></form>
 </dialog>
@@ -730,6 +743,87 @@ $("logo").innerHTML = `<g transform="translate(0,1)">${sprite([
 // ---- About, share, places strip ----
 $("about").addEventListener("click", () => $("about-dialog").showModal());
 $("about-dialog").addEventListener("click", (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); });
+
+// What's new (site/whatsnew.json, tests/test_whatsnew.mjs): fetched the first time About opens.
+// Each "Show me" is a real link, for copying or a new tab. A plain click shows it on this page
+// when it asks only for a season, the trail map or the Ale Trail; anything else loads it afresh.
+let newsAsked = false;
+$("about").addEventListener("click", () => {
+  if (newsAsked) return;
+  newsAsked = true;
+  const day = (date) => new Date(`${date}T00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC", ...(date.slice(0, 4) !== String(new Date().getFullYear()) && { year: "numeric" }) });
+  // A link keeps this page's own ?tiles= and ?winter=, so a preview's links stay on the preview.
+  const keep = new URLSearchParams(location.search);
+  const href = (link) => {
+    const url = new URL(link, location.origin + location.pathname);
+    for (const k of ["tiles", "winter"]) if (keep.has(k)) url.searchParams.set(k, keep.get(k));
+    return url.href;
+  };
+  fetch("whatsnew.json").then((reply) => { if (!reply.ok) throw new Error(reply.status); return reply.json(); }).then((entries) => $("news").replaceChildren(...entries.map(({ date, text, link }) => {
+    const item = document.createElement("li"), when = document.createElement("time"), what = document.createElement("span"), go = document.createElement("a");
+    when.dateTime = date;
+    when.textContent = day(date);
+    go.href = href(link);
+    go.textContent = "Show me";
+    what.append(text, " ", go);
+    item.append(when, what);
+    return item;
+  }))).catch(() => {
+    newsAsked = false;
+    $("news").replaceChildren(Object.assign(document.createElement("li"), { textContent: "The list didn't load. Close this box and open it again to retry." }));
+  });
+});
+const IN_PLACE = ["season", "trails", "ale", "tiles", "winter"];
+$("news").addEventListener("click", (e) => {
+  const link = e.target.closest("a");
+  if (!link || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const url = new URL(link.href), q = url.searchParams;
+  const same = (k) => q.get(k) === new URLSearchParams(location.search).get(k);
+  if (!window.tinybend?.viewer || [...q.keys()].some((k) => !IN_PLACE.includes(k)) || !same("tiles") || !same("winter")) return; // the browser follows it
+  e.preventDefault();
+  $("about-dialog").close();
+  if (q.has("season")) setSeason(q.get("season"));
+  if (q.get("trails") === "on" && !window.tinybendTrails?.state.on) window.tinybendTrails?.toggle(true);
+  if (q.get("ale") === "on" && $("ale").getAttribute("aria-pressed") !== "true") $("ale").click();
+  history.replaceState(null, "", `${location.search}${url.hash}`);
+  dispatchEvent(new HashChangeEvent("hashchange"));
+});
+
+// ---- The minimap's relief (look/minimap.py) ----
+// The relief chart cut to the map's box, behind the minimap's tiles. Only the look on show is
+// fetched; a season or light/dark change lays the new one over the old and fades it in over the
+// page's own fade (--fade), then drops the old one.
+(() => {
+  const box = $("minimap-box");
+  let shown = null;
+  function show() {
+    const look = `${root.dataset.season === "winter" ? "winter" : "summer"}-${root.dataset.theme === "dark" ? "dark" : "light"}`;
+    if (shown?.dataset.look === look) return;
+    const layer = document.createElement("i"), src = `edge/mini-relief-${look}.webp`;
+    layer.className = "mini-relief";
+    layer.dataset.look = look;
+    layer.setAttribute("aria-hidden", "true");
+    const old = shown;
+    shown = layer;
+    const img = new Image();
+    img.src = src;
+    img.decode().catch(() => {}).then(() => {
+      if (shown !== layer) return;
+      layer.style.backgroundImage = `url(${src})`;
+      const ms = old && !calm.matches ? parseFloat(getComputedStyle(root).getPropertyValue("--fade")) || 0 : 0;
+      layer.style.opacity = ms ? "0" : "1";
+      // The relief layers come first in the card, under OpenSeadragon's wrapper round #minimap.
+      if (old?.isConnected) old.after(layer); else box.prepend(layer);
+      for (const el of box.querySelectorAll(".mini-relief")) if (el !== layer && el !== old) el.remove();
+      if (!ms) { old?.remove(); return; }
+      layer.style.transition = `opacity ${ms}ms ease-in-out`;
+      requestAnimationFrame(() => requestAnimationFrame(() => { layer.style.opacity = "1"; }));
+      setTimeout(() => { if (old !== shown) old?.remove(); }, ms + 50);
+    });
+  }
+  show();
+  new MutationObserver(show).observe(root, { attributes: true, attributeFilter: ["data-season", "data-theme"] });
+})();
 
 $("share").addEventListener("click", async () => {
   const url = new URL(location.href);

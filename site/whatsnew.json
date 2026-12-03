@@ -1,0 +1,17 @@
+[
+  { "date": "2026-12-02", "text": "The minimap in the corner shows the relief chart behind the drawing, in every season and theme.", "link": "#-38501,19168,1.80" },
+  { "date": "2026-12-02", "text": "The winter river has crisp banks now, traced from the summer map that lies under it pixel for pixel.", "link": "?season=winter#-1167,-153,60.00" },
+  { "date": "2026-12-02", "text": "The Three Sisters and Broken Top stand up off the chart west of town, each summit named.", "link": "#-116773,1952,3.50" },
+  { "date": "2026-12-02", "text": "The beer button on the right puts a pint on each of the 24 Ale Trail breweries in town.", "link": "?ale=on#-700,1000,17.50" },
+  { "date": "2026-12-02", "text": "The last Blockbuster on Earth has a tiny glowing sign. Zoom right in to catch it flicker.", "link": "#2172,-2939,300.00" },
+  { "date": "2026-12-02", "text": "The map keeps Bend's calendar: balloons, Pole Pedal Paddle, the pet parade and the Old Mill's lights.", "link": "?date=2026-12-15#1205,3059,60.00" },
+  { "date": "2026-12-02", "text": "In Live, the light follows Bend's sun, with alpenglow on Bachelor at dusk and a haze when it's smoky.", "link": "?season=live&date=2026-08-14&at=20:20#-89500,31800,16.40" },
+  { "date": "2026-12-02", "text": "Floaters and surfers come out when the Deschutes runs high and the day is warm, as the river gauge says.", "link": "?season=summer#-781,2422,60.00" },
+  { "date": "2026-12-02", "text": "The trail map draws Bachelor's runs by difficulty in winter, and bike and running trails in summer.", "link": "?season=winter&trails=on#-89500,31800,16.40" },
+  { "date": "2026-12-02", "text": "Bachelor's chairs turn only on lifts open today, and open runs glow gold on the trail map.", "link": "?season=winter#-90597,30524,40.00" },
+  { "date": "2026-12-02", "text": "Live, the new default, shows town and Bachelor as they are today, with snow or rain where it's falling.", "link": "?season=live#-38501,19168,1.80" },
+  { "date": "2026-12-02", "text": "Little people: floaters and paddlers in summer, skiers and chairlifts in winter.", "link": "?season=summer#-1167,-153,60.00" },
+  { "date": "2026-12-02", "text": "Winter: the whole map repainted the morning after a big storm. Switch seasons at the top.", "link": "?season=winter#-700,1000,17.50" },
+  { "date": "2026-11-30", "text": "Around and between the two drawings, a relief chart of the real ground, coloured for each season.", "link": "#-38501,19168,1.80" },
+  { "date": "2026-11-30", "text": "Tiny Bend opens: Bend and Mt. Bachelor in summer, in four themes for summer, winter, day and night.", "link": "?season=summer#-700,1000,17.50" }
+]
