@@ -29,17 +29,22 @@ function override(report) {
   if (params.has("flow") && Number.isFinite(OVERRIDE.flow)) report.river = { ...(report.river ?? {}), cfs: OVERRIDE.flow };
   if (params.has("temp") && Number.isFinite(OVERRIDE.temp)) report.town.tempF = OVERRIDE.temp;
 }
-/** The whole line: each box, then the river and the air when they are news. */
+/** The lines: each box on its own line, then the river and the air when they are news. A line
+ *  per box keeps the title card one height whatever the weather says (its CSS reserves three),
+ *  so the bar under it on a phone doesn't move when the report lands. */
 function sentence(report) {
-  const parts = [`Town ${describe(report.town)}`, `Bachelor ${describe(report.bachelor)}`];
-  if (Number.isFinite(report.river?.cfs)) parts.push(`Deschutes ${Math.round(report.river.cfs).toLocaleString("en-US")} cfs`);
-  if (report.air?.aqi > 100) parts.push(`${aqiWord(report.air.aqi)} (AQI ${Math.round(report.air.aqi)})`);
-  return parts.join(" · ");
+  const lines = [`Town ${describe(report.town)}`, `Bachelor ${describe(report.bachelor)}`], extra = [];
+  if (Number.isFinite(report.river?.cfs)) extra.push(`Deschutes ${Math.round(report.river.cfs).toLocaleString("en-US")} cfs`);
+  if (report.air?.aqi > 100) extra.push(`${aqiWord(report.air.aqi)} (AQI ${Math.round(report.air.aqi)})`);
+  if (extra.length) lines.push(extra.join(" · "));
+  return lines.join("\n");
 }
+// A true minus for temperatures below zero, as print uses: "−12°F", not "-12°F".
+const degrees = (f) => `${f < 0 ? "\u2212" : ""}${Math.abs(f)}°F`;
 function describe(box) {
   if (!box) return "";
   const parts = [];
-  if (Number.isFinite(box.tempF)) parts.push(`${box.tempF}°F`);
+  if (Number.isFinite(box.tempF)) parts.push(degrees(box.tempF));
   if (box.falling) parts.push(WORDS[box.falling]);
   else if (box.snowDepth >= 0.03) parts.push(`${Math.round(box.snowDepth * 39.37)} in of snow`);
   return parts.join(", ");
@@ -49,18 +54,26 @@ async function refresh() {
   try {
     const reply = await fetch(SOURCE, { cache: "no-cache" });
     const report = reply.ok ? await reply.json() : null;
-    if (!report?.town || !report?.bachelor) return;
+    if (!report?.town || !report?.bachelor) return noReport();
     override(report);
     state.report = report;
     state.boxes = { town: report.town.season, bachelor: report.bachelor.season };
     if (report.metar?.fog && !report.town.falling) report.town.falling = "fog";
     dispatchEvent(new CustomEvent("tinybend:weather", { detail: state }));
     const line = document.getElementById("weather-line");
+    // The weather now, in every season, as the clock above it gives the time now. (Emptying it
+    // outside Live made the card shorter, and on a phone the switch just pressed jumped up.)
     if (line) {
-      line.textContent = root.dataset.mode === "live" ? sentence(report) : "";
+      line.textContent = sentence(report);
       line.title = report.credit ?? "";
+      line.dataset.state = "ok";
     }
-  } catch {}
+  } catch { noReport(); }
+}
+// No report: the line gives back the room it kept, unless an earlier report is still on show.
+function noReport() {
+  const line = document.getElementById("weather-line");
+  if (line && !state.report) line.dataset.state = "none";
 }
 
 // ---- What falls ------------------------------------------------------------------------------
@@ -154,5 +167,3 @@ if (window.tinybend?.viewer) start(window.tinybend);
 else addEventListener("tinybend:ready", () => start(window.tinybend), { once: true });
 refresh();
 setInterval(refresh, EVERY);
-// The line in the title card says the weather only in Live.
-new MutationObserver(() => { const line = document.getElementById("weather-line"); if (line && state.report) line.textContent = root.dataset.mode === "live" ? sentence(state.report) : ""; }).observe(root, { attributes: true, attributeFilter: ["data-mode"] });
