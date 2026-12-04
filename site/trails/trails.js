@@ -336,12 +336,18 @@ async function start({ viewer, layout, settled }) {
   viewer.addHandler("animation-finish", () => { if (layers.summer.drawn || layers.winter.drawn) { clearTimeout(settleTimer); draw(); } });
   for (const ev of ["resize", "open"]) viewer.addHandler(ev, redraw);
 
-  function sync(fading) {
+  // A season change fades the trails with the map (--fade); the button is quick both ways. (Turned
+  // on, they come back from display: none, which never animates; turned off, a 4 s fade would hang on.)
+  const QUICK = 150;
+  function sync(fading, quick = false) {
     const before = seasons();
     season = root.dataset.season === "winter" ? "winter" : "summer";
     const after = seasons();
     if (fading) for (const name of before) if (!after.has(name)) layers[name].until = performance.now() + 4600;
-    for (const [name, L] of Object.entries(layers)) for (const c of [L.lines, L.labels]) c.style.opacity = showing(name) ? "1" : "0";
+    for (const [name, L] of Object.entries(layers)) for (const c of [L.lines, L.labels]) {
+      c.style.transition = quick ? `opacity ${QUICK}ms linear` : "opacity var(--fade, 4s) linear";
+      c.style.opacity = showing(name) ? "1" : "0";
+    }
     if (legend) {
       legend.hidden = !state.on;
       legend.dataset.season = after.size > 1 ? "both" : [...after][0];
@@ -370,9 +376,9 @@ async function start({ viewer, layout, settled }) {
       button?.removeAttribute("aria-busy");
       if (!ok) { state.on = false; button?.setAttribute("aria-pressed", "false"); return false; }
     }
-    if (!on) for (const L of Object.values(layers)) L.until = performance.now() + 700;
-    sync(false);
-    if (!on) setTimeout(redraw, 800);
+    if (!on) for (const L of Object.values(layers)) L.until = performance.now() + QUICK + 50;
+    sync(false, true);
+    if (!on) setTimeout(redraw, QUICK + 100);
     return state.on;
   }
 
