@@ -1,0 +1,7 @@
+{"at":"2026-01-14T15:00:00Z","ok":true,
+ "town":{"snowDepth":0.62,"season":"winter","code":75,"falling":"snow","intensity":0.9,"tempF":-12,"cloud":100,"wind":28,"day":true},
+ "bachelor":{"snowDepth":3.4,"season":"winter","code":0,"falling":null,"intensity":0,"tempF":-23,"cloud":20,"wind":44,"day":true},
+ "river":{"gauge":"14064500","cfs":11240,"time":"2026-01-14T06:45:00.000-08:00"},
+ "air":{"aqi":312,"pm25":262.4,"source":"Open-Meteo"},
+ "metar":{"station":"KBDN","raw":"KBDN 141453Z 27028G41KT 1/4SM +SN FG VV002 M24/M27 A2962","fog":true},
+ "credit":"Worst-case fixture: every part of the weather line at once, at its longest"}

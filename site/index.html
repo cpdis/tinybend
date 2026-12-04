@@ -18,6 +18,8 @@
 <link rel="preconnect" href="https://tiles.tinybend.city" crossorigin>
 <link rel="preload" href="https://tiles.tinybend.city/fonts/v1/parkly/Parkly-Soft.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="https://tiles.tinybend.city/fonts/v1/cartridge/Cartridge-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="https://tiles.tinybend.city/fonts/v1/cartridge/Cartridge-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="https://tiles.tinybend.city/fonts/v1/cartridge/Cartridge-Semibold.woff2" as="font" type="font/woff2" crossorigin>
 <script src="tileplan.js"></script>
 <script>
 // The tiles folder is what look/pyramid.js wrote, published to R2. ?tiles=<url> points the page
@@ -98,6 +100,16 @@ const opening = (() => {
   @font-face { font-family: "Cartridge"; font-weight: 400; font-display: swap; src: url(https://tiles.tinybend.city/fonts/v1/cartridge/Cartridge-Regular.woff2) format("woff2"); }
   @font-face { font-family: "Cartridge"; font-weight: 600; font-display: swap; src: url(https://tiles.tinybend.city/fonts/v1/cartridge/Cartridge-Semibold.woff2) format("woff2"); }
   @font-face { font-family: "Cartridge"; font-weight: 700; font-display: swap; src: url(https://tiles.tinybend.city/fonts/v1/cartridge/Cartridge-Bold.woff2) format("woff2"); }
+  /* Until those arrive the page is set in Arial (or its stand-ins) stretched to their sizes, so
+     nothing moves when they swap in: each size-adjust is the font's average letter width over
+     Arial's (English letter frequencies), and the overrides put the baseline where theirs is
+     (ascent 0.8 em, descent 0.2 em, line gap 0.2 em, all five faces). Parkly is capitals only,
+     so the places that use it are set in capitals and matched against Arial's capitals. */
+  @font-face { font-family: "Cartridge Fallback"; font-weight: 400; src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("Roboto"); size-adjust: 98.1%; ascent-override: 81.5%; descent-override: 20.4%; line-gap-override: 20.4%; }
+  @font-face { font-family: "Cartridge Fallback"; font-weight: 600; src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("Roboto Bold"); size-adjust: 93.3%; ascent-override: 85.7%; descent-override: 21.4%; line-gap-override: 21.4%; }
+  @font-face { font-family: "Cartridge Fallback"; font-weight: 700; src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("Roboto Bold"); size-adjust: 94.6%; ascent-override: 84.6%; descent-override: 21.1%; line-gap-override: 21.1%; }
+  @font-face { font-family: "Parkly Fallback"; src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("Roboto"); size-adjust: 71.3%; ascent-override: 112.2%; descent-override: 28.1%; line-gap-override: 28.1%; }
+  @font-face { font-family: "Parkly Condensed Fallback"; src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("Roboto"); size-adjust: 63.2%; ascent-override: 126.6%; descent-override: 31.6%; line-gap-override: 31.6%; }
 
   /* Four themes: season (summer, winter) by mode (light, dark). Every colour and the few lengths
      that change between them are registered properties, so a toggle fades the page from one theme
@@ -142,9 +154,9 @@ const opening = (() => {
     --sky-top: #5f9fd6; --sky-low: #eadbb8; --rock: #8b7b8c; --rock-shade: #645877; --snow: #f7f4ec;
     --snow-shade: #c8c3d8; --tree: #3f5a3a; --orb: #fff0bd; --star: #ffffff;
     --snowline: 0.18; --stars: 0; --capk: 0; --sx: 3px; --sy: 3px; --r: 3px;
-    --display: "Parkly Soft", "Cartridge", system-ui, sans-serif;
-    --display-narrow: "Parkly Condensed Soft", "Parkly Soft", "Cartridge", system-ui, sans-serif;
-    --ui: "Cartridge", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --display: "Parkly Soft", "Parkly Fallback", "Cartridge", system-ui, sans-serif;
+    --display-narrow: "Parkly Condensed Soft", "Parkly Condensed Fallback", "Parkly Soft", system-ui, sans-serif;
+    --ui: "Cartridge", "Cartridge Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
     --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
     color-scheme: light;
   }
@@ -206,7 +218,7 @@ const opening = (() => {
   html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
   html, body { overscroll-behavior: none; }
   button, a, .place { touch-action: manipulation; }
-  .btn, .seg button, .place { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  .btn, .seg button, .place, .search li { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
   body { font: 14px/1.4 var(--ui); color: var(--ink); overflow: hidden; }
   a { color: var(--water); }
   button { font: inherit; color: inherit; }
@@ -248,39 +260,53 @@ const opening = (() => {
   .title .sky { display: block; width: 100%; height: auto; aspect-ratio: 128 / 30; image-rendering: pixelated; border-radius: calc(var(--r) - 2px) calc(var(--r) - 2px) 0 0; border-bottom: 2px solid var(--edge); }
   .title .body { display: flex; gap: 10px; align-items: center; padding: 8px 10px 9px 8px; }
   .title .logo { width: 34px; height: 34px; flex: none; shape-rendering: crispEdges; background: var(--card-2); border: 2px solid var(--edge); border-radius: calc(var(--r) - 1px); box-sizing: border-box; padding: 2px; }
-  .title h1 { margin: 0; font: 400 26px/0.95 var(--display); letter-spacing: 0.02em; }
+  .title h1 { margin: 0; font: 400 26px/0.95 var(--display); letter-spacing: 0.02em; text-transform: uppercase; }
   .title p { margin: 3px 0 0; font-size: 12px; color: var(--muted); }
   .title .now { display: flex; align-items: center; gap: 6px; margin-top: 4px; font: 600 12px/1 var(--ui); color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
   .title .now i { width: 6px; height: 6px; background: var(--leaf); box-shadow: 0 0 0 1px var(--edge); }
 
   /* Search, season and actions, top right. */
   .bar {
-    position: fixed; z-index: 3; top: calc(12px + env(safe-area-inset-top)); right: calc(12px + env(safe-area-inset-right));
+    position: fixed; z-index: 4; top: calc(12px + env(safe-area-inset-top)); right: calc(12px + env(safe-area-inset-right));
     display: flex; gap: 8px; align-items: flex-start;
   }
-  .search { position: relative; width: 230px; background: none; border: 0; box-shadow: none; }
+  /* z-index: the results list hangs below the box; on narrow screens the season switch and the
+     buttons wrap under it, and would otherwise paint over the first results. */
+  .search { position: relative; z-index: 1; width: 230px; background: none; border: 0; box-shadow: none; }
   .search input {
     width: 100%; height: 34px; box-sizing: border-box; padding: 0 10px 0 32px; font: 16px var(--ui); /* 16px stops iOS zooming in. */
     background: var(--card); color: var(--ink); border: 2px solid var(--edge); border-radius: var(--r); box-shadow: 2px 2px 0 var(--shadow);
   }
   .search input::placeholder { color: var(--muted); }
+  /* The clear button, in the icons' pixels and the theme's colour rather than the browser's blue. */
+  .search input::-webkit-search-cancel-button {
+    -webkit-appearance: none; appearance: none; width: 10px; height: 10px; margin: 0 -2px 0 6px; cursor: pointer; background: var(--muted);
+    -webkit-mask: var(--x-mask) center / 10px 10px no-repeat; mask: var(--x-mask) center / 10px 10px no-repeat;
+  }
+  :root { --x-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h2v2H0zM8 0h2v2H8zM2 2h2v2H2zM6 2h2v2H6zM4 4h2v2H4zM2 6h2v2H2zM6 6h2v2H6zM0 8h2v2H0zM8 8h2v2H8z'/%3E%3C/svg%3E"); }
   .search > svg { position: absolute; left: 10px; top: 10px; width: 14px; height: 14px; color: var(--muted); shape-rendering: crispEdges; pointer-events: none; }
   .search ul { list-style: none; margin: 6px 0 0; padding: 4px 0; max-height: 50vh; max-height: 50dvh; overflow-y: auto; overscroll-behavior: contain; position: absolute; left: 0; right: 0; }
   .search ul:empty { display: none; }
-  .search li { padding: 7px 10px; cursor: pointer; display: flex; justify-content: space-between; gap: 8px; }
+  .search li { padding: 7px 10px; cursor: pointer; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
   .search li[aria-selected="true"] { background: var(--hover); }
-  .search li small { color: var(--muted); flex: none; }
-  .search li span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* A name is what you pick by, so it gets the room: up to two lines, then an ellipsis (the full
+     name is the row's tooltip). The kind gives way first, cut short at two fifths of the row. */
+  .search li span { min-width: 0; overflow: hidden; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+  .search li small { color: var(--muted); flex: 0 1 auto; min-width: 0; max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .search li.none { color: var(--muted); cursor: default; }
   .pin { width: 20px; height: 28px; pointer-events: none; }
   .pin svg { display: block; width: 100%; height: 100%; shape-rendering: crispEdges; }
 
   /* The season switch. */
-  .weather-line { font: 600 11px/1.3 var(--ui); color: var(--muted); margin-top: 2px; }
-  .weather-line:empty { display: none; }
+  /* One line per box and one for the river (site/weather.js). The three lines are kept from the
+     first paint, so the card doesn't grow when the report lands; with no report they go. */
+  .weather-line { font: 600 11px/1.3 var(--ui); color: var(--muted); margin-top: 2px; white-space: pre-line; min-height: 3.9em; font-variant-numeric: tabular-nums; }
+  .weather-line[data-state="none"] { display: none; }
   .seg { display: inline-flex; padding: 2px; gap: 2px; height: 34px; box-sizing: border-box; }
   .seg button { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; padding: 0 9px; border-radius: calc(var(--r) - 2px); font: 700 14px/1 var(--ui); cursor: pointer; color: var(--muted); }
   .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+  /* Pressed, a segment sinks a pixel, as the chunky buttons do. */
+  .seg button:active { transform: translateY(1px); }
 
   /* Map controls, right edge. */
   .rail {
@@ -293,6 +319,7 @@ const opening = (() => {
   .minimap {
     position: absolute; z-index: 3; left: calc(12px + env(safe-area-inset-left)); bottom: calc(12px + env(safe-area-inset-bottom));
     width: 220px; overflow: hidden; background: var(--paper); padding: 0;
+    aspect-ratio: 147456 / 81920; /* LAYOUT's width / height, so the card has its size before the map's script runs */
   }
   .minimap::before { display: none; }
   .minimap > div { width: 100%; }
@@ -310,7 +337,7 @@ const opening = (() => {
   .places .btn svg { width: 10px; height: 10px; transition: transform 150ms var(--ease-out); }
   .places[data-open="false"] .btn svg { transform: rotate(180deg); }
   .places[data-open="false"] .strip { display: none; }
-  .strip { display: flex; gap: 8px; overflow-x: auto; overscroll-behavior-x: contain; max-width: 100%; padding: 10px 4px 6px 2px; scrollbar-width: thin; }
+  .strip { display: flex; gap: 8px; overflow-x: auto; overscroll-behavior-x: contain; max-width: 100%; padding: 10px 4px 6px 2px; scrollbar-width: thin; scroll-snap-type: x proximity; scroll-padding-inline: 32px; }
   /* Where the strip runs on past its edge, the cards dissolve into the map through a 4 × 4
      ordered dither in 2 px steps, so the cut reads as pixel art rather than a hard crop. */
   :root { --dither-in: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='8' shape-rendering='crispEdges'%3E%3Cpath d='M4 4h2v2h-2zM8 0h2v2h-2zM8 4h2v2h-2zM10 2h2v2h-2zM12 0h2v2h-2zM12 4h2v2h-2zM14 2h2v2h-2zM14 6h2v2h-2zM16 0h2v2h-2zM16 4h2v2h-2zM18 0h2v2h-2zM18 2h2v2h-2zM18 6h2v2h-2zM20 0h2v2h-2zM20 4h2v2h-2zM22 0h2v2h-2zM22 2h2v2h-2zM22 4h2v2h-2zM22 6h2v2h-2zM24 0h2v2h-2zM24 4h2v2h-2zM26 0h2v2h-2zM26 2h2v2h-2zM26 4h2v2h-2zM26 6h2v2h-2zM28 0h2v2h-2zM28 4h2v2h-2zM28 6h2v2h-2zM30 0h2v2h-2zM30 2h2v2h-2zM30 4h2v2h-2zM30 6h2v2h-2z'/%3E%3C/svg%3E"); --dither-out: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='8' shape-rendering='crispEdges'%3E%3Cpath transform='matrix(-1 0 0 1 32 0)' d='M4 4h2v2h-2zM8 0h2v2h-2zM8 4h2v2h-2zM10 2h2v2h-2zM12 0h2v2h-2zM12 4h2v2h-2zM14 2h2v2h-2zM14 6h2v2h-2zM16 0h2v2h-2zM16 4h2v2h-2zM18 0h2v2h-2zM18 2h2v2h-2zM18 6h2v2h-2zM20 0h2v2h-2zM20 4h2v2h-2zM22 0h2v2h-2zM22 2h2v2h-2zM22 4h2v2h-2zM22 6h2v2h-2zM24 0h2v2h-2zM24 4h2v2h-2zM26 0h2v2h-2zM26 2h2v2h-2zM26 4h2v2h-2zM26 6h2v2h-2zM28 0h2v2h-2zM28 4h2v2h-2zM28 6h2v2h-2zM30 0h2v2h-2zM30 2h2v2h-2zM30 4h2v2h-2zM30 6h2v2h-2z'/%3E%3C/svg%3E"); }
@@ -322,13 +349,13 @@ const opening = (() => {
   .strip.more-l { --fade-l: var(--dither-in); }
   .strip.more-r { --fade-r: var(--dither-out); }
   .place {
-    position: relative; flex: none; width: 116px; padding: 0; text-align: left; cursor: pointer; overflow: visible;
+    position: relative; flex: none; width: 116px; padding: 0; text-align: left; cursor: pointer; overflow: visible; scroll-snap-align: start;
     background: var(--card); border: 2px solid var(--edge); border-radius: var(--r); box-shadow: 2px 2px 0 var(--shadow);
   }
   .place:active { transform: translate(2px, 2px); box-shadow: none; }
   .place .thumb { position: relative; height: 70px; overflow: hidden; background: var(--paper); border-bottom: 2px solid var(--edge); border-radius: calc(var(--r) - 2px) calc(var(--r) - 2px) 0 0; }
   .place .thumb img { position: absolute; image-rendering: pixelated; }
-  .place span { display: block; padding: 5px 7px 6px; min-height: 2.4em; font: 400 13px/1.15 var(--display-narrow); letter-spacing: 0.02em; }
+  .place span { display: block; padding: 5px 7px 6px; min-height: 2.4em; font: 400 13px/1.15 var(--display-narrow); letter-spacing: 0.02em; text-transform: uppercase; }
 
   /* Attribution, bottom right. */
   .credit {
@@ -341,6 +368,7 @@ const opening = (() => {
     .btn:not(.accent):hover { background: var(--hover); }
     .btn.accent:hover { filter: brightness(1.08); }
     .search li:hover { background: var(--hover); }
+    .seg button[aria-pressed="false"]:hover { color: var(--ink); }
     .place:hover { transform: translateY(-2px); }
     .place:hover:active { transform: translate(2px, 2px); }
   }
@@ -349,7 +377,7 @@ const opening = (() => {
     position: absolute; z-index: 2; right: calc(12px + env(safe-area-inset-right)); bottom: calc(var(--credit-clear, calc(26px + env(safe-area-inset-bottom))) + 8px);
     padding: 8px 10px 7px; font: 600 12px/1.2 var(--ui); pointer-events: none; max-width: 200px;
   }
-  .trails-legend b { display: block; margin-bottom: 5px; font: 400 15px/1 var(--display); letter-spacing: 0.02em; }
+  .trails-legend b { display: block; margin-bottom: 5px; font: 400 15px/1 var(--display); letter-spacing: 0.02em; text-transform: uppercase; }
   .trails-legend ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
   .trails-legend[data-season="winter"] ul.summer, .trails-legend[data-season="summer"] ul.winter { display: none; }
   .trails-legend[data-season="both"] ul.summer { margin-top: 4px; }
@@ -369,29 +397,44 @@ const opening = (() => {
   #trails[aria-busy="true"] svg { animation: tb-blink 0.9s steps(1) infinite; }
   .toast {
     position: fixed; z-index: 6; left: 50%; top: calc(64px + env(safe-area-inset-top)); transform: translateX(-50%);
-    padding: 8px 12px; font: 700 14px/1.2 var(--ui); pointer-events: none; transition: opacity 0.2s; opacity: 0; max-width: calc(100vw - 48px); text-align: center;
+    padding: 8px 12px; font: 700 14px/1.2 var(--ui); pointer-events: none; opacity: 0; max-width: calc(100vw - 48px); text-align: center;
   }
-  .toast.show { opacity: 1; }
+  /* The toast and the loading chip drop in from a few pixels up (200 ms) and leave a little faster
+     (150 ms). Transitions, not keyframes, so a second toast picks up from where the first is. */
+  .toast, .loading { transform: translate(-50%, -6px); transition: opacity 150ms var(--ease-out), transform 150ms var(--ease-out); }
+  .toast.show, .loading.show { opacity: 1; transform: translate(-50%, 0); transition-duration: 200ms; }
+  @media (prefers-reduced-motion: reduce) { .toast, .loading { transform: translate(-50%, 0); } }
   .loading {
     position: fixed; z-index: 5; left: 50%; top: calc(64px + env(safe-area-inset-top)); transform: translateX(-50%);
     display: flex; align-items: center; gap: 8px; padding: 7px 11px; font: 700 13px/1 var(--ui); pointer-events: none;
-    opacity: 0; transition: opacity 0.25s;
+    opacity: 0;
   }
-  .loading.show { opacity: 1; }
   .loading i { width: 4px; height: 4px; background: var(--accent); animation: tb-blink 0.9s steps(1) infinite; }
   .loading i:nth-child(3) { animation-delay: 0.3s; }
   .loading i:nth-child(4) { animation-delay: 0.6s; }
   @keyframes tb-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
-  @media (prefers-reduced-motion: reduce) { .loading i { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .loading i, #trails[aria-busy="true"] svg { animation: none; } }
 
-  dialog.about { max-width: min(440px, calc(100vw - 32px)); padding: 18px 20px; color: var(--ink); overflow: visible; }
+  /* overflow stays visible for the winter snow on the card's top edge, so the text scrolls in its
+     own box: on a phone held sideways the card is taller than the screen, and Close was off it. */
+  dialog.about { max-width: min(484px, calc(100vw - 32px)); padding: 18px 20px; color: var(--ink); overflow: visible; box-sizing: border-box; max-height: calc(100dvh - 32px); }
+  dialog.about[open] { display: flex; flex-direction: column; }
+  dialog.about .about-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin: 0 -8px; padding: 0 8px; }
   dialog.about::backdrop { background: rgb(0 0 0 / 0.35); }
-  dialog.about h2 { margin: 0 0 8px; font: 400 24px/1 var(--display); letter-spacing: 0.02em; }
+  /* Opening, it fades and settles from 97% (a modal, so from its centre); closing is instant. */
+  dialog.about[open] { transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out); }
+  dialog.about[open]::backdrop { transition: background-color 200ms var(--ease-out); }
+  @starting-style {
+    dialog.about[open] { opacity: 0; transform: scale(0.97); }
+    dialog.about[open]::backdrop { background-color: rgb(0 0 0 / 0); }
+  }
+  @media (prefers-reduced-motion: reduce) { @starting-style { dialog.about[open] { transform: none; } } }
+  dialog.about h2 { margin: 0 0 8px; font: 400 24px/1 var(--display); letter-spacing: 0.02em; text-transform: uppercase; }
   dialog.about p { margin: 0 0 10px; }
   dialog.about small { color: var(--muted); }
-  dialog.about form { text-align: right; margin-top: 8px; }
+  dialog.about form { flex: none; text-align: right; margin-top: 8px; }
   /* What's new: its own scroll box, so About stays shorter than a phone's screen. */
-  dialog.about h3 { margin: 14px 0 6px; font: 400 18px/1 var(--display); letter-spacing: 0.02em; }
+  dialog.about h3 { margin: 14px 0 6px; font: 400 18px/1 var(--display); letter-spacing: 0.02em; text-transform: uppercase; }
   .news { list-style: none; margin: 0 0 12px; padding: 0 6px 0 0; height: min(13.5em, 27vh); overflow-y: auto; overscroll-behavior: contain; font-size: 13px; border-block: 2px solid var(--line); }
   .news li { display: flex; gap: 10px; padding: 6px 0; }
   .news li + li { border-top: 1px dashed var(--line); }
@@ -421,7 +464,12 @@ const opening = (() => {
     .bar { left: calc(12px + 214px + 12px + env(safe-area-inset-left)); }
     .bar .label { display: none; }
   }
+  /* The title card's height, measured by the script once it runs (--title-h). These are what it
+     measures with the fonts and the three weather lines, so the first paint already has the
+     bar and the trail key where they end up. */
+  :root { --title-h: 207px; }
   @media (max-width: 640px) {
+    :root { --title-h: 151px; }
     .title { width: 214px; }
     .title .body { padding: 6px 8px 7px 6px; gap: 8px; }
     .title .logo { width: 30px; height: 30px; }
@@ -464,7 +512,7 @@ const opening = (() => {
 <div class="bar">
   <div class="search" role="combobox" aria-haspopup="listbox" aria-owns="results" aria-expanded="false">
     <svg viewBox="0 0 14 14" aria-hidden="true"><path fill="currentColor" d="M4 0h4v2h-4zM2 2h2v2h-2zM8 2h2v2h-2zM0 4h2v4h-2zM10 4h2v4h-2zM2 8h2v2h-2zM8 8h2v2h-2zM4 10h4v2h-4zM10 10h2v2h-2zM12 12h2v2h-2z"/></svg>
-    <input id="query" type="search" placeholder="Search a place or address" autocomplete="off" aria-controls="results" aria-label="Find a place">
+    <input id="query" type="search" placeholder="Search a place or address" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-controls="results" aria-label="Find a place">
     <ul id="results" class="card" role="listbox"></ul>
   </div>
   <div class="seg card" role="group" aria-label="Season">
@@ -506,6 +554,7 @@ const opening = (() => {
   </button>
   <button class="btn square" type="button" id="trails" aria-label="Trail map" aria-pressed="false" title="Trail map">
     <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M1 12h3v3h-3zM5 10h3v2h-3zM9 8h3v2h-3zM12 5h3v2h-3zM8 3h3v2h-3zM4 1h3v2h-3z"/></svg>
+  </button>
   <button class="btn square" type="button" id="ale" aria-label="Bend Ale Trail" aria-pressed="false" title="Bend Ale Trail">
     <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 1h8v14h-8zM11 6h3v6h-3v-1h2v-4h-2z"/><path class="beer" d="M4 6h6v8h-6z"/><path class="foam" d="M4 2h6v3h-6z"/></svg>
   </button>
@@ -554,6 +603,7 @@ const opening = (() => {
 <div class="loading card" id="loading" aria-hidden="true"><span>Drawing the map</span><i></i><i></i><i></i></div>
 
 <dialog class="about card" id="about-dialog">
+  <div class="about-body">
   <h2>Tiny Bend</h2>
   <p>Bend, Oregon, and Mt. Bachelor, drawn as one big pixel-art picture. A small image model, trained on Bend, redrew renders of the town's 3D model one block at a time.</p>
   <p>The switch at the top changes the season. Winter is the summer map painted over by a second small model: the morning after a big storm, with the river running open and the main roads ploughed. Live, the default, shows town and Bachelor each as they are today: snowy where there is snow on the ground, and with snow or rain falling where it is falling.</p>
@@ -562,10 +612,10 @@ const opening = (() => {
   <h3 id="news-title">What's new</h3>
   <ol class="news" id="news" aria-labelledby="news-title" tabindex="0"></ol>
   <p><small>3D model: Google. Map data © OpenStreetMap contributors. Search: places and addresses from Overture Maps (CDLA Permissive 2.0, with OpenStreetMap, Foursquare, AllThePlaces and the State of Oregon's address points). Relief: Copernicus DEM GLO-30, © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018, provided under COPERNICUS by the European Union and ESA. Type: Parkly and Cartridge by SimpleBits. Life on the map: routes from OpenStreetMap (ODbL), heights from USGS 3DEP; the people are made up, placed where people go. Live weather: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0) and NOAA's aviationweather.gov. Trail map: runs, lifts and trails from OpenStreetMap (ODbL) on USGS 3DEP heights; not for navigation. Lifts and runs open today: Mt. Bachelor's lift and trail report.</small></p>
+  </div>
   <form method="dialog"><button class="btn" type="submit">Close</button></form>
 </dialog>
 
-<!-- OpenSeadragon 4.1.0 (BSD, vendor/openseadragon-LICENSE.txt). The hash is the published file's. -->
 <script type="module" src="edge/edge.js"></script>
 <script type="module" src="life/life.js"></script>
 <script type="module" src="life/streets.js"></script>
@@ -575,8 +625,12 @@ const opening = (() => {
 <script type="module" src="ale-trail/ale-trail.js"></script>
 <script type="module" src="topbar.js"></script>
 <script type="module" src="perf.js"></script>
-<script src="vendor/openseadragon-4.1.0.min.js" integrity="sha512-VKBuvrXdP1AXvfs+m4l3ZNZSI4PFJF0K0hGJJZ4RiNRkvFMO4IwFRHkoTc7xsdZhMgkLn+Ioq4elndAZicBcRQ=="></script>
 <script>
+// Everything up to the map runs before OpenSeadragon's script has arrived (it follows this one),
+// so the title, the bar, the strip and the minimap's card are laid out at their final sizes
+// from the first paint. On a slow connection that script takes seconds, and the Places strip
+// used to appear only then, pushing its own button up under the thumb.
+
 // The Places strip: short names and centres in map pixels, from places/landmark-frames.json
 // (each frame's corner plus half its 1,024 px side).
 const PLACES = [
@@ -898,6 +952,32 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "/" && !e.target.closest("input, textarea, [contenteditable]")) { e.preventDefault(); $("query").focus(); }
 });
 
+// The Places cards, at their full size now; their pictures come once the map is open (below).
+const placeCards = PLACES.map((place) => {
+  const card = document.createElement("button");
+  card.type = "button";
+  card.className = "place";
+  card.innerHTML = `<div class="thumb"></div><span></span>`;
+  card.querySelector("span").textContent = place.name;
+  card.addEventListener("click", () => window.tinybend?.goTo(place));
+  $("strip").append(card);
+  return card;
+});
+// Dither the strip's ends only where there are more cards to scroll to.
+(() => {
+  const strip = $("strip");
+  const edges = () => {
+    const end = strip.scrollWidth - strip.clientWidth;
+    strip.classList.toggle("more-l", strip.scrollLeft > 1);
+    strip.classList.toggle("more-r", strip.scrollLeft < end - 1);
+  };
+  strip.addEventListener("scroll", edges, { passive: true });
+  new ResizeObserver(edges).observe(strip);
+})();
+</script>
+<!-- OpenSeadragon 4.1.0 (BSD, vendor/openseadragon-LICENSE.txt). The hash is the published file's. -->
+<script src="vendor/openseadragon-4.1.0.min.js" integrity="sha512-VKBuvrXdP1AXvfs+m4l3ZNZSI4PFJF0K0hGJJZ4RiNRkvFMO4IwFRHkoTc7xsdZhMgkLn+Ioq4elndAZicBcRQ=="></script>
+<script>
 // ---- The map ----
 Promise.resolve(base === TILES ? LAYOUT : fetch(`${base}/tiles.json`).then((reply) => reply.json())).then((layout) => {
   const side = layout.tile * 2 ** layout.maxZoom;
@@ -990,7 +1070,7 @@ Promise.resolve(base === TILES ? LAYOUT : fetch(`${base}/tiles.json`).then((repl
   let settle;
   const settled = new Promise((done) => { settle = done; });
   setTimeout(() => settle(), 8000);
-  window.tinybend = { viewer, layout, settled, setSeason, setTheme, showSeason, SPLIT, toast };
+  window.tinybend = { viewer, layout, settled, setSeason, setTheme, showSeason, SPLIT, toast, goTo };
   viewer.addOnceHandler("open", () => {
     if (root.dataset.mode === "live") applyLive(window.tinybendWeather?.boxes ?? null);
     else if (root.dataset.season === "winter") showSeason("winter");
@@ -1100,16 +1180,11 @@ Promise.resolve(base === TILES ? LAYOUT : fetch(`${base}/tiles.json`).then((repl
   } else $("fullscreen").hidden = true;
 
   // Places strip: each card's picture is cut from the map's own tiles, two levels above full
-  // size, fetched once the map itself is sharp.
+  // size, fetched once the map itself is sharp. The cards themselves are already up (above).
   const thumbZoom = layout.maxZoom - 2;
   const thumbs = [];
-  for (const place of PLACES) {
-    const card = document.createElement("button");
-    card.type = "button";
-    card.className = "place";
-    card.innerHTML = `<div class="thumb"></div><span></span>`;
-    card.querySelector("span").textContent = place.name;
-    const thumb = card.querySelector(".thumb");
+  PLACES.forEach((place, i) => {
+    const thumb = placeCards[i].querySelector(".thumb");
     const W = 116, H = 70, across = 1100, scale = W / across;
     const left = place.x - layout.x - across / 2, top = place.y - layout.y - (H / scale) / 2;
     const span = layout.tile * 2 ** (layout.maxZoom - thumbZoom);
@@ -1123,19 +1198,8 @@ Promise.resolve(base === TILES ? LAYOUT : fetch(`${base}/tiles.json`).then((repl
         thumb.append(img);
       }
     }
-    card.addEventListener("click", () => goTo(place));
-    $("strip").append(card);
-  }
+  });
   settled.then(() => { for (const [img, src] of thumbs) img.src = src; });
-  // Dither the strip's ends only where there are more cards to scroll to.
-  const strip = $("strip");
-  const edges = () => {
-    const end = strip.scrollWidth - strip.clientWidth;
-    strip.classList.toggle("more-l", strip.scrollLeft > 1);
-    strip.classList.toggle("more-r", strip.scrollLeft < end - 1);
-  };
-  strip.addEventListener("scroll", edges, { passive: true });
-  new ResizeObserver(edges).observe(strip);
 
   // Search: the Places strip, then every named place and address in OpenStreetMap inside the
   // two boxes (look/site-places.js builds site/search/). Static files, loaded on first use:
@@ -1221,6 +1285,7 @@ Promise.resolve(base === TILES ? LAYOUT : fetch(`${base}/tiles.json`).then((repl
       name.textContent = p.name;
       kind.textContent = p.kind ?? "";
       li.append(name, kind);
+      li.title = p.kind ? `${p.name} · ${p.kind}` : p.name;
       li.setAttribute("aria-selected", String(i === picked));
       li.addEventListener("pointerdown", (e) => { e.preventDefault(); choose(p); });
       return li;

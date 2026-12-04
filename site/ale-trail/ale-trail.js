@@ -20,7 +20,8 @@ export const PINT = `<svg viewBox="0 0 16 16" aria-hidden="true">
 </svg>`;
 
 const css = `
-  .ale-pin { width: 26px; height: 32px; cursor: pointer; filter: drop-shadow(2px 2px 0 var(--shadow)); touch-action: manipulation; }
+  .ale-pin { width: 26px; height: 32px; cursor: pointer; filter: drop-shadow(2px 2px 0 var(--shadow)); touch-action: manipulation;
+    user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
   .ale-pin .badge { position: absolute; left: 0; top: 0; width: 22px; height: 22px; display: grid; place-items: center;
     background: var(--card); color: var(--edge); border: 2px solid var(--edge); border-radius: 4px; }
   .ale-pin .badge svg { width: 16px; height: 16px; shape-rendering: crispEdges; }
@@ -28,14 +29,22 @@ const css = `
   .ale-pin .foam { fill: #fffaf0; }
   .ale-pin .tail { position: absolute; left: 10px; top: 24px; width: 6px; height: 8px; background: var(--edge);
     clip-path: polygon(0 0, 100% 0, 50% 100%); }
-  .ale-pin:hover .badge, .ale-pin.open .badge { background: var(--accent); }
-  .ale-pin:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-  .ale-card { position: fixed; z-index: 40; width: min(260px, calc(100vw - 32px)); padding: 12px 14px 12px; pointer-events: auto; }
+  .ale-pin.open .badge { background: var(--accent); }
+  /* Hover only where there is a pointer that hovers: a tap would leave it stuck on a phone. */
+  @media (hover: hover) and (pointer: fine) { .ale-pin:hover .badge { background: var(--accent); } }
+  .ale-pin:focus-visible { outline: 2px solid var(--spark); outline-offset: 2px; }
+  /* The card grows out of its pint (--from, set by place()) over 150 ms; closing is instant. */
+  .ale-card { position: fixed; z-index: 40; width: min(260px, calc(100vw - 32px)); padding: 12px 14px 12px; pointer-events: auto;
+    transform-origin: var(--from, 50% 100%); transition: opacity 150ms cubic-bezier(0.23, 1, 0.32, 1), transform 150ms cubic-bezier(0.23, 1, 0.32, 1); }
+  @starting-style { .ale-card { opacity: 0; transform: scale(0.96); } }
+  @media (prefers-reduced-motion: reduce) { @starting-style { .ale-card { transform: none; } } }
   .ale-card h3 { margin: 0 24px 4px 0; font: 400 19px/1.05 var(--display); text-transform: uppercase; letter-spacing: 0.02em; }
   .ale-card p { margin: 0; font-size: 12.5px; color: var(--muted); }
   .ale-card .where { color: var(--ink); }
   .ale-card a { color: var(--accent); font-weight: 600; }
-  .ale-card .x { position: absolute; top: 6px; right: 6px; width: 24px; height: 24px; border: 0; background: none; color: var(--ink); cursor: pointer; font: 700 16px/1 var(--ui); }
+  /* A 32 px target round a 10 px pixel cross, in the rail's style rather than a typed "×". */
+  .ale-card .x { position: absolute; top: 2px; right: 2px; width: 32px; height: 32px; display: grid; place-items: center; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer; touch-action: manipulation; }
+  .ale-card .x svg { width: 10px; height: 10px; shape-rendering: crispEdges; }
   .btn.square svg .beer { fill: currentColor; opacity: 0.45; }
   .btn.square svg .foam { fill: currentColor; opacity: 0; }
 `;
@@ -61,7 +70,7 @@ function start({ viewer, layout }) {
     card.className = "card ale-card";
     card.setAttribute("role", "dialog");
     card.setAttribute("aria-label", stop.name);
-    card.innerHTML = `<button class="x" type="button" aria-label="Close">×</button><h3></h3><p class="where"></p><p class="territory"></p><p><a href="https://bendaletrail.com/" target="_blank" rel="noopener">On the Bend Ale Trail</a></p>`;
+    card.innerHTML = `<button class="x" type="button" aria-label="Close"><svg viewBox="0 0 10 10" aria-hidden="true"><path fill="currentColor" d="M0 0h2v2H0zM8 0h2v2H8zM2 2h2v2H2zM6 2h2v2H6zM4 4h2v2H4zM2 6h2v2H2zM6 6h2v2H6zM0 8h2v2H0zM8 8h2v2H8z"/></svg></button><h3></h3><p class="where"></p><p class="territory"></p><p><a href="https://bendaletrail.com/" target="_blank" rel="noopener">On the Bend Ale Trail</a></p>`;
     card.querySelector("h3").textContent = stop.name;
     card.querySelector(".where").textContent = stop.address;
     card.querySelector(".territory").textContent = `${stop.territory} territory`;
@@ -75,9 +84,11 @@ function start({ viewer, layout }) {
     const r = openPin.getBoundingClientRect(), w = card.offsetWidth, h = card.offsetHeight;
     const left = Math.min(Math.max(16, r.left + r.width / 2 - w / 2), innerWidth - w - 16);
     let top = r.top - h - 10;
-    if (top < 16) top = r.bottom + 10;
+    const below = top < 16;
+    if (below) top = r.bottom + 10;
     card.style.left = `${left}px`;
     card.style.top = `${top}px`;
+    card.style.setProperty("--from", `${Math.round(r.left + r.width / 2 - left)}px ${below ? "0" : "100%"}`);
     if (r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) closeCard();
   }
   viewer.addHandler("update-viewport", place);
