@@ -6,6 +6,9 @@
 // folded: lower case, no brackets, no "express", "chair", "lift" or "carpet", no spaces or
 // punctuation, and failing that within two letters. A run is open when any of its parts is.
 //
+// Nordic, snowshoe, hiking and uphill trails are matched apart from the runs ("Early Riser" is a
+// lift and a Nordic loop), as paths.
+//
 // ?bachelor=open shows every lift running and every run open, whatever the report says.
 
 const params = new URLSearchParams(globalThis.location?.search ?? "");
@@ -30,8 +33,9 @@ function distance(a, b) {
 const OPEN = new Set(["open", "opening", "partial", "partially_open"]);
 
 /**
- * The report read for one season: { season, lifts, open, total, lift(name), run(name) }, where
- * lift and run answer "open", "closed" or null when the report has no such name.
+ * The report read for one season: { season, open, total, runsOpen, runsTotal, pathsOpen,
+ * pathsTotal, lift(name), run(name), path(name) }, where open and total count lifts, and lift,
+ * run and path answer "open", "closed" or null when the report has no such name.
  */
 export function readReport(report, season) {
   const pick = (rows, nameAt = 0, statusAt = 1, seasonAt) => {
@@ -46,7 +50,9 @@ export function readReport(report, season) {
     return map;
   };
   const lifts = pick(report?.lifts, 0, 1, 2);
-  const runs = pick((report?.trails ?? []).filter((t) => !/cross_country|snowshoe|hiking|uphill/.test(t[2] ?? "")), 0, 1, 3);
+  const PATH = /cross_country|snowshoe|hiking|uphill/;
+  const runs = pick((report?.trails ?? []).filter((t) => !PATH.test(t[2] ?? "")), 0, 1, 3);
+  const paths = pick((report?.trails ?? []).filter((t) => PATH.test(t[2] ?? "")), 0, 1, 3);
   const look = (map) => {
     const cache = new Map();
     return (name) => {
@@ -63,8 +69,11 @@ export function readReport(report, season) {
       return answer;
     };
   };
-  const open = [...lifts.values()].filter(Boolean).length;
-  return { season, open: FORCE_OPEN ? lifts.size : open, total: lifts.size, lift: look(lifts), run: look(runs) };
+  const count = (map) => (FORCE_OPEN ? map.size : [...map.values()].filter(Boolean).length);
+  return {
+    season, open: count(lifts), total: lifts.size, runsOpen: count(runs), runsTotal: runs.size, pathsOpen: count(paths), pathsTotal: paths.size,
+    lift: look(lifts), run: look(runs), path: look(paths),
+  };
 }
 
 let current = null, fetched = 0;

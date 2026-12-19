@@ -66,4 +66,11 @@ assert(today.run("Cliffhanger") === "open" && today.run("Rooster Tail") === "ope
 assert(today.open === 1 && today.total === 2 && readReport(report, "summer").lift("Pine Marten Express") === "closed", "each season reads its own rows");
 assert(styleOf({ k: "run", l: "blue" }, "winter", true, "closed").dash && !styleOf({ k: "run", l: "blue" }, "winter", true, "open").dash, "closed runs dashed, open ones solid");
 
+// Nordic loops and uphill routes are read apart from the runs, and counted for the key.
+const mixed = { lifts: [["Early Riser", "expected", "winter"]], trails: [["Early Riser", "open", "cross_country_trail", "winter"], ["Woody's Way Loop", "open", "cross_country_trail", "winter"], ["Todd Creek", "closed", "cross_country_trail", "winter"], ["Coffee", "closed", "alpine_trail", "winter"]] };
+const quiet = readReport(mixed, "winter");
+assert(quiet.lift("Early Riser") === "closed" && quiet.path("Early Riser") === "open", "a lift and a Nordic loop of one name stay apart");
+assert(quiet.path("Woody's Way") === "open" && quiet.path("Todd Creek") === "closed" && quiet.run("Woody's Way") === null, "Nordic loops by name, not runs");
+assert(quiet.open === 0 && quiet.runsOpen === 0 && quiet.runsTotal === 1 && quiet.pathsOpen === 2 && quiet.pathsTotal === 3, `counts (${JSON.stringify(quiet)})`);
+
 console.log("trails: ok");

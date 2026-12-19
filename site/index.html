@@ -386,7 +386,15 @@ const opening = (() => {
   /* Black signs keep a white edge on a night card, as the lines keep theirs on the snow. */
   :root[data-theme="dark"] .trails-legend .k { stroke: #ffffff; stroke-width: 1; paint-order: stroke; }
   .trails-legend .live { margin: 6px 0 0; font: 700 11px/1.25 var(--ui); white-space: normal; }
-  .trails-legend[data-season="summer"] .live { display: none; }
+  /* Open runs only: a pixel tick box, the one part of the key that takes a click. */
+  .trails-legend .open-only {
+    pointer-events: auto; display: flex; align-items: center; gap: 7px; margin: 7px 0 0; padding: 0;
+    font: 700 12px/1.2 var(--ui); color: var(--ink); background: none; border: 0; cursor: pointer;
+  }
+  .trails-legend .open-only[hidden] { display: none; }
+  .trails-legend .open-only .box { width: 12px; height: 12px; flex: none; box-shadow: inset 0 0 0 2px var(--ink); background: var(--card); }
+  .trails-legend .open-only[aria-pressed="true"] .box { background: var(--accent); box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 4px var(--card); }
+  .trails-legend .open-only:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .trails-legend small { display: block; margin-top: 5px; font-size: 10px; color: var(--muted); }
   .trails-tip {
     position: fixed; z-index: 6; padding: 5px 8px 6px; pointer-events: none; display: grid; gap: 1px; max-width: 240px;
@@ -592,7 +600,8 @@ const opening = (() => {
     <li><svg viewBox="0 0 22 10"><path fill="#2b2420" d="M1 3h20v4h-20z"/><path fill="#1ea7a0" d="M2 4h18v2h-18z"/></svg>Running and hiking</li>
     <li><svg viewBox="0 0 22 10"><path fill="#2b2420" d="M1 3h20v3h-20z"/><path fill="#f6efd9" d="M2 4h18v1h-18z"/></svg>Paved path</li>
   </ul>
-  <p class="live" id="trails-live" hidden></p>
+  <button type="button" class="open-only" id="trails-open" aria-pressed="false" hidden><span class="box" aria-hidden="true"></span><span class="label">Open runs only</span></button>
+  <p class="live" id="trails-live" aria-live="polite" hidden></p>
   <small>From OpenStreetMap; lifts and runs open today from Mt. Bachelor's report. Hover or tap a line for its name.</small>
 </aside>
 <div class="trails-tip card" id="trails-tip" role="status" hidden></div>

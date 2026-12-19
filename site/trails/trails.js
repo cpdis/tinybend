@@ -10,6 +10,11 @@
 //
 // Off until asked for: the rail's trail button (remembered on this device), or ?trails=on.
 // Hover a line (or tap it on a phone) for its name.
+//
+// "Open runs only", a switch on the key (remembered too, or ?runs=open, which also turns the
+// trail map on): on Mt. Bachelor only what the resort's report calls open today is drawn, lifts,
+// runs, parks, bowls and Nordic loops alike, every one with its gold edge. A line the report
+// doesn't name can't be shown open, so it goes too. Town's trails are left as they are.
 
 import { inked, wipe, fit, park, settle, slider } from "../ink.js";
 
@@ -174,7 +179,13 @@ async function start({ viewer, layout, settled }) {
   const legend = document.getElementById("trails-legend");
   const tip = document.getElementById("trails-tip");
   const asked = params.get("trails");
-  const state = { on: asked === "on" || (asked !== "off" && store.get("tb-trails") === "on"), data: null, loading: null };
+  const onlyAsked = params.get("runs");
+  const state = {
+    on: asked === "on" || onlyAsked === "open" || (asked !== "off" && store.get("tb-trails") === "on"),
+    openOnly: onlyAsked === "open" || (onlyAsked !== "all" && store.get("tb-open-only") === "on"),
+    data: null, loading: null,
+  };
+  const onlyButton = document.getElementById("trails-open");
 
   // Two canvases per season, faded with the tiles (--fade): the lines, in art pixels scaled up
   // without smoothing, and the labels at the screen's own resolution.
@@ -199,12 +210,28 @@ async function start({ viewer, layout, settled }) {
   }
 
   let season = root.dataset.season === "winter" ? "winter" : "summer", hot = null, queued = false;
+  // Live mode (site/weather.js) can show each box in its own season: summer in town and winter
+  // on Bachelor. Then both layers show, each drawing only the boxes in its season.
+  let boxes = root.dataset.mode === "live" ? window.tinybendWeather?.boxes ?? null : null;
 
   // Mt. Bachelor today (site/live/bachelor.js). Only while some lift is turning: open runs and
   // lifts glow and closed ones are dashed. With the mountain shut the map stays a plain trail
   // map, and the key says so.
   const live = {};
+  // The report's word on a line, whether or not a lift is turning: the Nordic loops open on
+  // their own days.
+  const statusOf = (f, name) => {
+    const r = live[name];
+    if (!r || !f.name) return null;
+    if (f.k === "lift") return r.lift(f.name);
+    if (f.k === "run" || f.k === "bowl" || f.k === "park" || f.k === "mtb") return r.run(f.name);
+    if (f.k === "nordic" || f.k === "uphill" || f.k === "trail") return r.path(f.name);
+    return null;
+  };
+  // Open runs only applies on Bachelor, in a season the report covers.
+  const filtering = (name) => Boolean(state.openOnly && live[name]);
   const statusNow = (f, name) => {
+    if (filtering(name) && f.a === "b") return statusOf(f, name);
     const r = live[name];
     if (!r || !r.open || !f.name) return null;
     if (f.k === "lift") return r.lift(f.name);
@@ -212,23 +239,39 @@ async function start({ viewer, layout, settled }) {
     return null;
   };
   const liveLine = document.getElementById("trails-live");
+  // The season the key speaks for: Bachelor's, in live mode.
+  const keySeason = () => (boxes ? boxes.bachelor : season);
   function showLive() {
-    const r = live.winter;
+    const name = keySeason(), r = live[name];
+    if (onlyButton) {
+      onlyButton.hidden = !r;
+      onlyButton.setAttribute("aria-pressed", String(state.openOnly));
+      onlyButton.querySelector(".label").textContent = name === "winter" ? "Open runs only" : "Open trails only";
+    }
     if (!liveLine) return;
-    liveLine.hidden = !r;
-    if (r) liveLine.textContent = r.open ? `Today: ${r.open} of ${r.total} lifts open. Open runs glow gold.` : "Mt. Bachelor's lifts are closed right now.";
+    liveLine.hidden = !r || (name === "summer" && !state.openOnly);
+    if (!r) return;
+    if (state.openOnly) {
+      const some = r.open + r.runsOpen + r.pathsOpen;
+      const parts = name === "winter"
+        ? [`${r.runsOpen} of ${r.runsTotal} runs`, `${r.open} of ${r.total} lifts`, `${r.pathsOpen} Nordic, snowshoe and uphill trails`]
+        : [`${r.runsOpen} of ${r.runsTotal} bike trails`, `${r.open} of ${r.total} lifts`, `${r.pathsOpen} hiking trails`];
+      liveLine.textContent = some ? `Open on Mt. Bachelor today: ${parts.join(", ")}.` : "Nothing on Mt. Bachelor is open right now.";
+    } else liveLine.textContent = r.open ? `Today: ${r.open} of ${r.total} lifts open. Open runs glow gold.` : "Mt. Bachelor's lifts are closed right now.";
   }
   onReport((report) => {
     for (const name of ["summer", "winter"]) { const r = readReport(report, name); if (r.total) live[name] = r; else delete live[name]; }
     showLive();
     redraw();
   });
-  // Live mode (site/weather.js) can show each box in its own season: summer in town and winter
-  // on Bachelor. Then both layers show, each drawing only the boxes in its season.
-  let boxes = root.dataset.mode === "live" ? window.tinybendWeather?.boxes ?? null : null;
   const seasons = () => (boxes ? new Set([boxes.town, boxes.bachelor]) : new Set([season]));
   const showing = (name) => Boolean(state.on && state.data && seasons().has(name));
-  const featuresFor = (name) => (!state.data ? [] : boxes ? state.data[name].filter((f) => boxes[f.a === "b" ? "bachelor" : "town"] === name) : state.data[name]);
+  const featuresFor = (name) => {
+    if (!state.data) return [];
+    let list = boxes ? state.data[name].filter((f) => boxes[f.a === "b" ? "bachelor" : "town"] === name) : state.data[name];
+    if (filtering(name)) list = list.filter((f) => f.a !== "b" || statusOf(f, name) === "open");
+    return list;
+  };
 
   function draw() {
     const now = performance.now();
@@ -352,6 +395,7 @@ async function start({ viewer, layout, settled }) {
       legend.hidden = !state.on;
       legend.dataset.season = after.size > 1 ? "both" : [...after][0];
     }
+    showLive();
     hideTip();
     redraw();
     // Keep drawing the old season while it fades out.
@@ -416,7 +460,17 @@ async function start({ viewer, layout, settled }) {
   });
   viewer.addHandler("animation-start", () => { if (tip && !tip.hidden && !hot) tip.hidden = true; });
 
-  window.tinybendTrails = { toggle, state, draw };
+  function only(on = !state.openOnly) {
+    state.openOnly = on;
+    store.set("tb-open-only", on ? "on" : "off");
+    showLive();
+    hideTip();
+    redraw();
+    return on;
+  }
+  onlyButton?.addEventListener("click", () => only());
+
+  window.tinybendTrails = { toggle, only, state, draw };
   button?.addEventListener("click", () => toggle());
   button?.setAttribute("aria-pressed", String(state.on));
   if (state.on) { await (settled ?? Promise.resolve()); await toggle(true); }
